@@ -12,5 +12,65 @@
         "label": "No, give him Sunday"
       }
     ]
+  },
+  "nyj": {
+    "id": "nyj-2026-12-15-coach",
+    "question": "Who should coach the Jets in 2027?",
+    "options": [
+      {
+        "id": "mcdermott",
+        "label": "Sean McDermott"
+      },
+      {
+        "id": "oconnell",
+        "label": "Kevin O'Connell"
+      },
+      {
+        "id": "glenn",
+        "label": "Keep Glenn"
+      }
+    ]
+  },
+  "nyy": {
+    "id": "nyy-2026-12-15-arozarena",
+    "question": "Pay Arozarena $100 million?",
+    "options": [
+      {
+        "id": "yes",
+        "label": "Yes, spend it"
+      },
+      {
+        "id": "no",
+        "label": "No, play the kids"
+      }
+    ]
+  },
+  "nym": {
+    "id": "nym-2026-12-15-playoffs",
+    "question": "Will the Mets make the playoffs in 2027?",
+    "options": [
+      {
+        "id": "yes",
+        "label": "Yes, believe it"
+      },
+      {
+        "id": "no",
+        "label": "Same old Mets"
+      }
+    ]
+  },
+  "njd": {
+    "id": "njd-2026-12-15-real",
+    "question": "Are the Devils for real?",
+    "options": [
+      {
+        "id": "real",
+        "label": "For real"
+      },
+      {
+        "id": "streak",
+        "label": "Just a hot streak"
+      }
+    ]
   }
 }
