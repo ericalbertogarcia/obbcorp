@@ -2,6 +2,7 @@ import { leagueBase, espnNews, espnRoster, gameSummary, betResults, resultsRecor
 import { INJURY_WORDS, classify, flattenReporters, bskyFeedUrl, parseBskyFeed, mergePosts } from './insiders.mjs';
 import { parseSummary } from './gamecenter.mjs';
 import { takeHTML, injuryNotesHTML } from './takes.mjs';
+import { pollHTML, loadPoll, sendVote } from './poll.mjs';
 import { teamPath, parsePath, teamMeta, homeMeta, SECTIONS } from './seo.mjs';
 
 const FEED_REFRESH_MS = 5 * 60 * 1000;
@@ -164,6 +165,33 @@ function rumorItems(teamKey) {
   const posts = allInsiders(teamKey).filter((p) => p.isRumor && Date.parse(p.published) > since)
     .map((p) => ({ kind: 'post', teams: p.teams, text: p.text, url: p.url, source: `${p.reporter} · ${p.outlet}`, date: p.published }));
   return [...news, ...posts].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+}
+
+// Fan vote for a team's rumors page. One vote per browser, remembered in local storage.
+function fanVote(key) {
+  const poll = state.polls?.[key];
+  const api = state.config?.pollApi;
+  if (!poll || !api) return '';
+  const p = (state.pollState ??= {})[poll.id];
+  if (!p) {
+    state.pollState[poll.id] = { counts: {} };
+    loadPoll(api, poll.id).then((counts) => { state.pollState[poll.id].counts = counts; render(); }).catch(() => {});
+  }
+  return pollHTML(poll, { ...(p || {}), mine: store.get(`vote:${poll.id}`) || '' });
+}
+
+async function castVote(choice) {
+  const poll = state.polls?.[route().key];
+  if (!poll || store.get(`vote:${poll.id}`)) return;
+  const p = (state.pollState ??= {})[poll.id] ??= { counts: {} };
+  try {
+    p.counts = await sendVote(state.config.pollApi, poll.id, choice);
+    p.error = '';
+    store.set(`vote:${poll.id}`, choice);
+  } catch {
+    p.error = "That vote didn't go through. Try again.";
+  }
+  render();
 }
 
 const RUMOR_NOTE = 'Rumors are unconfirmed reports from the outlets and reporters linked.';
@@ -898,7 +926,7 @@ function renderTeam(key, tab) {
     rumors: () => {
       const take = takeHTML(state.takes?.[key]);
       const list = rumorListHTML(rumorItems(key));
-      return take ? `<div class="layout">${take}<aside class="panel"><div class="section-title"><span>Latest rumors</span></div>${list}</aside></div>` : `<div class="panel">${list}</div>`;
+      return take ? `<div class="layout"><div class="stack">${take}${fanVote(key)}</div><aside class="panel"><div class="section-title"><span>Latest rumors</span></div>${list}</aside></div>` : `<div class="panel">${list}</div>`;
     },
     results: () => resultsTabHTML(key),
     moves: () => `<div class="panel">${movesHTML(moves)}</div>`,
@@ -1001,6 +1029,8 @@ document.addEventListener('click', (e) => {
   if (kind) { state.kind = kind.dataset.kind; state.shown = PAGE_SIZE; render(); return; }
   const scoring = e.target.closest('[data-scoring]');
   if (scoring) { state.scoring = scoring.dataset.scoring; store.set('scoring', state.scoring); render(); return; }
+  const vote = e.target.closest('[data-vote]');
+  if (vote) { castVote(vote.dataset.vote); return; }
   const tab = e.target.closest('[data-tab]');
   if (tab) { navigate(teamPath(state.byKey[route().key], tab.dataset.tab)); return; }
   if (e.target.id === 'more') { state.shown += PAGE_SIZE; render(); return; }
@@ -1053,12 +1083,13 @@ function every(ms, fn) {
 }
 
 async function init() {
-  const [teams, reporters, config, takes, injuryNotes] = await Promise.all([
+  const [teams, reporters, config, takes, injuryNotes, polls] = await Promise.all([
     getJSON('/data/teams.json'),
     getJSON('/data/reporters.json').catch(() => ({})),
     getJSON('/data/config.json').catch(() => ({})),
     getJSON('/data/takes.json').catch(() => ({})),
     getJSON('/data/injury-notes.json').catch(() => ({})),
+    getJSON('/data/polls.json').catch(() => ({})),
   ]);
   state.teams = teams;
   state.byKey = Object.fromEntries(teams.map((t) => [t.key, t]));
@@ -1067,6 +1098,7 @@ async function init() {
   state.config = config;
   state.takes = takes;
   state.injuryNotes = injuryNotes;
+  state.polls = polls;
   state.scoring = store.get('scoring') || 'ppr';
   setupScrollers();
   renderAlertsButton();
