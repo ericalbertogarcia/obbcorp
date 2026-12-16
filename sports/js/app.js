@@ -183,7 +183,8 @@ function rumorListHTML(items, { compact = false, limit = 50 } = {}) {
 function injuryItems(teamKey) {
   const since = Date.now() - 3 * 864e5;
   const keys = teamKey ? [teamKey] : state.teams.map((t) => t.key);
-  const plays = keys.flatMap((k) => (state.live.summaries[k]?.inGameInjuries || []).map((p) => ({
+  // A finished game's plays stay loaded for its game tab, but only a game in progress counts as live news.
+  const plays = keys.filter(isLive).flatMap((k) => (state.live.summaries[k]?.inGameInjuries || []).map((p) => ({
     team: k, kind: 'In-game', text: `${p.period} ${p.clock} — ${p.text}`, date: new Date().toISOString(), live: true,
   })));
   const posts = allInsiders(teamKey).filter((p) => p.isInjury && Date.parse(p.published) > since).flatMap((p) => p.teams

@@ -32,7 +32,7 @@
   { "key": "nyr", "slug": "new-york-rangers", "name": "Rangers", "full": "New York Rangers", "league": "NHL", "sport": "hockey", "espnLeague": "nhl", "espn": "nyr", "nhl": "NYR",
     "colors": ["#0038A8", "#CE1126"], "query": "\"New York Rangers\"",
     "keywords": ["New York Rangers", "NY Rangers", "Blueshirts"],
-    "feeds": ["https://nypost.com/new-york-rangers/feed/", "https://www.blueshirtbanter.com/rss/current.xml"],
+    "feeds": ["https://nypost.com/new-york-rangers/feed/", "https://www.blueshirtbanter.com/rss/"],
     "rumorFeeds": ["https://www.prohockeyrumors.com/new-york-rangers/feed"] },
   { "key": "nyi", "slug": "new-york-islanders", "name": "Islanders", "full": "New York Islanders", "league": "NHL", "sport": "hockey", "espnLeague": "nhl", "espn": "nyi", "nhl": "NYI",
     "colors": ["#00539B", "#F47D30"], "query": "\"New York Islanders\"",
