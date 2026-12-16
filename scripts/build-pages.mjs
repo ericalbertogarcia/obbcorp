@@ -192,7 +192,7 @@ function teamLd(t, tab, take) {
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })) },
     ...(take ? [{ '@context': 'https://schema.org', '@type': 'Article', headline: take.title, datePublished: take.published || take.updated, dateModified: take.updated,
-      author: { '@type': 'Person', name: take.author }, publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` }, mainEntityOfPage: SITE + teamPath(t, tab) }] : []),
+      author: { '@type': take.kind === 'numbers' ? 'Organization' : 'Person', name: take.author }, publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` }, mainEntityOfPage: SITE + teamPath(t, tab) }] : []),
   ];
 }
 

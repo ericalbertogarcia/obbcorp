@@ -530,3 +530,10 @@ code { font-size: 12px; background: var(--panel-2); padding: 1px 5px; border-rad
 .inj-notes li p { grid-column: 1 / -1; font-size: 15px; color: var(--muted); }
 .inj-notes li p a { color: var(--text); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
 .inj-notes .take-note { font-size: 12px; color: var(--muted); padding-top: 10px; border-top: 1px solid var(--line); }
+
+.nums { margin-top: 14px; }
+.nums > div { display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.nums dt { font-family: var(--cond); font-size: 36px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.nums dd { font-size: 16px; line-height: 1.5; }
+.nums dd a { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+@media (max-width: 600px) { .nums > div { grid-template-columns: 88px 1fr; gap: 14px; } .nums dt { font-size: 28px; } }

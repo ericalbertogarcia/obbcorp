@@ -1,4 +1,4 @@
-// Signed opinion pieces, one per team, shown at the top of that team's rumors page. Text lives in
+// Signed opinion pieces and unsigned "by the numbers" pieces (kind: "numbers"), one per team, shown at the top of that team's rumors page. Text lives in
 // sports/data/takes.json. Shared by the app and scripts/build-pages.mjs so both draw the same thing.
 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -26,6 +26,14 @@ export function injuryNotesHTML(notes, teamName) {
 export function takeHTML(take) {
   if (!take) return '';
   const date = longDate(take.updated);
+  if (take.kind === 'numbers') return `<article class="panel take">
+    <div class="section-title"><span>By the numbers</span></div>
+    <h2>${esc(take.title)}</h2>
+    <p class="take-by">${esc(take.author)} · <time datetime="${esc(take.updated)}">${esc(date)}</time></p>
+    <p>${inline(take.intro)}</p>
+    <dl class="nums">${take.stats.map((s) => `<div><dt>${esc(s.n)}</dt><dd>${inline(s.text)}</dd></div>`).join('')}</dl>
+    <p class="take-note">Records, scores and standings from ESPN through ${esc(date)}. Put together with AI help.</p>
+  </article>`;
   return `<article class="panel take">
     <div class="section-title"><span>Where it stands</span><span class="count">Opinion</span></div>
     <h2>${esc(take.title)}</h2>
