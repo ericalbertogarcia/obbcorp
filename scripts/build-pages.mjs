@@ -11,7 +11,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { takeHTML } from '../sports/js/takes.mjs';
+import { takeHTML, injuryNotesHTML } from '../sports/js/takes.mjs';
 import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
 import { betResults, resultsRecord } from '../sports/js/espn.mjs';
 
@@ -66,7 +66,7 @@ function intro(t, info) {
   return `<p>Follow every ${esc(t.full)} story in one place. ${SITE_NAME} tracks ${esc(t.name)} news from beat reporters, ESPN and the New York papers, plus trade rumors, injury updates, roster moves, live scores and betting odds, refreshed every few minutes.${rec}</p>`;
 }
 
-function teamBody(t, tab, feed, takes = {}) {
+function teamBody(t, tab, feed, takes = {}, notes = {}) {
   const info = feed.teams?.[t.key] || {};
   const news = (feed.news || []).filter((n) => n.teams?.includes(t.key));
   const meta = teamMeta(t, tab);
@@ -92,7 +92,7 @@ function teamBody(t, tab, feed, takes = {}) {
     body = `${takeHTML(takes[t.key])}<h2>${esc(t.name)} trade and signing rumors</h2>${storyList(news.filter((n) => n.isRumor), 30)}<p>Rumors are unconfirmed reports from the outlets linked.</p>`;
   } else if (tab === 'injuries') {
     const hurt = (info.roster || []).filter((p) => p.status && !/^active$/i.test(p.status));
-    body = `<h2>${esc(t.name)} injury report</h2>${hurt.length
+    body = `${injuryNotesHTML(notes[t.key], t.name)}<h2>${esc(t.name)} injury report</h2>${hurt.length
       ? `<ul class="seo-list">${hurt.map((p) => `<li>${esc(p.name)} (${esc(p.pos)}) — ${esc(p.status)}</li>`).join('')}</ul>`
       : '<p>No players currently listed with an injury designation.</p>'}
       <h2>${esc(t.name)} injury news</h2>${storyList(news.filter((n) => n.isInjury), 20)}`;
@@ -255,6 +255,7 @@ async function main() {
   const teams = JSON.parse(await readFile(path.join(SRC, 'data', 'teams.json'), 'utf8'));
   const feed = JSON.parse(await readFile(path.join(SRC, 'data', 'feed.json'), 'utf8'));
   const takes = JSON.parse(await readFile(path.join(SRC, 'data', 'takes.json'), 'utf8'));
+  const notes = JSON.parse(await readFile(path.join(SRC, 'data', 'injury-notes.json'), 'utf8'));
   const links = footerLinks(teams);
 
   await rm(OUT, { recursive: true, force: true });
@@ -290,7 +291,7 @@ async function main() {
       const noindex = !INDEXED_TABS.includes(tab);
       const html = fill(template, {
         headHtml: head({ ...teamMeta(t, tab), url: SITE + p, noindex, ld: teamLd(t, tab, tab === 'rumors' ? takes[t.key] : null) }),
-        ...teamBody(t, tab, feed, takes),
+        ...teamBody(t, tab, feed, takes, notes),
         links,
         version,
       });

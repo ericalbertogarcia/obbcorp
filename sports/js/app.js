@@ -1,7 +1,7 @@
 import { leagueBase, espnNews, espnRoster, gameSummary, betResults, resultsRecord } from './espn.mjs';
 import { INJURY_WORDS, classify, flattenReporters, bskyFeedUrl, parseBskyFeed, mergePosts } from './insiders.mjs';
 import { parseSummary } from './gamecenter.mjs';
-import { takeHTML } from './takes.mjs';
+import { takeHTML, injuryNotesHTML } from './takes.mjs';
 import { teamPath, parsePath, teamMeta, homeMeta, SECTIONS } from './seo.mjs';
 
 const FEED_REFRESH_MS = 5 * 60 * 1000;
@@ -761,6 +761,7 @@ function injuriesTabHTML(key) {
     : hurt.map((p) => ({ name: p.name, pos: p.pos, status: p.status, detail: '' }));
   return `<div class="layout">
     <section class="stack">
+      ${injuryNotesHTML(state.injuryNotes?.[key], state.byKey[key].name)}
       <div class="panel"><div class="section-title"><span>Latest injury news</span></div>${injuryListHTML(injuryItems(key))}</div>
     </section>
     <aside class="stack">
@@ -1052,11 +1053,12 @@ function every(ms, fn) {
 }
 
 async function init() {
-  const [teams, reporters, config, takes] = await Promise.all([
+  const [teams, reporters, config, takes, injuryNotes] = await Promise.all([
     getJSON('/data/teams.json'),
     getJSON('/data/reporters.json').catch(() => ({})),
     getJSON('/data/config.json').catch(() => ({})),
     getJSON('/data/takes.json').catch(() => ({})),
+    getJSON('/data/injury-notes.json').catch(() => ({})),
   ]);
   state.teams = teams;
   state.byKey = Object.fromEntries(teams.map((t) => [t.key, t]));
@@ -1064,6 +1066,7 @@ async function init() {
   state.reporters = flattenReporters(reporters);
   state.config = config;
   state.takes = takes;
+  state.injuryNotes = injuryNotes;
   state.scoring = store.get('scoring') || 'ppr';
   setupScrollers();
   renderAlertsButton();
