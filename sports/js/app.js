@@ -180,12 +180,21 @@ function fanVote(key) {
   return pollHTML(poll, { ...(p || {}), mine: store.get(`vote:${poll.id}`) || '' });
 }
 
+function voterId() {
+  let id = store.get('voter');
+  if (!id) {
+    id = crypto.randomUUID();
+    store.set('voter', id);
+  }
+  return id;
+}
+
 async function castVote(choice) {
   const poll = state.polls?.[route().key];
   if (!poll || store.get(`vote:${poll.id}`)) return;
   const p = (state.pollState ??= {})[poll.id] ??= { counts: {} };
   try {
-    p.counts = await sendVote(state.config.pollApi, poll.id, choice);
+    p.counts = await sendVote(state.config.pollApi, poll.id, choice, voterId());
     p.error = '';
     store.set(`vote:${poll.id}`, choice);
   } catch {

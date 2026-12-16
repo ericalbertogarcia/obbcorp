@@ -1,7 +1,9 @@
 // Fan vote shown under a team's take. Questions live in sports/data/polls.json; votes are counted by the
 // service at config.json's "pollApi". With no pollApi set, the vote doesn't show at all.
 //   GET  {pollApi}?id=<poll id>            → { "counts": { "<option id>": 12, … } }
-//   POST {pollApi}  { "id", "choice" }     → the same, with the new vote included
+//   POST {pollApi}  { "id", "choice", "voter" } → the same, with the new vote included
+// "voter" is a random ID this browser keeps, so one browser counts once per poll. The counter's code is on the
+// votes-service branch (Netlify project nysportsbar-votes).
 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -14,8 +16,8 @@ export async function loadPoll(api, id) {
   return (await res.json()).counts || {};
 }
 
-export async function sendVote(api, id, choice) {
-  const res = await fetch(api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, choice }) });
+export async function sendVote(api, id, choice, voter) {
+  const res = await fetch(api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, choice, voter }) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()).counts || {};
 }
