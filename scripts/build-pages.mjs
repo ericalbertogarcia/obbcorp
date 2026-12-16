@@ -110,6 +110,11 @@ function teamBody(t, tab, feed, takes = {}, notes = {}) {
       ? `<ul class="seo-list">${moves.slice(0, 30).map((m) => `<li>${esc(m.description)} <span class="meta">${esc(m.type)} · <time datetime="${esc(m.date)}">${esc(fmtDate(m.date))}</time></span></li>`).join('')}</ul>`
       : '<p>No official transactions in the last few weeks.</p>'}
       <h2>Reported ${esc(t.name)} moves</h2>${storyList(reported, 20)}`;
+  } else if (tab === 'insiders') {
+    const posts = (feed.insiders || []).filter((p) => p.teams?.includes(t.key)).slice(0, 25);
+    body = posts.length
+      ? `<h2>Latest from ${esc(t.name)} reporters</h2>${storyList(posts.map((p) => ({ title: p.text, url: p.url, source: `${p.reporter}, ${p.outlet}`, published: p.published })), 25)}`
+      : `<h2>Latest ${esc(t.name)} headlines</h2>${storyList(news, 15)}`;
   } else {
     body = `${gameSentence(t, info)}${lastGameSentence(t, info)}`;
   }

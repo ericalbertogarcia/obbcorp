@@ -110,6 +110,7 @@ export function parseFeed(xml, fallbackSource = '') {
       url: link,
       summary: truncate(summary, 260),
       source: source || hostOf(link),
+      author: stripTags(tag(b, 'dc:creator') || tag(tag(b, 'author'), 'name')),
       published: isoOrNull(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date')),
       image: /^https?:/.test(image) ? image : '',
     };
@@ -421,7 +422,22 @@ async function xPosts(reporters, teams, prev, token) {
   return { posts, sinceIds, missing, checkedAt };
 }
 
-async function insiders(teams, prev) {
+// Articles from each team's own feeds (NY Post team pages, team sites) count as insider posts under the writer's
+// byline, so every team has some even without X. Staff and wire bylines are left out.
+const STAFF_BYLINE = /\b(staff|post|news|associated|press|ap|reuters|desk|editors?|wire|admin|sports|com)\b|[@\d]/i;
+export function bylinePosts(items, teamKey) {
+  return items.flatMap((i) => {
+    const writer = (i.author || '').split(/\s*(?:,|&|\band\b)\s*/i)[0].trim();
+    if (!i.published || !/^\S+\s+\S/.test(writer) || writer.length > 40 || STAFF_BYLINE.test(writer)) return [];
+    return [{
+      id: `rss-${normTitle(i.title).replace(/ /g, '-').slice(0, 60)}`, platform: 'article', url: i.url, published: i.published,
+      text: i.title, image: i.image, reporter: writer, outlet: cleanSource(i.source).replace(/\s*-\s*(all posts|front page)$/i, ''), handle: '', avatar: '',
+      teams: [teamKey], ...classify(i.title), national: false,
+    }];
+  });
+}
+
+async function insiders(teams, prev, teamArticles = []) {
   const dir = JSON.parse(await readFile(path.join(DATA_DIR, 'reporters.json'), 'utf8'));
   const reporters = flattenReporters(dir);
   const token = process.env.X_BEARER_TOKEN;
@@ -440,7 +456,7 @@ async function insiders(teams, prev) {
     })).filter((p) => p.published && p.teams.length), [])))).flat();
 
   const cutoff = Date.now() - INSIDER_MAX_AGE_DAYS * 864e5;
-  const posts = mergePosts(x?.posts || [], bsky, rss, prev.insiders || [])
+  const posts = mergePosts(x?.posts || [], bsky, rss, teamArticles, prev.insiders || [])
     .filter((p) => Date.parse(p.published) >= cutoff)
     .slice(0, MAX_INSIDERS);
 
@@ -480,6 +496,7 @@ async function main() {
 
   const teamOut = {};
   const rawNews = [];
+  const teamArticles = [];
   let moves = [...(prev.moves || [])];
 
   await Promise.all(teams.map(async (team) => {
@@ -535,6 +552,7 @@ async function main() {
     for (const url of [gn, gnMoves, ...team.feeds, ...rumorSources]) {
       const items = await attempt(`${team.key} ${hostOf(url)}`, async () => parseFeed(await fetchText(url), hostOf(url)), []);
       for (const i of items.slice(0, 40)) rawNews.push({ ...i, teams: [team.key], rumorSource: rumorSources.has(url) });
+      if (team.feeds.includes(url)) teamArticles.push(...bylinePosts(items, team.key));
     }
   }));
 
@@ -570,7 +588,7 @@ async function main() {
     .sort((a, b) => Date.parse(b.published) - Date.parse(a.published))
     .slice(0, MAX_NEWS);
 
-  const insiderData = await insiders(teams, prev);
+  const insiderData = await insiders(teams, prev, teamArticles);
   const futuresData = await futures(teams, teamOut, prev);
   const fantasyData = (await attempt('fantasy', () => fantasy(teams, prev))) || prev.fantasy || null;
 

@@ -484,14 +484,17 @@ function insiderPostHTML(p, { showTeam = true } = {}) {
   </a>`;
 }
 
-function insidersEmpty() {
-  return `<div class="empty">No reporter posts yet. Posts from X appear once an <code>X_BEARER_TOKEN</code> secret is added to the repo
-    (and instantly with the insiders proxy); reporters with a Bluesky handle in <code>reporters.json</code> stream live in your browser.</div>`;
+// No reporter posts right now: say so plainly and show the team's latest headlines instead.
+function insidersEmpty(teamKey, limit = 8) {
+  const stories = allNews().filter((n) => !teamKey || n.teams.includes(teamKey)).slice(0, Math.min(limit, 15));
+  const name = teamKey ? `${esc(state.byKey[teamKey].name)} ` : '';
+  return `<div class="empty">No new ${name}reporter posts in the last few days.${stories.length ? ' Here are the latest headlines.' : ' Check back soon.'}</div>
+    ${stories.map(storyHTML).join('')}`;
 }
 
 function insidersPanel(teamKey, limit) {
   const posts = allInsiders(teamKey).slice(0, limit);
-  return posts.length ? `<div class="posts">${posts.map((p) => insiderPostHTML(p, { showTeam: !teamKey })).join('')}</div>` : insidersEmpty();
+  return posts.length ? `<div class="posts">${posts.map((p) => insiderPostHTML(p, { showTeam: !teamKey })).join('')}</div>` : insidersEmpty(teamKey, limit);
 }
 
 function reporterDirectory(teamKey) {
@@ -782,7 +785,7 @@ function gameTabHTML(key) {
       ${s.scoring.length ? `<div class="panel"><div class="section-title"><span>Scoring</span></div>${playListHTML(s.scoring)}</div>` : ''}
     </section>
     <aside class="stack">
-      <div class="panel"><div class="section-title"><span>From the press box</span></div>${duringGame.length ? `<div class="posts">${duringGame.map((p) => insiderPostHTML(p, { showTeam: false })).join('')}</div>` : insidersEmpty()}</div>
+      <div class="panel"><div class="section-title"><span>From the press box</span></div>${duringGame.length ? `<div class="posts">${duringGame.map((p) => insiderPostHTML(p, { showTeam: false })).join('')}</div>` : '<div class="empty">No reporter posts from this game yet.</div>'}</div>
       ${s.leaders.length ? `<div class="panel"><div class="section-title"><span>Team leaders</span></div><ul class="leaders">${s.leaders.map((l) => `<li><span>${esc(l.category)}</span><b>${esc(l.player)}</b><span>${esc(l.value)}</span></li>`).join('')}</ul></div>` : ''}
       ${ours.length ? `<div class="panel"><div class="section-title"><span>Injury report</span></div><ul class="leaders">${ours.map((i) => `<li><span>${esc(i.pos)}</span><b>${esc(i.player)}</b><span class="inj">${esc(i.status)}</span></li>`).join('')}</ul></div>` : ''}
     </aside>
