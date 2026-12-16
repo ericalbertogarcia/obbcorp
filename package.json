@@ -1,0 +1,15 @@
+{
+  "name": "nysportsbar-votes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^7.0.0",
+    "esbuild": "^0.28.2"
+  }
+}

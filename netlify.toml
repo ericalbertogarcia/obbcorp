@@ -1,0 +1,6 @@
+[build]
+  publish = "public"
+  command = "echo 'No build needed'"
+
+[build.environment]
+  NODE_VERSION = "22"
