@@ -1,6 +1,7 @@
 import { leagueBase, espnNews, espnRoster, gameSummary, betResults, resultsRecord } from './espn.mjs';
 import { INJURY_WORDS, classify, flattenReporters, bskyFeedUrl, parseBskyFeed, mergePosts } from './insiders.mjs';
 import { parseSummary } from './gamecenter.mjs';
+import { takeHTML } from './takes.mjs';
 import { teamPath, parsePath, teamMeta, homeMeta, SECTIONS } from './seo.mjs';
 
 const FEED_REFRESH_MS = 5 * 60 * 1000;
@@ -893,7 +894,11 @@ function renderTeam(key, tab) {
     game: () => gameTabHTML(key),
     insiders: () => `<div class="layout"><section>${insidersPanel(key, 60)}</section><aside class="stack"><div class="panel"><div class="section-title"><span>Who we follow</span></div>${reporterDirectory(key)}</div></aside></div>`,
     injuries: () => injuriesTabHTML(key),
-    rumors: () => `<div class="panel">${rumorListHTML(rumorItems(key))}</div>`,
+    rumors: () => {
+      const take = takeHTML(state.takes?.[key]);
+      const list = rumorListHTML(rumorItems(key));
+      return take ? `<div class="layout">${take}<aside class="panel"><div class="section-title"><span>Latest rumors</span></div>${list}</aside></div>` : `<div class="panel">${list}</div>`;
+    },
     results: () => resultsTabHTML(key),
     moves: () => `<div class="panel">${movesHTML(moves)}</div>`,
     roster: () => rosterHTML(key),
@@ -1047,16 +1052,18 @@ function every(ms, fn) {
 }
 
 async function init() {
-  const [teams, reporters, config] = await Promise.all([
+  const [teams, reporters, config, takes] = await Promise.all([
     getJSON('/data/teams.json'),
     getJSON('/data/reporters.json').catch(() => ({})),
     getJSON('/data/config.json').catch(() => ({})),
+    getJSON('/data/takes.json').catch(() => ({})),
   ]);
   state.teams = teams;
   state.byKey = Object.fromEntries(teams.map((t) => [t.key, t]));
   redirectOldLink();
   state.reporters = flattenReporters(reporters);
   state.config = config;
+  state.takes = takes;
   state.scoring = store.get('scoring') || 'ppr';
   setupScrollers();
   renderAlertsButton();

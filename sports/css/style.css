@@ -505,3 +505,17 @@ code { font-size: 12px; background: var(--panel-2); padding: 1px 5px; border-rad
 .trend .ct { font-family: var(--cond); font-weight: 700; color: var(--muted); }
 @media (max-width: 480px) { .fantasy th, .fantasy td { padding: 7px 5px; } }
 @media (max-width: 480px) { .fantasy tbody th .inj { display: block; margin: 2px 0 0; } .fantasy th:first-child, .fantasy td:first-child { padding-right: 2px; } }
+
+/* ── Signed takes (top of rumors pages) ── */
+.take { padding: 22px 28px 24px; }
+.take > :not(.section-title) { max-width: 720px; }
+.take h2 { font-family: var(--cond); font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: 0.3px; text-transform: none; }
+.take h3 { font-family: var(--cond); font-size: 21px; font-weight: 700; letter-spacing: 0.3px; margin-top: 22px; }
+.take p { font-size: 17px; line-height: 1.6; color: var(--text); margin-top: 12px; }
+.take h3 + p { margin-top: 6px; }
+.take .take-by { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.take .take-by b { color: var(--text); font-weight: 600; }
+.take p a { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.take p a:hover { text-decoration-color: var(--accent); }
+.take .take-note { font-size: 12px; color: var(--muted); margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--line); }
+@media (max-width: 600px) { .take { padding: 18px 16px; } .take h2 { font-size: 27px; } }

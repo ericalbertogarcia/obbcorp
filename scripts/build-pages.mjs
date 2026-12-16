@@ -11,6 +11,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { takeHTML } from '../sports/js/takes.mjs';
 import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
 import { betResults, resultsRecord } from '../sports/js/espn.mjs';
 
@@ -65,7 +66,7 @@ function intro(t, info) {
   return `<p>Follow every ${esc(t.full)} story in one place. ${SITE_NAME} tracks ${esc(t.name)} news from beat reporters, ESPN and the New York papers, plus trade rumors, injury updates, roster moves, live scores and betting odds, refreshed every few minutes.${rec}</p>`;
 }
 
-function teamBody(t, tab, feed) {
+function teamBody(t, tab, feed, takes = {}) {
   const info = feed.teams?.[t.key] || {};
   const news = (feed.news || []).filter((n) => n.teams?.includes(t.key));
   const meta = teamMeta(t, tab);
@@ -88,7 +89,7 @@ function teamBody(t, tab, feed) {
           <td>${bet?.spread ? `${abbr} ${signed(bet.spread.line)}: ${bet.spread.result}` : '—'}</td><td>${bet?.total ? `${bet.total.result} ${bet.total.line}` : '—'}</td></tr>`;
       }).join('')}</tbody></table>` : '<p>No finished games yet this season.</p>';
   } else if (tab === 'rumors') {
-    body = `<h2>${esc(t.name)} trade and signing rumors</h2>${storyList(news.filter((n) => n.isRumor), 30)}<p>Rumors are unconfirmed reports from the outlets linked.</p>`;
+    body = `${takeHTML(takes[t.key])}<h2>${esc(t.name)} trade and signing rumors</h2>${storyList(news.filter((n) => n.isRumor), 30)}<p>Rumors are unconfirmed reports from the outlets linked.</p>`;
   } else if (tab === 'injuries') {
     const hurt = (info.roster || []).filter((p) => p.status && !/^active$/i.test(p.status));
     body = `<h2>${esc(t.name)} injury report</h2>${hurt.length
@@ -181,7 +182,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<meta proper
 ${ld.map(jsonLd).join('\n')}`;
 }
 
-function teamLd(t, tab) {
+function teamLd(t, tab, take) {
   const url = SITE + teamPath(t);
   const crumbs = [{ name: 'New York Sports', item: `${SITE}/` }, { name: t.full, item: url }];
   if (tab !== 'news') crumbs.push({ name: teamMeta(t, tab).h1, item: SITE + teamPath(t, tab) });
@@ -190,6 +191,8 @@ function teamLd(t, tab) {
       memberOf: { '@type': 'SportsOrganization', name: LEAGUE_ORG[t.league] || t.league } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })) },
+    ...(take ? [{ '@context': 'https://schema.org', '@type': 'Article', headline: take.title, datePublished: take.published || take.updated, dateModified: take.updated,
+      author: { '@type': 'Person', name: take.author }, publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` }, mainEntityOfPage: SITE + teamPath(t, tab) }] : []),
   ];
 }
 
@@ -236,11 +239,11 @@ function newest(items, field) {
   return times.length ? new Date(Math.max(...times)).toISOString() : '';
 }
 
-function teamLastmod(t, tab, feed) {
+function teamLastmod(t, tab, feed, takes = {}) {
   const news = (feed.news || []).filter((n) => n.teams?.includes(t.key));
   const moves = (feed.moves || []).filter((m) => m.team === t.key);
   if (tab === 'news') return newest(news, 'published');
-  if (tab === 'rumors') return newest(news.filter((n) => n.isRumor), 'published');
+  if (tab === 'rumors') return newest([...news.filter((n) => n.isRumor), ...(takes[t.key] ? [{ published: takes[t.key].updated }] : [])], 'published');
   if (tab === 'results') return newest(feed.teams?.[t.key]?.results, 'date');
   if (tab === 'roster') return newest(moves, 'date');
   if (tab === 'moves') return [newest(moves, 'date'), newest(news.filter((n) => n.isMove), 'published')].sort().pop();
@@ -251,6 +254,7 @@ async function main() {
   const template = await readFile(path.join(SRC, 'index.html'), 'utf8');
   const teams = JSON.parse(await readFile(path.join(SRC, 'data', 'teams.json'), 'utf8'));
   const feed = JSON.parse(await readFile(path.join(SRC, 'data', 'feed.json'), 'utf8'));
+  const takes = JSON.parse(await readFile(path.join(SRC, 'data', 'takes.json'), 'utf8'));
   const links = footerLinks(teams);
 
   await rm(OUT, { recursive: true, force: true });
@@ -285,14 +289,14 @@ async function main() {
       const p = teamPath(t, tab);
       const noindex = !INDEXED_TABS.includes(tab);
       const html = fill(template, {
-        headHtml: head({ ...teamMeta(t, tab), url: SITE + p, noindex, ld: teamLd(t, tab) }),
-        ...teamBody(t, tab, feed),
+        headHtml: head({ ...teamMeta(t, tab), url: SITE + p, noindex, ld: teamLd(t, tab, tab === 'rumors' ? takes[t.key] : null) }),
+        ...teamBody(t, tab, feed, takes),
         links,
         version,
       });
       await mkdir(path.join(OUT, p), { recursive: true });
       await writeFile(path.join(OUT, p, 'index.html'), html);
-      if (!noindex) pages.push({ loc: SITE + p, lastmod: teamLastmod(t, tab, feed) });
+      if (!noindex) pages.push({ loc: SITE + p, lastmod: teamLastmod(t, tab, feed, takes) });
     }
   }
 
