@@ -118,7 +118,7 @@ function teamBody(t, tab, feed) {
 function homeBody(teams, feed) {
   const meta = homeMeta(teams);
   const top = `<h1>${esc(meta.h1)}</h1>
-    <p>${SITE_NAME} is ${TAGLINE.toLowerCase()}: breaking news, live scores, trade rumors, injury updates, roster moves and Vegas betting odds for every New York team, pulled from beat reporters, ESPN and the New York papers and refreshed every few minutes.</p>`;
+    <p>${SITE_NAME} puts New York sports all in one place: breaking news, live scores, trade rumors, injury updates, roster moves and Vegas betting odds for every New York team, pulled from beat reporters, ESPN and the New York papers and refreshed every few minutes.</p>`;
   return { top, body: `<article class="seo-page">${teams.map((t) => {
       const items = (feed.news || []).filter((n) => n.teams?.includes(t.key)).slice(0, 3);
       return `<section><h2><a href="${teamPath(t)}">${esc(t.full)} news</a></h2>${storyList(items, 3)}
@@ -155,7 +155,8 @@ function fantasyBody(teams, feed) {
 
 function footerLinks(teams) {
   return `<h2>New York teams</h2><ul>${teams.map((t) => `<li><a href="${teamPath(t)}">${esc(t.full)}</a>
-    <a href="${teamPath(t, 'rumors')}">Rumors</a> <a href="${teamPath(t, 'injuries')}">Injuries</a> <a href="${teamPath(t, 'roster')}">Roster</a></li>`).join('')}
+    <a href="${teamPath(t, 'rumors')}">Rumors</a> <a href="${teamPath(t, 'injuries')}">Injuries</a> <a href="${teamPath(t, 'roster')}">Roster</a>
+    <a href="${teamPath(t, 'moves')}">Transactions</a> <a href="${teamPath(t, 'results')}">Results</a></li>`).join('')}
     ${Object.values(SECTIONS).map((s) => `<li><a href="${s.path}">${esc(s.h1)}</a></li>`).join('')}</ul>`;
 }
 
@@ -228,11 +229,28 @@ function fill(template, { headHtml, top, body, links, version }) {
   return out;
 }
 
+// Google only trusts sitemap dates that match real changes, so each page gets the date of the newest item it
+// shows. Pages whose changes carry no date (injury statuses, odds, projections) get none.
+function newest(items, field) {
+  const times = (items || []).map((x) => Date.parse(x[field])).filter((d) => d <= Date.now());
+  return times.length ? new Date(Math.max(...times)).toISOString() : '';
+}
+
+function teamLastmod(t, tab, feed) {
+  const news = (feed.news || []).filter((n) => n.teams?.includes(t.key));
+  const moves = (feed.moves || []).filter((m) => m.team === t.key);
+  if (tab === 'news') return newest(news, 'published');
+  if (tab === 'rumors') return newest(news.filter((n) => n.isRumor), 'published');
+  if (tab === 'results') return newest(feed.teams?.[t.key]?.results, 'date');
+  if (tab === 'roster') return newest(moves, 'date');
+  if (tab === 'moves') return [newest(moves, 'date'), newest(news.filter((n) => n.isMove), 'published')].sort().pop();
+  return '';
+}
+
 async function main() {
   const template = await readFile(path.join(SRC, 'index.html'), 'utf8');
   const teams = JSON.parse(await readFile(path.join(SRC, 'data', 'teams.json'), 'utf8'));
   const feed = JSON.parse(await readFile(path.join(SRC, 'data', 'feed.json'), 'utf8'));
-  const lastmod = feed.generatedAt || new Date().toISOString();
   const links = footerLinks(teams);
 
   await rm(OUT, { recursive: true, force: true });
@@ -243,7 +261,7 @@ async function main() {
   const home = homeMeta(teams);
   const homeHtml = fill(template, { headHtml: head({ ...home, url: `${SITE}/`, ld: HOME_LD }), ...homeBody(teams, feed), links, version });
   await writeFile(path.join(OUT, 'index.html'), homeHtml);
-  pages.push({ loc: `${SITE}/`, priority: '1.0' });
+  pages.push({ loc: `${SITE}/`, lastmod: newest(feed.news, 'published') });
   // GitHub Pages serves 404.html for unknown paths; the app then routes by URL like any page.
   await writeFile(path.join(OUT, '404.html'), homeHtml.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"'));
 
@@ -259,7 +277,7 @@ async function main() {
     });
     await mkdir(path.join(OUT, s.path), { recursive: true });
     await writeFile(path.join(OUT, s.path, 'index.html'), html);
-    pages.push({ loc: SITE + s.path, priority: '0.8' });
+    pages.push({ loc: SITE + s.path });
   }
 
   for (const t of teams) {
@@ -274,13 +292,13 @@ async function main() {
       });
       await mkdir(path.join(OUT, p), { recursive: true });
       await writeFile(path.join(OUT, p, 'index.html'), html);
-      if (!noindex) pages.push({ loc: SITE + p, priority: tab === 'news' ? '0.9' : '0.7' });
+      if (!noindex) pages.push({ loc: SITE + p, lastmod: teamLastmod(t, tab, feed) });
     }
   }
 
   await writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((p) => `  <url><loc>${p.loc}</loc><lastmod>${lastmod}</lastmod><changefreq>hourly</changefreq><priority>${p.priority}</priority></url>`).join('\n')}
+${pages.map((p) => `  <url><loc>${p.loc}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ''}</url>`).join('\n')}
 </urlset>
 `);
   await writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);

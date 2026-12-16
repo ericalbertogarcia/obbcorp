@@ -1,7 +1,7 @@
 {
   "name": "NY Sports Bar",
   "short_name": "NY Sports Bar",
-  "description": "The #1 site for New York sports",
+  "description": "New York sports, all in one place",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#07090d",

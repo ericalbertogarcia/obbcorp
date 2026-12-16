@@ -2,7 +2,7 @@
 // so the prerendered pages and the live app always agree.
 
 export const SITE_NAME = 'NY Sports Bar';
-export const TAGLINE = 'The #1 site for New York sports';
+export const TAGLINE = 'New York sports, all in one place';
 
 // Tab id (as used in the app) → URL segment. Segments match what fans search for.
 export const TAB_PATHS = { news: '', results: 'results', rumors: 'rumors', injuries: 'injuries', roster: 'roster', moves: 'transactions', game: 'live', insiders: 'insiders' };
@@ -46,7 +46,7 @@ export function homeMeta(teams) {
   return {
     title: `New York Sports News, Scores, Rumors & Odds | ${SITE_NAME}`,
     h1: 'New York Sports News',
-    description: `${SITE_NAME} is the #1 site for New York sports: breaking news, live scores, trade rumors, injury updates and betting odds for the ${teamList(teams)}.`,
+    description: `${SITE_NAME} puts New York sports all in one place: breaking news, live scores, trade rumors, injury updates and betting odds for the ${teamList(teams)}.`,
   };
 }
 

@@ -3,7 +3,7 @@ obb corp apparel
 
 ## NY Sports Bar — [nysportsbar.com](https://www.nysportsbar.com)
 
-_The #1 site for New York sports._
+_New York sports, all in one place._
 
 News, live games, injuries, beat-reporter posts and roster moves for the Giants, Jets, Bills, Yankees, Mets, Knicks, Nets, Liberty, Devils, Rangers and Islanders.
 
