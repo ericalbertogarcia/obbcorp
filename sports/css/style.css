@@ -16,7 +16,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   font-family: var(--font);
   background: var(--bg);
@@ -57,6 +58,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .masthead-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 0 rgba(47,210,122,0.6); animation: pulse 2s infinite; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(47,210,122,0); } 100% { box-shadow: 0 0 0 0 rgba(47,210,122,0); } }
+.lc-pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; background: var(--accent); color: #0b0e14; font-family: var(--cond); font-weight: 700; font-size: 15px; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
+.lc-pill:hover { filter: brightness(1.08); }
+.lc-short { display: none; }
+.last-call { scroll-margin-top: 200px; }
 .icon-btn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); color: var(--text); }
 .icon-btn:hover { background: var(--panel-2); }
 .icon-btn.spinning svg { animation: spin 0.8s linear infinite; }
@@ -335,6 +340,10 @@ code { font-size: 12px; background: var(--panel-2); padding: 1px 5px; border-rad
   .masthead-meta { gap: 6px; font-size: 12px; }
   #updated { white-space: nowrap; }
   .icon-btn { width: 32px; height: 32px; }
+  .lc-pill { height: 32px; padding: 0 10px; font-size: 13px; }
+  .lc-long { display: none; }
+  .lc-short { display: inline; }
+  #updated, .live-dot { display: none; }
 }
 
 /* ── Betting lines ── */
