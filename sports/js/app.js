@@ -1117,6 +1117,8 @@ async function init() {
   render();
   await loadFeed();
   render();
+  // A link to /#last-call lands before the page has its content; jump to the sign-up box once it has.
+  if (location.hash === '#last-call') setTimeout(() => document.getElementById('last-call')?.scrollIntoView(), 300);
   await refreshAll();
   every(FEED_REFRESH_MS, async () => { await loadFeed(); trackNewPosts(); await loadLiveNews(); });
   every(INSIDERS_REFRESH_MS, loadLiveInsiders);
