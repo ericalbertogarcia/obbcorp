@@ -345,6 +345,9 @@ code { font-size: 12px; background: var(--panel-2); padding: 1px 5px; border-rad
   .lc-short { display: inline; }
   #updated, .live-dot { display: none; }
 }
+@media (max-width: 420px) {
+  .brand-tag { display: none; }
+}
 
 /* ── Betting lines ── */
 .tick .tline { font-family: var(--cond); font-weight: 700; color: var(--accent); }
