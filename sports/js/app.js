@@ -1145,7 +1145,7 @@ function renderSearch(q) {
   }
   const pages = r.pages.length ? `<div class="sr-head">Pages</div><ul class="sr-list">${r.pages.map((x) => `<li><a href="${x.href}" ${x.t ? `style="${teamVars(x.t)}"` : ''}>${x.t ? '<span class="sw"></span>' : ''}<span class="sr-main">${esc(x.label)}</span>${x.sub ? `<span class="sr-sub">${esc(x.sub)}</span>` : ''}</a></li>`).join('')}</ul>` : '';
   const players = r.players.length ? `<div class="sr-head">Players</div><ul class="sr-list">${r.players.map(({ p, t }) => `<li><a href="${teamPath(t, 'roster')}" style="${teamVars(t)}"><span class="sw"></span><span class="sr-main">${esc(p.name)}</span><span class="sr-sub">${esc([p.pos, t.name, p.status].filter(Boolean).join(' · '))}</span></a></li>`).join('')}</ul>` : '';
-  const news = r.news.length ? `<div class="sr-head">Headlines</div><ul class="sr-list">${r.news.map((n) => `<li><a href="${safeUrl(n.url)}" target="_blank" rel="noopener"><span class="sr-main">${esc(n.title)}</span><span class="sr-sub">${esc(n.source)} · ${esc(timeAgo(n.published))}</span></a></li>`).join('')}</ul>` : '';
+  const news = r.news.length ? `<div class="sr-head">Headlines</div><ul class="sr-list sr-news">${r.news.map((n) => `<li><a href="${safeUrl(n.url)}" target="_blank" rel="noopener"><span class="sr-main">${esc(n.title)}</span><span class="sr-sub">${esc(n.source)} · ${esc(timeAgo(n.published))}</span></a></li>`).join('')}</ul>` : '';
   box.innerHTML = pages + players + news || `<div class="empty">Nothing matches “${esc(q)}”. Try a team, a player or a word from a headline.</div>`;
 }
 

@@ -641,3 +641,4 @@ dialog::backdrop { background: rgba(3,5,8,0.7); backdrop-filter: blur(2px); }
   .lc-pill { padding: 0 9px; font-size: 12px; }
   .icon-btn { width: 30px; height: 30px; }
 }
+.sr-news a { gap: 2px; } .sr-news .sr-main { flex-basis: 100%; }
