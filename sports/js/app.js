@@ -397,9 +397,11 @@ async function toggleAlerts() {
 
 function renderAlertsButton() {
   const btn = $('#alerts');
-  if (!('Notification' in window)) { btn.hidden = true; return; }
+  if (!('Notification' in window)) { btn.hidden = true; if ($('#menu-alerts')) $('#menu-alerts').hidden = true; return; }
   btn.classList.toggle('on', alertsOn());
   btn.title = alertsOn() ? 'Breaking alerts on (injuries, roster moves)' : 'Get alerts for injuries and roster moves';
+  const m = $('#menu-alerts');
+  if (m) m.textContent = `Breaking alerts: ${alertsOn() ? 'on' : 'off'}`;
 }
 
 // ───────────────────────── rendering ─────────────────────────
@@ -1014,6 +1016,7 @@ function render() {
   const { key, tab, section } = route();
   renderSeoHead(key, tab, section);
   renderNav();
+  renderMenu();
   renderTicker();
   revealActiveChip();
   updateScrollers();
@@ -1025,6 +1028,142 @@ function render() {
   $('#updated').textContent = state.live.news.length ? `Live · feed ${gen ? timeAgo(gen) : 'pending'}` : gen ? `Updated ${timeAgo(gen)}` : 'Connecting…';
   const anyLive = state.teams.some((t) => isLive(t.key));
   document.title = `${anyLive ? '● ' : ''}${pageMeta(key, tab, section).title}`;
+}
+
+// ───────────────────────── menu and site search ─────────────────────────
+
+const MENU_TABS = [['news', 'News'], ['rumors', 'Rumors'], ['injuries', 'Injuries'], ['roster', 'Roster'], ['results', 'Results'], ['moves', 'Transactions']];
+
+function renderMenu() {
+  const nav = $('#menu-nav');
+  if (!nav) return;
+  const { key, section } = route();
+  const top = [
+    `<a class="menu-link ${key || section ? '' : 'active'}" href="/">All New York</a>`,
+    ...Object.entries(SECTIONS).map(([k, s]) => `<a class="menu-link ${section === k ? 'active' : ''}" href="${s.path}">${esc(s.label)}</a>`),
+  ].join('');
+  const groups = LEAGUE_ORDER.map((lg) => {
+    const teams = state.teams.filter((t) => t.league === lg);
+    if (!teams.length) return '';
+    return `<div class="menu-group"><div class="menu-league">${lg}</div>${teams.map((t) => `<details class="menu-team" style="${teamVars(t)}" ${key === t.key ? 'open' : ''}>
+      <summary><span class="sw"></span>${esc(t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</summary>
+      <div class="menu-tabs">${MENU_TABS.map(([tab, label]) => `<a href="${teamPath(t, tab)}">${label}</a>`).join('')}</div>
+    </details>`).join('')}</div>`;
+  }).join('');
+  nav.innerHTML = `<div class="menu-top">${top}</div>${groups}`;
+}
+
+function openDialog(sel) {
+  const d = $(sel);
+  if (!d || d.open) return;
+  if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+}
+
+function closeDialogs() {
+  document.querySelectorAll('dialog[open]').forEach((d) => (typeof d.close === 'function' ? d.close() : d.removeAttribute('open')));
+}
+
+function openSearch() {
+  closeDialogs();
+  openDialog('#search-dlg');
+  const input = $('#site-search');
+  input.focus();
+  input.select();
+  renderSearch(input.value);
+}
+
+const TAB_WORDS = {
+  rumors: ['rumor', 'rumors', 'trade', 'trades', 'rumours'],
+  injuries: ['injury', 'injuries', 'injured', 'hurt', 'il', 'ir'],
+  roster: ['roster', 'players', 'lineup', 'depth'],
+  results: ['results', 'scores', 'score', 'schedule', 'record'],
+  moves: ['transactions', 'transaction', 'moves', 'signings', 'signed', 'waived', 'released'],
+};
+const SECTION_WORDS = { futures: ['futures', 'odds', 'betting', 'bets'], fantasy: ['fantasy', 'ff', 'projections'] };
+const tokens = (q) => q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
+
+function searchSite(q) {
+  const toks = tokens(q);
+  if (!toks.length) return null;
+  const tabOf = (tok) => Object.keys(TAB_WORDS).find((t) => TAB_WORDS[t].includes(tok));
+  const tab = toks.map(tabOf).find(Boolean);
+  const teamWords = (t) => tokens(`${t.name} ${t.full} ${t.slug.replace(/-/g, ' ')} ${(t.keywords || []).join(' ')}`);
+  const generic = new Set(['new', 'york', 'ny', 'the']);
+  const teams = state.teams.filter((t) => {
+    const words = teamWords(t);
+    return toks.some((tok) => !generic.has(tok) && tok.length >= 3 && words.some((w) => w.startsWith(tok)));
+  });
+  const teamTok = (tok) => teams.some((t) => teamWords(t).some((w) => w.startsWith(tok)));
+  const rest = toks.filter((tok) => !tabOf(tok) && !teamTok(tok) && !generic.has(tok));
+
+  const pages = [];
+  for (const t of teams) {
+    if (tab) pages.push({ t, href: teamPath(t, tab), label: `${t.name} ${MENU_TABS.find(([k]) => k === tab)[1].toLowerCase()}` });
+    pages.push({ t, href: teamPath(t), label: `${t.full}`, sub: 'Team page' });
+    // One team and no topic: offer its most-used pages too.
+    if (!tab && teams.length === 1) for (const k of ['rumors', 'injuries', 'roster']) pages.push({ t, href: teamPath(t, k), label: `${t.name} ${k}` });
+  }
+  for (const [k, words] of Object.entries(SECTION_WORDS)) {
+    if (toks.some((tok) => words.includes(tok))) pages.push({ href: SECTIONS[k].path, label: SECTIONS[k].label, sub: 'New York section' });
+  }
+
+  // Players: every word typed (minus team and tab words) must start a word of the name.
+  const nameToks = rest.length ? rest : teams.length ? [] : toks;
+  const players = [];
+  if (nameToks.length && nameToks.join('').length >= 3) {
+    for (const t of state.teams) {
+      if (teams.length && !teams.includes(t)) continue;
+      const roster = teamInfo(t.key).roster || (Array.isArray(state.live.rosters[t.key]) ? state.live.rosters[t.key] : []);
+      for (const p of roster) {
+        const nw = tokens(p.name);
+        if (nameToks.every((tok) => nw.some((w) => w.startsWith(tok)))) players.push({ p, t });
+      }
+    }
+  }
+
+  // Headlines: the remaining words must all appear; a team named in the search narrows to that team.
+  const words = rest.length ? rest : tab ? [] : toks;
+  let news = allNews();
+  if (teams.length) news = news.filter((n) => n.teams.some((k) => teams.some((t) => t.key === k)));
+  if (tab === 'rumors') news = news.filter((n) => n.isRumor);
+  if (tab === 'injuries') news = news.filter((n) => n.isInjury);
+  if (tab === 'moves') news = news.filter((n) => n.isMove);
+  if (words.length) news = news.filter((n) => { const h = tokens(`${n.title} ${n.summary || ''} ${n.source}`).join(' '); return words.every((w) => h.includes(w)); });
+  else if (!teams.length && !tab) news = [];
+
+  return { pages: pages.slice(0, 8), players: players.slice(0, 8), news: news.slice(0, 12) };
+}
+
+function renderSearch(q) {
+  const box = $('#search-results');
+  if (!box) return;
+  const r = searchSite(q);
+  if (!r) {
+    box.innerHTML = `<div class="sr-head">Jump to a team</div><div class="sr-chips">${state.teams.map((t) => `<a class="chip" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.name)}</a>`).join('')}</div>
+      <p class="sr-hint">Try a player (<i>Aaron Judge</i>), a team and topic (<i>Jets injuries</i>, <i>Mets rumors</i>), or any word in a headline.</p>`;
+    return;
+  }
+  const pages = r.pages.length ? `<div class="sr-head">Pages</div><ul class="sr-list">${r.pages.map((x) => `<li><a href="${x.href}" ${x.t ? `style="${teamVars(x.t)}"` : ''}>${x.t ? '<span class="sw"></span>' : ''}<span class="sr-main">${esc(x.label)}</span>${x.sub ? `<span class="sr-sub">${esc(x.sub)}</span>` : ''}</a></li>`).join('')}</ul>` : '';
+  const players = r.players.length ? `<div class="sr-head">Players</div><ul class="sr-list">${r.players.map(({ p, t }) => `<li><a href="${teamPath(t, 'roster')}" style="${teamVars(t)}"><span class="sw"></span><span class="sr-main">${esc(p.name)}</span><span class="sr-sub">${esc([p.pos, t.name, p.status].filter(Boolean).join(' · '))}</span></a></li>`).join('')}</ul>` : '';
+  const news = r.news.length ? `<div class="sr-head">Headlines</div><ul class="sr-list">${r.news.map((n) => `<li><a href="${safeUrl(n.url)}" target="_blank" rel="noopener"><span class="sr-main">${esc(n.title)}</span><span class="sr-sub">${esc(n.source)} · ${esc(timeAgo(n.published))}</span></a></li>`).join('')}</ul>` : '';
+  box.innerHTML = pages + players + news || `<div class="empty">Nothing matches “${esc(q)}”. Try a team, a player or a word from a headline.</div>`;
+}
+
+document.addEventListener('input', (e) => { if (e.target.id === 'site-search') renderSearch(e.target.value); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.id !== 'site-search' || e.key !== 'Enter') return;
+  e.preventDefault();
+  const first = $('#search-results a');
+  if (!first) return;
+  const href = first.getAttribute('href');
+  closeDialogs();
+  if (href.startsWith('/')) navigate(href); else window.open(href, '_blank', 'noopener');
+});
+for (const d of document.querySelectorAll('dialog')) {
+  d.addEventListener('click', (e) => {
+    // A tap on the dimmed backdrop, a close button, or any link closes the panel.
+    if (e.target === d || e.target.closest('[data-close]') || e.target.closest('a')) closeDialogs();
+  });
 }
 
 // ───────────────────────── events ─────────────────────────
@@ -1049,7 +1188,9 @@ document.addEventListener('click', (e) => {
   const box = e.target.closest('[data-result]');
   if (box) { state.openResult = state.openResult === box.dataset.result ? null : box.dataset.result; render(); return; }
   if (e.target.closest('#refresh')) refreshAll();
-  if (e.target.closest('#alerts')) toggleAlerts();
+  if (e.target.closest('#alerts, #menu-alerts')) toggleAlerts();
+  if (e.target.closest('#open-menu')) openDialog('#menu');
+  if (e.target.closest('#open-search, [data-open-search]')) openSearch();
 });
 
 // Every team view is a real, prerendered page (see scripts/build-pages.mjs); in-site clicks swap views

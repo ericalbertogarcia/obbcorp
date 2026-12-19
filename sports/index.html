@@ -27,6 +27,9 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
         <span class="lc-long">Get the Last Call Newsletter</span><span class="lc-short">Newsletter</span>
       </a>
+      <button id="open-search" class="icon-btn" type="button" title="Search" aria-label="Search teams, players and headlines">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
       <span class="live-dot" aria-hidden="true"></span>
       <span id="updated">Loading…</span>
       <button id="alerts" class="icon-btn" title="Get alerts for injuries and roster moves" aria-label="Toggle breaking alerts">
@@ -34,6 +37,9 @@
       </button>
       <button id="refresh" class="icon-btn" title="Refresh now" aria-label="Refresh now">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </button>
+      <button id="open-menu" class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
   </div>
@@ -53,6 +59,34 @@
   <p>Headlines link to their original publishers. Data from ESPN, MLB.com, Google News, team beat outlets and beat reporters on X and Bluesky, refreshed automatically.</p>
   <p>Betting lines are for information only. 21+. Gambling problem? Call 1-877-8-HOPENY or text HOPENY (467369).</p>
 </footer>
+
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-head">
+    <span class="menu-title">Menu</span>
+    <button class="icon-btn" type="button" data-close aria-label="Close menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <button class="menu-search" type="button" data-open-search>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    Search teams, players, headlines
+  </button>
+  <a class="menu-lc" href="#last-call">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+    Get the Last Call Newsletter
+  </a>
+  <nav class="menu-nav" id="menu-nav" aria-label="All teams and sections"></nav>
+  <div class="menu-foot">
+    <button class="menu-alerts" type="button" id="menu-alerts">Breaking alerts: off</button>
+  </div>
+</dialog>
+
+<dialog class="search-dlg" id="search-dlg" aria-label="Search">
+  <div class="search-bar">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="site-search" type="search" placeholder="Search teams, players, headlines" aria-label="Search teams, players and headlines" autocomplete="off" enterkeyhint="search">
+    <button class="search-cancel" type="button" data-close>Cancel</button>
+  </div>
+  <div class="search-results" id="search-results" aria-live="polite"></div>
+</dialog>
 
 <template id="tpl-empty">
   <div class="empty">Nothing here yet — check back after the next update.</div>
