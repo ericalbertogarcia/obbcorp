@@ -5,8 +5,8 @@ name: Update NY Sports Bar
 # The feed is deployed rather than committed, so the frequent updates don't flood git history.
 # How often it updates depends on the New York schedule (scripts/update-interval.mjs): every 10 minutes around
 # games, every 30 minutes on game days, hourly on days with no games, every 2 hours overnight.
-# Around games each run queues the next one (the "next" job), because GitHub starts scheduled runs late.
-# The rest of the time the schedule below checks every 10 minutes and skips the run unless an update is due.
+# Each run queues the next one (the "next" job) after waiting that long, because GitHub often skips scheduled runs.
+# The schedule below is only a backup that restarts the chain; it skips the update unless one is due.
 # To stop the updates: Actions → Update NY Sports Bar → ⋯ → Disable workflow.
 # Requires: Settings → Pages → Source = "GitHub Actions".
 # Optional secret: X_BEARER_TOKEN (beat-reporter posts from X).
@@ -35,6 +35,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       interval: ${{ steps.due.outputs.interval }}
+      due: ${{ steps.due.outputs.due }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -74,20 +75,23 @@ jobs:
         if: ${{ steps.due.outputs.due == 'true' || github.event_name != 'schedule' }}
         uses: actions/deploy-pages@v4
 
-  # Only around games (10-minute updates). Runs even when an update fails, so one bad fetch doesn't end the chain.
+  # Runs even when an update fails, so one bad fetch doesn't end the chain. Skipped when a scheduled check found
+  # nothing due, since a chain is already running then. Waiting costs nothing: Actions is free for public repos.
   next:
     needs: deploy
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.deploy.outputs.interval == '10' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.deploy.outputs.due == 'true' || github.event_name != 'schedule') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 130
     permissions:
       actions: write
     steps:
       - name: Wait, then start the next update
         env:
           GH_TOKEN: ${{ github.token }}
+          INTERVAL: ${{ needs.deploy.outputs.interval || '10' }}
         run: |
-          sleep 540
+          # The update itself takes about a minute, so wait one minute less than the interval.
+          sleep $(( INTERVAL * 60 - 60 ))
           for attempt in 1 2 3 4 5; do
             gh workflow run sports-update.yml --repo "$GITHUB_REPOSITORY" --ref main && exit 0
             sleep 30
