@@ -1,18 +1,4 @@
 {
-  "nyg": {
-    "id": "nyg-2026-12-15-zvada",
-    "question": "Is Zvada done?",
-    "options": [
-      {
-        "id": "sauls",
-        "label": "Yes, start Sauls"
-      },
-      {
-        "id": "zvada",
-        "label": "No, give him Sunday"
-      }
-    ]
-  },
   "nyj": {
     "id": "nyj-2026-12-15-coach",
     "question": "Who should coach the Jets in 2027?",
