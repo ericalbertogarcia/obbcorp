@@ -40,7 +40,8 @@ const byNewest = (list) => [...(list || [])].sort((x, y) => (y.published || y.up
 // How long a team's newest piece stays teased on its rumors page; after that the page leads with the rumors.
 const TEASE_DAYS = 21;
 export function latestFor(articles, teamKey) {
-  const a = byNewest(articles).find((x) => x.team === teamKey);
+  // "tease": false keeps a piece off the rumors page (it still has its own page), e.g. once events have moved past it.
+  const a = byNewest(articles).find((x) => x.team === teamKey && x.tease !== false);
   return a && Date.now() - Date.parse(`${a.updated}T12:00:00Z`) <= TEASE_DAYS * 864e5 ? a : null;
 }
 
