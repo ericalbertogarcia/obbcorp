@@ -1,5 +1,6 @@
-// Signed opinion pieces and unsigned "by the numbers" pieces (kind: "numbers"), one per team, shown at the top of that team's rumors page. Text lives in
-// sports/data/takes.json. Shared by the app and scripts/build-pages.mjs so both draw the same thing.
+// Signed opinion pieces and unsigned "by the numbers" pieces (kind: "numbers"). Each lives for good at its own page,
+// /takes/<slug>/, listed at /takes/. A team's newest piece is also teased at the top of its rumors page.
+// Text lives in sports/data/articles.json, newest first. Shared by the app and scripts/build-pages.mjs so both draw the same thing.
 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -23,12 +24,80 @@ export function injuryNotesHTML(notes, teamName) {
   </section>`;
 }
 
-export function takeHTML(take) {
+export const TAKES_PATH = '/takes/';
+export const articlePath = (a) => `${TAKES_PATH}${a.slug}/`;
+export const TAKES_META = {
+  title: 'Takes: New York Sports Opinion & Analysis | NY Sports Bar',
+  h1: 'Takes',
+  description: 'Opinion and by-the-numbers analysis on the Giants, Jets, Bills, Yankees, Mets, Knicks, Nets, Liberty, Devils, Rangers and Islanders, with every fact linked to its source.',
+};
+export function articleMeta(a, team) {
+  return { title: `${a.title} | NY Sports Bar`, h1: a.title, description: a.description || `${team ? team.full : 'New York sports'}: ${a.title}` };
+}
+
+const byNewest = (list) => [...(list || [])].sort((x, y) => (y.published || y.updated).localeCompare(x.published || x.updated));
+
+// How long a team's newest piece stays teased on its rumors page; after that the page leads with the rumors.
+const TEASE_DAYS = 21;
+export function latestFor(articles, teamKey) {
+  const a = byNewest(articles).find((x) => x.team === teamKey);
+  return a && Date.now() - Date.parse(`${a.updated}T12:00:00Z`) <= TEASE_DAYS * 864e5 ? a : null;
+}
+
+const firstText = (a) => (a.kind === 'numbers' ? a.intro : (a.body || []).find((p) => !p.startsWith('## ')) || '');
+
+// Short version for a team's rumors page, pointing to the full piece.
+export function teaserHTML(a, team) {
+  if (!a) return '';
+  const all = team ? `<a href="${TAKES_PATH}#${esc(team.key)}">All ${esc(team.name)} takes</a>` : '';
+  return `<article class="panel take">
+    <div class="section-title"><span>${a.kind === 'numbers' ? 'By the numbers' : 'Where it stands'}</span>${a.kind === 'numbers' ? '' : '<span class="count">Opinion</span>'}</div>
+    <h2><a href="${articlePath(a)}">${esc(a.title)}</a></h2>
+    <p class="take-by">${a.kind === 'numbers' ? esc(a.author) : `By <b>${esc(a.author)}</b>`} · <time datetime="${esc(a.updated)}">${esc(longDate(a.updated))}</time></p>
+    <p>${inline(firstText(a))}</p>
+    <p class="take-more"><a class="btn-link" href="${articlePath(a)}">Read the full ${a.kind === 'numbers' ? 'breakdown' : 'take'}</a>${all}</p>
+  </article>`;
+}
+
+// A list of pieces, for /takes/ and the bottom of each piece.
+export function articleListHTML(list, teamsByKey) {
+  if (!list.length) return '<p class="muted">Nothing here yet.</p>';
+  return `<ul class="take-list">${list.map((a) => {
+    const t = teamsByKey[a.team];
+    return `<li${t ? ` style="--c1:${esc(t.colors[0])};--c2:${esc(t.colors[1])}"` : ''}><a href="${articlePath(a)}"><span class="tl-team">${t ? `<span class="sw"></span>${esc(t.name)}` : 'New York'} · ${a.kind === 'numbers' ? 'By the numbers' : 'Opinion'}</span>
+      <span class="tl-title">${esc(a.title)}</span><span class="tl-meta">${esc(a.author)} · ${esc(longDate(a.updated))}</span></a></li>`;
+  }).join('')}</ul>`;
+}
+
+export function takesIndexHTML(articles, teams) {
+  const byKey = Object.fromEntries(teams.map((t) => [t.key, t]));
+  const list = byNewest(articles);
+  const teamsWith = teams.filter((t) => list.some((a) => a.team === t.key));
+  return `<section class="panel"><div class="section-title"><span>Latest</span><span class="count">${list.length}</span></div>${articleListHTML(list.slice(0, 12), byKey)}</section>
+    ${teamsWith.map((t) => `<section class="panel" id="${esc(t.key)}"><div class="section-title"><span>${esc(t.full)}</span></div>${articleListHTML(list.filter((a) => a.team === t.key), byKey)}</section>`).join('')}`;
+}
+
+// The full piece on its own page, with links back to the team and to more pieces.
+export function articlePageHTML(a, articles, teams, teamPathFn) {
+  const byKey = Object.fromEntries(teams.map((t) => [t.key, t]));
+  const t = byKey[a.team];
+  const more = byNewest(articles).filter((x) => x.slug !== a.slug);
+  const same = more.filter((x) => x.team === a.team).slice(0, 4);
+  const other = more.filter((x) => x.team !== a.team).slice(0, 4);
+  const teamLinks = t ? `<p class="take-more">More on the ${esc(t.name)}: <a href="${teamPathFn(t, 'rumors')}">rumors</a> · <a href="${teamPathFn(t, 'injuries')}">injuries</a> · <a href="${teamPathFn(t)}">latest news</a></p>` : '';
+  return `<div class="layout"><div class="stack">${takeHTML(a, { onPage: true })}${teamLinks}</div>
+    <aside class="stack">${same.length ? `<section class="panel"><div class="section-title"><span>More ${esc(t?.name || '')} takes</span></div>${articleListHTML(same, byKey)}</section>` : ''}
+    ${other.length ? `<section class="panel"><div class="section-title"><span>Around New York</span></div>${articleListHTML(other, byKey)}</section>` : ''}
+    <p><a href="${TAKES_PATH}">All takes</a></p></aside></div>`;
+}
+
+// onPage: the piece is the page itself, so its title is already the page's H1.
+export function takeHTML(take, { onPage = false } = {}) {
   if (!take) return '';
   const date = longDate(take.updated);
   if (take.kind === 'numbers') return `<article class="panel take">
     <div class="section-title"><span>By the numbers</span></div>
-    <h2>${esc(take.title)}</h2>
+    ${onPage ? '' : `<h2>${esc(take.title)}</h2>`}
     <p class="take-by">${esc(take.author)} · <time datetime="${esc(take.updated)}">${esc(date)}</time></p>
     <p>${inline(take.intro)}</p>
     <dl class="nums">${take.stats.map((s) => `<div><dt>${esc(s.n)}</dt><dd>${inline(s.text)}</dd></div>`).join('')}</dl>
@@ -36,7 +105,7 @@ export function takeHTML(take) {
   </article>`;
   return `<article class="panel take">
     <div class="section-title"><span>Where it stands</span><span class="count">Opinion</span></div>
-    <h2>${esc(take.title)}</h2>
+    ${onPage ? '' : `<h2>${esc(take.title)}</h2>`}
     <p class="take-by">By <b>${esc(take.author)}</b> · <time datetime="${esc(take.updated)}">${esc(date)}</time></p>
     ${take.body.map((p) => (p.startsWith('## ') ? `<h3>${esc(p.slice(3))}</h3>` : `<p>${inline(p)}</p>`)).join('\n    ')}
     <p class="take-note">Opinion by ${esc(take.author)}, with AI help on research and drafting. Facts link to their sources.</p>

@@ -32,6 +32,8 @@ export function teamPath(team, tab = 'news') {
 
 export function parsePath(pathname, teams) {
   const [slug = '', seg = ''] = pathname.split('/').filter(Boolean);
+  // /takes/ lists the opinion pieces; /takes/<slug>/ is one piece.
+  if (slug === 'takes') return { key: '', tab: '', section: 'takes', article: seg };
   const section = Object.keys(SECTIONS).find((k) => SECTIONS[k].path === `/${slug}/`);
   if (section) return { key: '', tab: '', section };
   const team = teams.find((t) => t.slug === slug);

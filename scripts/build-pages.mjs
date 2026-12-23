@@ -11,7 +11,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { takeHTML, injuryNotesHTML } from '../sports/js/takes.mjs';
+import { injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from '../sports/js/takes.mjs';
 import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
 import { betResults, resultsRecord } from '../sports/js/espn.mjs';
 
@@ -66,7 +66,7 @@ function intro(t, info) {
   return `<p>Follow every ${esc(t.full)} story in one place. ${SITE_NAME} tracks ${esc(t.name)} news from beat reporters, ESPN and the New York papers, plus trade rumors, injury updates, roster moves, live scores and betting odds, refreshed every few minutes.${rec}</p>`;
 }
 
-function teamBody(t, tab, feed, takes = {}, notes = {}) {
+function teamBody(t, tab, feed, articles = [], notes = {}) {
   const info = feed.teams?.[t.key] || {};
   const news = (feed.news || []).filter((n) => n.teams?.includes(t.key));
   const meta = teamMeta(t, tab);
@@ -89,7 +89,7 @@ function teamBody(t, tab, feed, takes = {}, notes = {}) {
           <td>${bet?.spread ? `${abbr} ${signed(bet.spread.line)}: ${bet.spread.result}` : '—'}</td><td>${bet?.total ? `${bet.total.result} ${bet.total.line}` : '—'}</td></tr>`;
       }).join('')}</tbody></table>` : '<p>No finished games yet this season.</p>';
   } else if (tab === 'rumors') {
-    body = `${takeHTML(takes[t.key])}<h2>${esc(t.name)} trade and signing rumors</h2>${storyList(news.filter((n) => n.isRumor), 30)}<p>Rumors are unconfirmed reports from the outlets linked.</p>`;
+    body = `${teaserHTML(latestFor(articles, t.key), t)}<h2>${esc(t.name)} trade and signing rumors</h2>${storyList(news.filter((n) => n.isRumor), 30)}<p>Rumors are unconfirmed reports from the outlets linked.</p>`;
   } else if (tab === 'injuries') {
     const hurt = (info.roster || []).filter((p) => p.status && !/^active$/i.test(p.status));
     body = `${injuryNotesHTML(notes[t.key], t.name)}<h2>${esc(t.name)} injury report</h2>${hurt.length
@@ -163,17 +163,19 @@ function footerLinks(teams) {
   return `<h2>New York teams</h2><ul>${teams.map((t) => `<li><a href="${teamPath(t)}">${esc(t.full)}</a>
     <a href="${teamPath(t, 'rumors')}">Rumors</a> <a href="${teamPath(t, 'injuries')}">Injuries</a> <a href="${teamPath(t, 'roster')}">Roster</a>
     <a href="${teamPath(t, 'moves')}">Transactions</a> <a href="${teamPath(t, 'results')}">Results</a></li>`).join('')}
+    <li><a href="${TAKES_PATH}">Takes: opinion and analysis</a></li>
     ${Object.values(SECTIONS).map((s) => `<li><a href="${s.path}">${esc(s.h1)}</a></li>`).join('')}</ul>`;
 }
 
 // ───────────────────────── head ─────────────────────────
 
-function head({ title, description, url, noindex, ld }) {
+function head({ title, description, url, noindex, ld, type = 'website', published, modified }) {
   return `<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(url)}">
 ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<meta property="og:site_name" content="${SITE_NAME}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${type}">
+${published ? `<meta property="article:published_time" content="${esc(published)}">\n<meta property="article:modified_time" content="${esc(modified || published)}">\n` : ''}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(url)}">
@@ -187,7 +189,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<meta proper
 ${ld.map(jsonLd).join('\n')}`;
 }
 
-function teamLd(t, tab, take) {
+function teamLd(t, tab) {
   const url = SITE + teamPath(t);
   const crumbs = [{ name: 'New York Sports', item: `${SITE}/` }, { name: t.full, item: url }];
   if (tab !== 'news') crumbs.push({ name: teamMeta(t, tab).h1, item: SITE + teamPath(t, tab) });
@@ -196,8 +198,6 @@ function teamLd(t, tab, take) {
       memberOf: { '@type': 'SportsOrganization', name: LEAGUE_ORG[t.league] || t.league } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })) },
-    ...(take ? [{ '@context': 'https://schema.org', '@type': 'Article', headline: take.title, datePublished: take.published || take.updated, dateModified: take.updated,
-      author: { '@type': take.kind === 'numbers' ? 'Organization' : 'Person', name: take.author }, publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` }, mainEntityOfPage: SITE + teamPath(t, tab) }] : []),
   ];
 }
 
@@ -244,11 +244,12 @@ function newest(items, field) {
   return times.length ? new Date(Math.max(...times)).toISOString() : '';
 }
 
-function teamLastmod(t, tab, feed, takes = {}) {
+function teamLastmod(t, tab, feed, articles = []) {
+  const tease = latestFor(articles, t.key);
   const news = (feed.news || []).filter((n) => n.teams?.includes(t.key));
   const moves = (feed.moves || []).filter((m) => m.team === t.key);
   if (tab === 'news') return newest(news, 'published');
-  if (tab === 'rumors') return newest([...news.filter((n) => n.isRumor), ...(takes[t.key] ? [{ published: takes[t.key].updated }] : [])], 'published');
+  if (tab === 'rumors') return newest([...news.filter((n) => n.isRumor), ...(tease ? [{ published: `${tease.updated}T12:00:00Z` }] : [])], 'published');
   if (tab === 'results') return newest(feed.teams?.[t.key]?.results, 'date');
   if (tab === 'roster') return newest(moves, 'date');
   if (tab === 'moves') return [newest(moves, 'date'), newest(news.filter((n) => n.isMove), 'published')].sort().pop();
@@ -259,7 +260,7 @@ async function main() {
   const template = await readFile(path.join(SRC, 'index.html'), 'utf8');
   const teams = JSON.parse(await readFile(path.join(SRC, 'data', 'teams.json'), 'utf8'));
   const feed = JSON.parse(await readFile(path.join(SRC, 'data', 'feed.json'), 'utf8'));
-  const takes = JSON.parse(await readFile(path.join(SRC, 'data', 'takes.json'), 'utf8'));
+  const articles = JSON.parse(await readFile(path.join(SRC, 'data', 'articles.json'), 'utf8'));
   const notes = JSON.parse(await readFile(path.join(SRC, 'data', 'injury-notes.json'), 'utf8'));
   const links = footerLinks(teams);
 
@@ -295,15 +296,51 @@ async function main() {
       const p = teamPath(t, tab);
       const noindex = !INDEXED_TABS.includes(tab);
       const html = fill(template, {
-        headHtml: head({ ...teamMeta(t, tab), url: SITE + p, noindex, ld: teamLd(t, tab, tab === 'rumors' ? takes[t.key] : null) }),
-        ...teamBody(t, tab, feed, takes, notes),
+        headHtml: head({ ...teamMeta(t, tab), url: SITE + p, noindex, ld: teamLd(t, tab) }),
+        ...teamBody(t, tab, feed, articles, notes),
         links,
         version,
       });
       await mkdir(path.join(OUT, p), { recursive: true });
       await writeFile(path.join(OUT, p, 'index.html'), html);
-      if (!noindex) pages.push({ loc: SITE + p, lastmod: teamLastmod(t, tab, feed, takes) });
+      if (!noindex) pages.push({ loc: SITE + p, lastmod: teamLastmod(t, tab, feed, articles) });
     }
+  }
+
+  // Takes: an index plus a permanent page for every piece.
+  const crumbLd = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: items.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })) });
+  const pieceDay = (a) => `${a.updated}T12:00:00Z`;
+  await mkdir(path.join(OUT, TAKES_PATH), { recursive: true });
+  await writeFile(path.join(OUT, TAKES_PATH, 'index.html'), fill(template, {
+    headHtml: head({ ...TAKES_META, url: SITE + TAKES_PATH, ld: [crumbLd([{ name: 'New York Sports', item: `${SITE}/` }, { name: 'Takes', item: SITE + TAKES_PATH }])] }),
+    top: `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › Takes</nav><h1>${esc(TAKES_META.h1)}</h1><p>${esc(TAKES_META.description)}</p>`,
+    body: takesIndexHTML(articles, teams),
+    links,
+    version,
+  }));
+  pages.push({ loc: SITE + TAKES_PATH, lastmod: newest(articles.map((a) => ({ d: pieceDay(a) })), 'd') });
+  for (const a of articles) {
+    const t = teams.find((x) => x.key === a.team);
+    const meta = articleMeta(a, t);
+    const url = SITE + articlePath(a);
+    const ld = [
+      { '@context': 'https://schema.org', '@type': a.kind === 'numbers' ? 'Article' : 'OpinionNewsArticle', headline: a.title, description: meta.description,
+        datePublished: a.published || a.updated, dateModified: a.updated, image: `${SITE}/og-image.png`,
+        author: a.kind === 'numbers' ? { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` } : { '@type': 'Person', name: a.author },
+        publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icons/icon-512.png` } },
+        mainEntityOfPage: url, ...(t ? { about: { '@type': 'SportsTeam', name: t.full } } : {}) },
+      crumbLd([{ name: 'New York Sports', item: `${SITE}/` }, { name: 'Takes', item: SITE + TAKES_PATH }, { name: a.title, item: url }]),
+    ];
+    await mkdir(path.join(OUT, articlePath(a)), { recursive: true });
+    await writeFile(path.join(OUT, articlePath(a), 'index.html'), fill(template, {
+      headHtml: head({ ...meta, url, ld, type: 'article', published: a.published || a.updated, modified: a.updated }),
+      top: `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › <a href="${TAKES_PATH}">Takes</a></nav><h1 class="art-h1">${esc(a.title)}</h1>`,
+      body: articlePageHTML(a, articles, teams, teamPath),
+      links,
+      version,
+    }));
+    pages.push({ loc: url, lastmod: pieceDay(a) });
   }
 
   await writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>

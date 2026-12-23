@@ -1,5 +1,30 @@
-{
-  "nyj": {
+[
+  {
+    "slug": "giants-tie-kicks-zvada-sauls",
+    "team": "nyg",
+    "published": "2026-12-15",
+    "description": "The tie isn't what could cost the Giants the NFC East. The missed kicks and the Week 10 loss to Washington are, and that's why Ben Sauls is kicking now.",
+    "title": "The tie isn't the problem. The kicks are.",
+    "author": "Eric G.",
+    "updated": "2026-12-17",
+    "body": [
+      "The Giants are [7-5-1, first in the NFC East and third in the conference](https://www.cbssports.com/nfl/news/nfl-playoff-picture-standings-49ers-nfc-west-afc-nfc-wild-card-race/). Washington is a game back at 6-6-1. So does that 27-27 tie in October come back to haunt them?",
+      "Not the way you'd think. The tie was against Washington, so both teams carry it and it cancels out. What hurts is the 24-21 loss to the Commanders in Week 10. It gave Washington the [head-to-head tiebreaker](https://sports.yahoo.com/nfl/articles/giants-remain-nfc-playoff-picture-145538904.html), so if the two finish level, the Giants lose the division.",
+      "The tie still stings because it was there to win. Dominic Zvada [missed from 50, 57 and 46 yards](https://wjla.com/news/local/heres-how-both-the-giants-and-the-commanders-turned-a-likely-victory-into-a-tie) that day, the last one in overtime. Make that kick and the Giants could be sitting on a two-game lead.",
+      "## Is Zvada done?",
+      "He opened the season [9 for 9](https://www.bigblueview.com/new-york-giants-news/177782/dominic-zvada-job-placekicking-tryout-not-scheduled). He is [15 for 23 since](https://www.foxsports.com/articles/nfl/giants-sign-kicker-ben-sauls-to-the-practice-squad-to-compete-with-dominic-zvada). On Tuesday the Giants [signed Ben Sauls to the practice squad](https://www.giants.com/news/giants-sign-kicker-ben-sauls-to-practice-squad-roster-move-2026-dominic-zvada-john-harbaugh). Sauls went 8 for 8 for them last year, though his longest was 45 yards. On Wednesday, after Sauls beat Zvada in a tryout, John Harbaugh [named Sauls the kicker for Sunday](https://www.timesleader.com/sports/1771744/sauls-to-take-over-as-giants-kicker-after-beating-out-incumbent-zvada-in-tryout) against Cleveland.",
+      "**My take:** I said Zvada was as good as gone, and he is. You don't bring back the guy he beat in August unless you're ready to use him, and a team that lives in close games can't give away three points.",
+      "## Can they grind it out?",
+      "Grinding is all they've done. They're 6-2-1 in games decided by eight points or fewer, and they've been outscored by 22 points on the season. What's left: the Browns, at Detroit, at Dallas, then the Eagles.",
+      "**My pick:** they beat the Cowboys and the Eagles and finish 9-7-1. One model has them winning the division [about 78% of the time](https://www.profootballnetwork.com/giants-playoff-picture-new-york-loses-in-seattle-as-washington-closes-to-within-a-game/) at that record.",
+      "It isn't safe, though. If Washington wins three of its last four, it also gets to 9-7-1 and takes the tiebreaker. The Commanders have [the Falcons, Vikings, Jaguars and Cowboys left](https://www.bigblueview.com/new-york-giants-nfl-playoffs/183585/giants-playoff-picture-nfc-east-standings-week-14-division-leaders)."
+    ]
+  },
+  {
+    "slug": "jets-aaron-glenn-sean-mcdermott",
+    "team": "nyj",
+    "published": "2026-12-15",
+    "description": "Aaron Glenn will probably finish the season, but the Jets should follow the Giants' lead and hire a proven head coach like Sean McDermott.",
     "title": "Glenn's time is almost up. Go get Sean McDermott.",
     "author": "Eric G.",
     "updated": "2026-12-15",
@@ -18,7 +43,11 @@
       "**My pick:** McDermott. And he'd get the Bills twice a year."
     ]
   },
-  "nyy": {
+  {
+    "slug": "yankees-spend-the-money-fundamentals",
+    "team": "nyy",
+    "published": "2026-12-15",
+    "description": "If the Yankees want to win now, they have to spend on free agents and fix the fundamentals behind 96 errors.",
     "title": "Spend the money. Then pay for fundamentals class.",
     "author": "Eric G.",
     "updated": "2026-12-15",
@@ -36,7 +65,11 @@
       "**My pick:** sign Kelly and Arozarena, then pay for fundamentals classes for the whole roster. You can buy the bats. You still have to catch the ball."
     ]
   },
-  "nym": {
+  {
+    "slug": "mets-cyber-monday-spending",
+    "team": "nym",
+    "published": "2026-12-15",
+    "description": "A Yankees fan on the Mets: the spending never changes the result, and a leopard can't change its spots.",
     "title": "The Mets shop like it's Cyber Monday",
     "author": "Eric G.",
     "updated": "2026-12-15",
@@ -53,7 +86,11 @@
       "**My pick:** get the starter first. One ace doesn't carry a rotation through 162 games."
     ]
   },
-  "njd": {
+  {
+    "slug": "devils-win-streak-by-the-numbers",
+    "team": "njd",
+    "published": "2026-12-15",
+    "description": "The Devils' 10-game win streak in nine numbers: goals, saves, the power play and where it put them in the East.",
     "kind": "numbers",
     "title": "The Devils' 10-game win streak, by the numbers",
     "author": "NY Sports Bar",
@@ -98,4 +135,4 @@
       }
     ]
   }
-}
+]

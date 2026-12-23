@@ -1,7 +1,7 @@
 import { leagueBase, espnNews, espnRoster, gameSummary, betResults, resultsRecord } from './espn.mjs';
 import { INJURY_WORDS, classify, flattenReporters, bskyFeedUrl, parseBskyFeed, mergePosts } from './insiders.mjs';
 import { parseSummary } from './gamecenter.mjs';
-import { takeHTML, injuryNotesHTML } from './takes.mjs';
+import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
 import { teamPath, parsePath, teamMeta, homeMeta, SECTIONS } from './seo.mjs';
 
@@ -407,14 +407,24 @@ function renderAlertsButton() {
 // ───────────────────────── rendering ─────────────────────────
 
 function route() {
-  const { key, tab, section } = parsePath(location.pathname, state.teams);
-  return { key, section, tab: tab || (key && isLive(key) ? 'game' : 'news') };
+  const { key, tab, section, article } = parsePath(location.pathname, state.teams);
+  return { key, section, article, tab: tab || (key && isLive(key) ? 'game' : 'news') };
+}
+
+const findArticle = (slug) => (state.articles || []).find((a) => a.slug === slug);
+
+function renderTakes(slug) {
+  if (!slug) return takesIndexHTML(state.articles || [], state.teams);
+  const a = findArticle(slug);
+  if (!a) return `<div class="panel empty">That piece isn't here anymore. <a href="${TAKES_PATH}">See all takes</a>.</div>`;
+  return articlePageHTML(a, state.articles, state.teams, teamPath);
 }
 
 function renderNav() {
   const { key, section } = route();
   $('#team-nav').innerHTML = [
     `<a class="chip ${key || section ? '' : 'active'}" data-key="all" href="/"><span class="sw"></span>All NY</a>`,
+    `<a class="chip sec ${section === 'takes' ? 'active' : ''}" href="${TAKES_PATH}">Takes</a>`,
     ...Object.entries(SECTIONS).map(([k, s]) => `<a class="chip sec ${section === k ? 'active' : ''}" href="${s.path}">${esc(s.label)}</a>`),
     ...state.teams.map((t) => `<a class="chip ${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`),
   ].join('');
@@ -938,7 +948,7 @@ function renderTeam(key, tab) {
     insiders: () => `<div class="layout"><section>${insidersPanel(key, 60)}</section><aside class="stack"><div class="panel"><div class="section-title"><span>Who we follow</span></div>${reporterDirectory(key)}</div></aside></div>`,
     injuries: () => injuriesTabHTML(key),
     rumors: () => {
-      const take = takeHTML(state.takes?.[key]);
+      const take = teaserHTML(latestFor(state.articles, key), t);
       const list = rumorListHTML(rumorItems(key));
       return take ? `<div class="layout"><div class="stack">${take}${fanVote(key)}</div><aside class="panel"><div class="section-title"><span>Latest rumors</span></div>${list}</aside></div>` : `<div class="panel">${list}</div>`;
     },
@@ -965,6 +975,10 @@ function renderTeam(key, tab) {
 
 // The title strip comes prerendered with each page; only rewrite it after in-site navigation.
 function pageMeta(key, tab, section) {
+  if (section === 'takes') {
+    const a = findArticle(route().article);
+    return a ? articleMeta(a, state.byKey[a.team]) : TAKES_META;
+  }
   return section ? SECTIONS[section] : key ? teamMeta(state.byKey[key], tab) : homeMeta(state.teams);
 }
 
@@ -974,6 +988,12 @@ function renderSeoHead(key, tab, section) {
   state.seoPath = location.pathname;
   const t = state.byKey[key];
   const meta = pageMeta(key, tab, section);
+  const a = section === 'takes' ? findArticle(route().article) : null;
+  if (section === 'takes') {
+    const crumb = `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › ${a ? `<a href="${TAKES_PATH}">Takes</a>` : 'Takes'}</nav>`;
+    $('#seo-head').innerHTML = a ? `${crumb}<h1 class="art-h1">${esc(meta.h1)}</h1>` : `${crumb}<h1>${esc(meta.h1)}</h1><p>${esc(meta.description)}</p>`;
+    return;
+  }
   const crumbs = t ? `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › <a href="${teamPath(t)}">${esc(t.full)}</a>${tab !== 'news' ? ` › ${esc(meta.h1.replace(`${t.full} `, ''))}` : ''}</nav>` : '';
   $('#seo-head').innerHTML = `${crumbs}<h1>${esc(meta.h1)}</h1><p>${esc(meta.description)}</p>`;
 }
@@ -1013,7 +1033,7 @@ function revealActiveChip() {
 }
 
 function render() {
-  const { key, tab, section } = route();
+  const { key, tab, section, article } = route();
   renderSeoHead(key, tab, section);
   renderNav();
   renderMenu();
@@ -1022,7 +1042,7 @@ function render() {
   updateScrollers();
   const focused = document.activeElement?.id === 'search';
   const caret = focused ? document.activeElement.selectionStart : 0;
-  $('#app').innerHTML = section === 'futures' ? renderFutures() : section === 'fantasy' ? renderFantasy() : key ? renderTeam(key, tab) : renderHome();
+  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'futures' ? renderFutures() : section === 'fantasy' ? renderFantasy() : key ? renderTeam(key, tab) : renderHome();
   if (focused) { const s = $('#search'); s.focus(); s.setSelectionRange(caret, caret); }
   const gen = state.feed.generatedAt;
   $('#updated').textContent = state.live.news.length ? `Live · feed ${gen ? timeAgo(gen) : 'pending'}` : gen ? `Updated ${timeAgo(gen)}` : 'Connecting…';
@@ -1040,6 +1060,7 @@ function renderMenu() {
   const { key, section } = route();
   const top = [
     `<a class="menu-link ${key || section ? '' : 'active'}" href="/">All New York</a>`,
+    `<a class="menu-link ${section === 'takes' ? 'active' : ''}" href="${TAKES_PATH}">Takes</a>`,
     ...Object.entries(SECTIONS).map(([k, s]) => `<a class="menu-link ${section === k ? 'active' : ''}" href="${s.path}">${esc(s.label)}</a>`),
   ].join('');
   const groups = LEAGUE_ORDER.map((lg) => {
@@ -1103,6 +1124,13 @@ function searchSite(q) {
     // One team and no topic: offer its most-used pages too.
     if (!tab && teams.length === 1) for (const k of ['rumors', 'injuries', 'roster']) pages.push({ t, href: teamPath(t, k), label: `${t.name} ${k}` });
   }
+  // Our own pieces: every remaining word in the title or blurb, or any piece about a team named in the search.
+  for (const a of state.articles || []) {
+    const h = tokens(`${a.title} ${a.description || ''}`).join(' ');
+    const hit = rest.length ? rest.every((w) => h.includes(w)) && (!teams.length || teams.some((t) => t.key === a.team)) : teams.some((t) => t.key === a.team);
+    if (hit) pages.push({ t: state.byKey[a.team], href: articlePath(a), label: a.title, sub: a.kind === 'numbers' ? 'By the numbers' : 'Take' });
+  }
+  if (toks.some((tok) => ['takes', 'take', 'opinion', 'analysis'].includes(tok))) pages.push({ href: TAKES_PATH, label: 'All takes', sub: 'Opinion and analysis' });
   for (const [k, words] of Object.entries(SECTION_WORDS)) {
     if (toks.some((tok) => words.includes(tok))) pages.push({ href: SECTIONS[k].path, label: SECTIONS[k].label, sub: 'New York section' });
   }
@@ -1236,11 +1264,11 @@ function every(ms, fn) {
 }
 
 async function init() {
-  const [teams, reporters, config, takes, injuryNotes, polls] = await Promise.all([
+  const [teams, reporters, config, articles, injuryNotes, polls] = await Promise.all([
     getJSON('/data/teams.json'),
     getJSON('/data/reporters.json').catch(() => ({})),
     getJSON('/data/config.json').catch(() => ({})),
-    getJSON('/data/takes.json').catch(() => ({})),
+    getJSON('/data/articles.json').catch(() => []),
     getJSON('/data/injury-notes.json').catch(() => ({})),
     getJSON('/data/polls.json').catch(() => ({})),
   ]);
@@ -1249,7 +1277,7 @@ async function init() {
   redirectOldLink();
   state.reporters = flattenReporters(reporters);
   state.config = config;
-  state.takes = takes;
+  state.articles = Array.isArray(articles) ? articles : [];
   state.injuryNotes = injuryNotes;
   state.polls = polls;
   state.scoring = store.get('scoring') || 'ppr';
