@@ -526,7 +526,7 @@ function reporterDirectory(teamKey) {
   }).join('')}</div>`;
 }
 
-function newsSection(teamKey) {
+function newsSection(teamKey, { hero: withHero = true } = {}) {
   const q = state.query.toLowerCase();
   let items = allNews().filter((n) => !teamKey || n.teams.includes(teamKey));
   if (state.kind === 'moves') items = items.filter((n) => n.isMove);
@@ -543,7 +543,7 @@ function newsSection(teamKey) {
 
   if (!items.length) return toolbar + (allNews().length ? '<div class="empty">No stories match.</div>' : '<div class="skeleton"></div><div class="skeleton" style="margin-top:12px"></div>');
 
-  const heroIdx = !q && state.kind === 'all' ? items.findIndex((n) => n.image) : -1;
+  const heroIdx = withHero && !q && state.kind === 'all' ? items.findIndex((n) => n.image) : -1;
   const hero = heroIdx >= 0 && heroIdx < 5 ? items[heroIdx] : null;
   const rest = hero ? items.filter((n) => n !== hero) : items;
   const visible = rest.slice(0, state.shown);
@@ -615,7 +615,62 @@ function liveNowHTML() {
   }).join('')}</div></section>`;
 }
 
+// Homepage, newest layout: a New York lead story with the latest take and newsletter beside it, trade rumors,
+// then headlines with a short sidebar, new podcasts and the teams. Shown at /?preview until approved.
+const homePreview = () => new URLSearchParams(location.search).has('preview');
+
+function leadStory() {
+  // A New York story with a photo from the last day, not a league-wide roundup tagged to half the teams.
+  const day = Date.now() - 864e5;
+  const news = allNews();
+  return news.find((n) => n.image && n.teams.length <= 2 && Date.parse(n.published) >= day)
+    || news.find((n) => n.image && n.teams.length <= 2) || news.find((n) => n.image) || null;
+}
+
+function latestTakeHTML() {
+  const a = [...(state.articles || [])].sort((x, y) => (y.updated || '').localeCompare(x.updated || ''))[0];
+  if (!a) return '';
+  const t = state.byKey[a.team];
+  const first = a.kind === 'numbers' ? a.intro : (a.body || []).find((p) => !p.startsWith('## ')) || '';
+  const plain = first.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*/g, '');
+  return `<a class="hm-take" href="${articlePath(a)}" ${t ? `style="${teamVars(t)}"` : ''}>
+    <div class="hm-kicker"><span class="sw"></span>${t ? esc(t.name) : 'New York'} · ${a.kind === 'numbers' ? 'By the numbers' : 'Take'}</div>
+    <h3>${esc(a.title)}</h3>
+    <p>${esc(plain.length > 150 ? `${plain.slice(0, 147).trimEnd()}…` : plain)}</p>
+    <span class="hm-by">${esc(a.author)} · Read it</span>
+  </a>`;
+}
+
+function renderHomeV2() {
+  const lead = leadStory();
+  const eps = episodesFor(state.feed.podcasts);
+  return `${liveNowHTML()}
+    <section class="hm-top">
+      <div class="hm-lead">${lead ? heroHTML(lead) : ''}</div>
+      <aside class="hm-side">
+        ${latestTakeHTML()}
+        <a class="hm-lc" href="#last-call"><b>Last Call</b><span>The week in New York sports, in your inbox. Free.</span><span class="hm-lc-btn">Sign up</span></a>
+        <a class="hm-all-takes" href="${TAKES_PATH}">All takes</a>
+      </aside>
+    </section>
+    <section class="hm-block">
+      <div class="section-title"><span>Trade rumors</span><span class="count">Trades · signings · last 2 weeks</span></div>
+      <div class="hm-rumors">${rumorListHTML(rumorItems(''), { compact: true, limit: 6 })}</div>
+    </section>
+    <div class="layout hm-main">
+      <section>${newsSection('', { hero: false })}</section>
+      <aside class="stack">
+        <div class="panel"><div class="section-title"><span>Insider feed</span><span class="count">Beat reporters</span></div>${insidersPanel('', 6)}</div>
+        <div class="panel"><div class="section-title"><span>Injury watch</span></div>${injuryListHTML(injuryItems('').slice(0, 5), { compact: true })}</div>
+        <div class="panel"><div class="section-title"><span>The lines</span><span class="count">Vegas odds</span></div>${linesPanelHTML()}</div>
+      </aside>
+    </div>
+    ${eps.length ? `<section class="hm-block"><div class="section-title"><span>New podcasts</span><a class="count" href="/podcasts/">All podcasts</a></div><div class="hm-pods">${episodeListHTML(eps, state.byKey, { limit: 4 })}</div></section>` : ''}
+    <section class="hm-block"><div class="section-title"><span>The teams</span></div>${teamCardsHTML()}</section>`;
+}
+
 function renderHome() {
+  if (homePreview()) return renderHomeV2();
   const injuries = injuryItems('').slice(0, 8);
   return `${liveNowHTML()}<div class="layout">
     <section>${newsSection('')}</section>

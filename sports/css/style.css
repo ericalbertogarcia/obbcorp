@@ -687,3 +687,41 @@ dialog::backdrop { background: rgba(3,5,8,0.7); backdrop-filter: blur(2px); }
 }
 body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 .pod-note a { color: var(--accent); }
+
+/* ── Homepage (new layout) ── */
+.hm-top { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: stretch; margin-bottom: 28px; }
+.hm-lead .hero { height: 100%; min-height: 380px; margin: 0; }
+.hm-side { display: flex; flex-direction: column; gap: 12px; }
+.hm-take { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 20px; border-radius: var(--radius); border: 1px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--c1, #1b2533) 35%, var(--panel)) 0%, var(--panel) 60%); }
+.hm-take h3 { font-family: var(--cond); font-size: 26px; line-height: 1.08; font-weight: 800; }
+.hm-take p { color: #c9cfda; font-size: 15px; line-height: 1.5; }
+.hm-take:hover h3 { color: var(--accent); }
+.hm-kicker { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+.hm-kicker .sw { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--c1) 50%, var(--c2) 50%); }
+.hm-by { margin-top: auto; font-size: 13px; font-weight: 600; color: var(--accent); }
+.hm-lc { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel); }
+.hm-lc b { font-family: var(--cond); font-size: 18px; letter-spacing: 0.5px; text-transform: uppercase; }
+.hm-lc span:not(.hm-lc-btn) { grid-column: 1; font-size: 13px; color: var(--muted); }
+.hm-lc-btn { grid-column: 2; grid-row: 1 / span 2; padding: 8px 14px; border-radius: 999px; background: var(--accent); color: #0b0e14; font-family: var(--cond); font-weight: 700; font-size: 14px; text-transform: uppercase; }
+.hm-all-takes { font-size: 13px; font-weight: 600; color: var(--muted); padding-left: 4px; }
+.hm-all-takes:hover { color: var(--accent); }
+.hm-block { margin: 0 0 28px; }
+.hm-rumors .moves { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.hm-rumors .move { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.hm-rumors .rg { margin-top: 8px; }
+.hm-main { margin-bottom: 28px; }
+.hm-pods .pods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.hm-pods .pod { flex-direction: column; border: 1px solid var(--line) !important; border-radius: var(--radius); background: var(--panel); padding: 14px; }
+.hm-pods .pod-art { width: 100%; height: auto; aspect-ratio: 1; }
+.hm-block .team-cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+@media (max-width: 1000px) {
+  .hm-top { grid-template-columns: 1fr; }
+  .hm-lead .hero { min-height: 300px; }
+  .hm-rumors .moves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-pods .pods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .hm-rumors .moves { grid-template-columns: 1fr; }
+  .hm-pods .pods { grid-template-columns: 1fr 1fr; }
+  .hm-pods .pod-play { width: 100%; justify-content: center; }
+}
