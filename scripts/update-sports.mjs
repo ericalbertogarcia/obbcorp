@@ -503,7 +503,15 @@ const durationSecs = (d = '') => {
   return parts.reduce((s, n) => s * 60 + n, 0);
 };
 
+// A show can ask directories not to list it (<itunes:block>Yes</itunes:block> or <podcast:block>yes</podcast:block>
+// in its feed's channel section). Those shows are skipped. A block aimed at one platform (<podcast:block id="spotify">) isn't about us.
+export function feedBlocked(xml) {
+  const channel = xml.split(/<item[\s>]/i)[0];
+  return /<itunes:block>\s*yes\s*<\/itunes:block>/i.test(channel) || /<podcast:block>\s*yes\s*<\/podcast:block>/i.test(channel);
+}
+
 export function parseEpisodes(xml) {
+  if (feedBlocked(xml)) return [];
   const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || [];
   return blocks.map((b) => ({
     title: stripTags(tag(b, 'title')),
