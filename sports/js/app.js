@@ -526,9 +526,9 @@ function reporterDirectory(teamKey) {
   }).join('')}</div>`;
 }
 
-function newsSection(teamKey, { hero: withHero = true } = {}) {
+function newsSection(teamKey, { hero: withHero = true, skip = null, first = PAGE_SIZE } = {}) {
   const q = state.query.toLowerCase();
-  let items = allNews().filter((n) => !teamKey || n.teams.includes(teamKey));
+  let items = allNews().filter((n) => (!teamKey || n.teams.includes(teamKey)) && n !== skip);
   if (state.kind === 'moves') items = items.filter((n) => n.isMove);
   if (state.kind === 'injuries') items = items.filter((n) => n.isInjury);
   if (state.kind === 'rumors') items = items.filter((n) => n.isRumor);
@@ -546,7 +546,8 @@ function newsSection(teamKey, { hero: withHero = true } = {}) {
   const heroIdx = withHero && !q && state.kind === 'all' ? items.findIndex((n) => n.image) : -1;
   const hero = heroIdx >= 0 && heroIdx < 5 ? items[heroIdx] : null;
   const rest = hero ? items.filter((n) => n !== hero) : items;
-  const visible = rest.slice(0, state.shown);
+  // "first" shortens the opening list (the homepage shows fewer); Load more adds a page at a time.
+  const visible = rest.slice(0, state.shown === PAGE_SIZE ? first : state.shown);
   return `${hero ? heroHTML(hero) : ''}${toolbar}
     <div class="section-title"><span>Latest</span><span class="count">${items.length} stories</span></div>
     <div class="news-list">${visible.map(storyHTML).join('')}</div>
@@ -628,7 +629,7 @@ function leadStory() {
 }
 
 function latestTakeHTML() {
-  const a = [...(state.articles || [])].sort((x, y) => (y.updated || '').localeCompare(x.updated || ''))[0];
+  const a = [...(state.articles || [])].filter((x) => x.tease !== false).sort((x, y) => (y.updated || '').localeCompare(x.updated || ''))[0];
   if (!a) return '';
   const t = state.byKey[a.team];
   const first = a.kind === 'numbers' ? a.intro : (a.body || []).find((p) => !p.startsWith('## ')) || '';
@@ -658,7 +659,7 @@ function renderHomeV2() {
       <div class="hm-rumors">${rumorListHTML(rumorItems(''), { compact: true, limit: 6 })}</div>
     </section>
     <div class="layout hm-main">
-      <section>${newsSection('', { hero: false })}</section>
+      <section>${newsSection('', { hero: false, skip: lead, first: 12 })}</section>
       <aside class="stack">
         <div class="panel"><div class="section-title"><span>Insider feed</span><span class="count">Beat reporters</span></div>${insidersPanel('', 6)}</div>
         <div class="panel"><div class="section-title"><span>Injury watch</span></div>${injuryListHTML(injuryItems('').slice(0, 5), { compact: true })}</div>
