@@ -686,3 +686,4 @@ dialog::backdrop { background: rgba(3,5,8,0.7); backdrop-filter: blur(2px); }
   .pod-player audio { flex-basis: 100%; order: 3; }
 }
 body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
+.pod-note a { color: var(--accent); }

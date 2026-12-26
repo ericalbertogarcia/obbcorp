@@ -44,5 +44,6 @@ export function podcastsPageHTML(podcasts, teams) {
   const withEps = teams.filter((t) => all.some((e) => e.team === t.key));
   return `<div class="layout"><section class="panel"><div class="section-title"><span>Newest episodes</span></div>${episodeListHTML(all, byKey, { limit: 12 })}</section>
     <aside class="stack">${withEps.map((t) => `<section class="panel" id="pods-${esc(t.key)}"><div class="section-title"><span>${esc(t.name)} podcasts</span></div>${episodeListHTML(episodesFor(podcasts, t.key), byKey, { limit: 4, showTeam: false })}</section>`).join('')}</aside></div>
-    <p class="muted pod-note">Episodes come from each show's public podcast feed and belong to their creators. Subscribe to the ones you like in your podcast app.</p>`;
+    <p class="muted pod-note">Episodes come from each show's public podcast feed and belong to their creators. Subscribe to the ones you like in your podcast app.</p>
+    <p class="muted pod-note"><b>Podcasters:</b> want your show added or removed? Email <a href="mailto:hellonysportsbar@gmail.com?subject=Podcast%20listing">hellonysportsbar@gmail.com</a>.</p>`;
 }
