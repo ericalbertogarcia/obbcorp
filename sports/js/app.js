@@ -2,9 +2,10 @@ import { leagueBase, espnNews, espnRoster, gameSummary, betResults, resultsRecor
 import { INJURY_WORDS, classify, flattenReporters, bskyFeedUrl, parseBskyFeed, mergePosts } from './insiders.mjs';
 import { parseSummary } from './gamecenter.mjs';
 import { episodesFor, episodeListHTML, podcastsPageHTML } from './podcasts.mjs';
+import { projectorPageHTML } from './projector.mjs';
 import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
-import { teamPath, parsePath, teamMeta, homeMeta, SECTIONS } from './seo.mjs';
+import { teamPath, parsePath, teamMeta, homeMeta, SECTIONS, MOVED } from './seo.mjs';
 
 const FEED_REFRESH_MS = 5 * 60 * 1000;
 const SCORES_REFRESH_MS = 30 * 1000;
@@ -617,8 +618,7 @@ function liveNowHTML() {
 }
 
 // Homepage, newest layout: a New York lead story with the latest take and newsletter beside it, trade rumors,
-// then headlines with a short sidebar, new podcasts and the teams. Shown at /?preview until approved.
-const homePreview = () => new URLSearchParams(location.search).has('preview');
+// then headlines with a short sidebar, new podcasts and the teams. The old layout stays at /?classic for now.
 
 function leadStory() {
   // A New York story with a photo from the last day, not a league-wide roundup tagged to half the teams.
@@ -671,7 +671,7 @@ function renderHomeV2() {
 }
 
 function renderHome() {
-  if (homePreview()) return renderHomeV2();
+  if (!new URLSearchParams(location.search).has('classic')) return renderHomeV2();
   const injuries = injuryItems('').slice(0, 8);
   return `${liveNowHTML()}<div class="layout">
     <section>${newsSection('')}</section>
@@ -932,47 +932,15 @@ function teamFuturesHTML(key) {
   const players = (lg?.markets || []).filter((m) => m.kind === 'player').flatMap((m) => m.ny.filter((r) => r.teamKey === key).map((r) => ({ ...r, market: m.name, size: m.size }))).sort((a, b) => a.rank - b.rank).slice(0, 6);
   if (!team.length && !players.length) return '';
   const row = (r, who) => `<li><span class="fr-who"><b>${esc(who)}</b></span><span class="fr-odds">${esc(r.odds)}</span><span class="fr-meta">${pct(r.prob)} · ${ordinal(r.rank)} of ${r.size}</span></li>`;
-  return `<div class="panel"><div class="section-title"><span>Season futures</span><a class="count" href="${SECTIONS.futures.path}">All NY futures ›</a></div>
+  return `<div class="panel"><div class="section-title"><span>Season futures</span><a class="count" href="${SECTIONS.projector.path}">All NY futures ›</a></div>
     <ul class="futures">${team.map((r) => row(r, r.market)).join('')}${players.map((r) => row(r, `${r.name} · ${r.market}`)).join('')}</ul>
     <p class="rg">${esc(RG_NOTE)}</p></div>`;
 }
 
-// ───────────────────────── fantasy football ─────────────────────────
 
 const SCORING = { ppr: 'PPR', half: 'Half PPR', std: 'Standard' };
 const fpts = (p) => (p == null ? '—' : p.toFixed(1));
 const compact = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n));
-
-function renderFantasy() {
-  const f = state.feed.fantasy;
-  if (!f) return '<div class="empty">Fantasy data is loading — check back after the next update.</div>';
-  if (f.offseason) return '<div class="empty">Fantasy football is in the offseason. Projections return in Week 1.</div>';
-  const sc = state.scoring;
-  const nfl = state.teams.filter((t) => t.league === 'NFL');
-  const toggle = `<div class="seg" role="group" aria-label="Scoring">${Object.entries(SCORING).map(([k, l]) => `<button data-scoring="${k}" class="${sc === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  const teamTable = (t) => {
-    const rows = f.players.filter((p) => p.teamKey === t.key).sort((a, b) => (b.proj?.[sc] ?? 0) - (a.proj?.[sc] ?? 0));
-    const body = f.byes?.includes(t.key) || !rows.length ? '<div class="empty">On bye this week.</div>'
-      : `<div class="table-wrap"><table class="fantasy"><thead><tr><th>Pos</th><th>Player</th><th>Opp</th><th>Proj</th><th>Actual</th><th>Last wk</th></tr></thead><tbody>${rows.map((p) => `<tr>
-          <td><span class="pos pos-${esc(p.pos)}">${esc(p.pos)}</span></td>
-          <th>${esc(p.name)}${p.injury ? ` <span class="inj">${esc(p.injury)}</span>` : ''}</th>
-          <td>${esc(p.opp)}</td><td class="num"><b>${fpts(p.proj?.[sc])}</b></td>
-          <td class="num ${p.actual && p.proj ? (p.actual[sc] >= p.proj[sc] ? 'win' : 'loss') : ''}">${fpts(p.actual?.[sc])}</td><td class="num">${fpts(p.last?.[sc])}</td></tr>`).join('')}</tbody></table></div>`;
-    return `<section class="panel" style="${teamVars(t)}"><div class="section-title"><span>${esc(t.full)}</span><a class="count" href="${teamPath(t, 'injuries')}">Injury report ›</a></div>${body}</section>`;
-  };
-  const trendList = (list) => `<ol class="trend">${list.map((p) => `<li class="${p.teamKey ? 'ny' : ''}" style="${teamVars(state.byKey[p.teamKey])}"><span class="pos pos-${esc(p.pos)}">${esc(p.pos)}</span><b>${esc(p.name)}</b><span class="tm">${esc(p.team)}</span><span class="ct">${compact(p.count)}</span></li>`).join('')}</ol>`;
-  const news = nfl.flatMap((t) => injuryItems(t.key).slice(0, 4)).sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 10);
-  return `<div class="fantasy-head"><div><b>Week ${esc(f.week)}</b> · ${esc(f.season)} season</div>${toggle}</div>
-    <div class="layout">
-      <section class="stack">${nfl.map(teamTable).join('')}
-        <p class="rg">Projections by Rotowire via Sleeper. "Actual" fills in as games are played; green beat the projection, red fell short.</p></section>
-      <aside class="stack">
-        <div class="panel"><div class="section-title"><span>Most added</span><span class="count">Last 24h · Sleeper</span></div>${trendList(f.trending?.add || [])}</div>
-        <div class="panel"><div class="section-title"><span>Most dropped</span><span class="count">Last 24h</span></div>${trendList(f.trending?.drop || [])}</div>
-        <div class="panel"><div class="section-title"><span>Injury news</span><span class="count">Giants · Jets · Bills</span></div>${injuryListHTML(news, { compact: true })}</div>
-      </aside>
-    </div>`;
-}
 
 function rosterHTML(key) {
   const info = teamInfo(key);
@@ -1100,7 +1068,7 @@ function render() {
   updateScrollers();
   const focused = document.activeElement?.id === 'search';
   const caret = focused ? document.activeElement.selectionStart : 0;
-  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'futures' ? renderFutures() : section === 'fantasy' ? renderFantasy() : key ? renderTeam(key, tab) : renderHome();
+  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'projector' ? projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
   if (focused) { const s = $('#search'); s.focus(); s.setSelectionRange(caret, caret); }
   const gen = state.feed.generatedAt;
   $('#updated').textContent = state.live.news.length ? `Live · feed ${gen ? timeAgo(gen) : 'pending'}` : gen ? `Updated ${timeAgo(gen)}` : 'Connecting…';
@@ -1158,7 +1126,7 @@ const TAB_WORDS = {
   results: ['results', 'scores', 'score', 'schedule', 'record'],
   moves: ['transactions', 'transaction', 'moves', 'signings', 'signed', 'waived', 'released'],
 };
-const SECTION_WORDS = { futures: ['futures', 'odds', 'betting', 'bets'], fantasy: ['fantasy', 'ff', 'projections'] };
+const SECTION_WORDS = { projector: ['futures', 'odds', 'betting', 'bets', 'spread', 'spreads', 'projector', 'projection', 'projections', 'picks', 'lines', 'calculator'], podcasts: ['podcast', 'podcasts', 'pod', 'pods'] };
 const tokens = (q) => q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
 
 function searchSite(q) {
@@ -1322,6 +1290,7 @@ window.addEventListener('popstate', () => { state.shown = PAGE_SIZE; render(); }
 
 // Links from before real URLs (#/nyg/rumors) → /new-york-giants/rumors/
 function redirectOldLink() {
+  if (MOVED[location.pathname]) { history.replaceState(null, '', MOVED[location.pathname]); return true; }
   const [, oldKey, oldTab] = location.hash.split('/');
   if (!state.byKey[oldKey]) return false;
   history.replaceState(null, '', teamPath(state.byKey[oldKey], oldTab || 'news'));

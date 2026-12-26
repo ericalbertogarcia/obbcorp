@@ -12,8 +12,9 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { podcastsPageHTML } from '../sports/js/podcasts.mjs';
+import { projectorPageHTML } from '../sports/js/projector.mjs';
 import { injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from '../sports/js/takes.mjs';
-import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
+import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, MOVED, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
 import { betResults, resultsRecord } from '../sports/js/espn.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -146,20 +147,6 @@ function futuresBody(teams, feed) {
     <p>Betting odds are for information only. 21+. Gambling problem? Call 1-877-8-HOPENY or text HOPENY (467369).</p></article>`;
 }
 
-function fantasyBody(teams, feed) {
-  const f = feed.fantasy;
-  if (!f || f.offseason || !f.players) return '<article class="seo-page"><p>Fantasy projections return when the NFL season starts.</p></article>';
-  const nfl = teams.filter((t) => t.league === 'NFL');
-  const pts = (p) => (p == null ? '—' : p.ppr.toFixed(1));
-  return `<article class="seo-page"><p>Week ${esc(f.week)} fantasy football projections (PPR) for the ${esc(nfl.map((t) => t.name).join(', '))}.</p>
-    ${nfl.map((t) => {
-      const rows = f.players.filter((p) => p.teamKey === t.key);
-      return `<section><h2>${esc(t.full)} fantasy projections, Week ${esc(f.week)}</h2>${f.byes?.includes(t.key) || !rows.length ? '<p>On bye this week.</p>'
-        : `<table class="seo-table"><thead><tr><th>Pos</th><th>Player</th><th>Opp</th><th>Proj</th><th>Last week</th></tr></thead><tbody>${rows.map((p) => `<tr><td>${esc(p.pos)}</td><td>${esc(p.name)}${p.injury ? ` (${esc(p.injury)})` : ''}</td><td>${esc(p.opp)}</td><td>${pts(p.proj)}</td><td>${pts(p.last)}</td></tr>`).join('')}</tbody></table>`}</section>`;
-    }).join('')}
-    <section><h2>Most added players this week</h2><ol>${(f.trending?.add || []).map((p) => `<li>${esc(p.name)} (${esc(p.pos)}, ${esc(p.team)})</li>`).join('')}</ol></section></article>`;
-}
-
 function footerLinks(teams) {
   return `<h2>New York teams</h2><ul>${teams.map((t) => `<li><a href="${teamPath(t)}">${esc(t.full)}</a>
     <a href="${teamPath(t, 'rumors')}">Rumors</a> <a href="${teamPath(t, 'injuries')}">Injuries</a> <a href="${teamPath(t, 'roster')}">Roster</a>
@@ -283,7 +270,7 @@ async function main() {
       headHtml: head({ ...s, url: SITE + s.path, ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
         itemListElement: [{ '@type': 'ListItem', position: 1, name: 'New York Sports', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: s.h1, item: SITE + s.path }] }] }),
       top: `${crumbs}<h1>${esc(s.h1)}</h1><p>${esc(s.description)}</p>`,
-      body: k === 'futures' ? futuresBody(teams, feed) : k === 'podcasts' ? podcastsPageHTML(feed.podcasts, teams) : fantasyBody(teams, feed),
+      body: k === 'projector' ? projectorPageHTML(feed.projector, teams, futuresBody(teams, feed)) : podcastsPageHTML(feed.podcasts, teams),
       links,
       version,
     });
@@ -306,6 +293,16 @@ async function main() {
       await writeFile(path.join(OUT, p, 'index.html'), html);
       if (!noindex) pages.push({ loc: SITE + p, lastmod: teamLastmod(t, tab, feed, articles) });
     }
+  }
+
+  // Old addresses forward to where their content lives now. GitHub Pages can't send real redirects, so each is a
+  // small page with a canonical link and an instant refresh, which search engines treat as a move.
+  for (const [from, to] of Object.entries(MOVED)) {
+    await mkdir(path.join(OUT, from), { recursive: true });
+    await writeFile(path.join(OUT, from, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved | ${SITE_NAME}</title>
+<link rel="canonical" href="${SITE + to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}">
+<script>location.replace(${JSON.stringify(to)} + location.search + location.hash)</script></head>
+<body><p>This page moved to <a href="${to}">${SITE + to}</a>.</p></body></html>\n`);
   }
 
   // Takes: an index plus a permanent page for every piece.

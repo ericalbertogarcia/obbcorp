@@ -6,6 +6,7 @@
 // Runs every 5 minutes in GitHub Actions (see .github/workflows/sports-update.yml).
 // No dependencies: Node 18+ (global fetch).
 
+import { projector } from './projector.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -323,6 +324,7 @@ async function teamData(team, prevTeam = {}) {
   const t = info.team;
   const out = {
     espnId: t.id,
+    abbr: t.abbreviation || "",
     logo: t.logos?.[0]?.href || '',
     record: t.record?.items?.find((i) => i.type === 'total')?.summary || t.record?.items?.[0]?.summary || '',
     standing: t.standingSummary || '',
@@ -666,8 +668,16 @@ async function main() {
 
   const insiderData = await insiders(teams, prev, teamArticles);
   const futuresData = await futures(teams, teamOut, prev);
-  const fantasyData = (await attempt('fantasy', () => fantasy(teams, prev))) || prev.fantasy || null;
+  // Fantasy football is off the site for now; flip FANTASY_ON to bring it back next season.
+  const FANTASY_ON = false;
+  const fantasyData = FANTASY_ON ? (await attempt('fantasy', () => fantasy(teams, prev))) || prev.fantasy || null : null;
   const podcastData = (await attempt('podcasts', () => podcasts(teams, prev))) || prev.podcasts || null;
+  const gamesPath = path.join(DATA_DIR, 'league-games.json');
+  const storedGames = await attempt('league games file', async () => JSON.parse(await readFile(gamesPath, 'utf8')), null);
+  const proj = await attempt('projector', () => projector(teams, teamOut, storedGames, { fetchJSON, attempt }));
+  if (proj) await writeFile(gamesPath, JSON.stringify(proj.store) + '\n');
+  const projectorData = proj?.data || prev.projector || null;
+  if (proj) console.log(`projector: games ${JSON.stringify(proj.data.counts)}, upcoming ${proj.data.upcoming.length}, record ATS ${proj.data.record.spread.join('-')} totals ${proj.data.record.total.join('-')} ML ${proj.data.record.ml.join('-')}`);
 
   const seen = new Set();
   moves = moves
@@ -675,7 +685,7 @@ async function main() {
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
     .slice(0, MAX_MOVES);
 
-  const content = { teams: teamOut, news, moves, ...insiderData, futures: futuresData, fantasy: fantasyData, podcasts: podcastData };
+  const content = { teams: teamOut, news, moves, ...insiderData, futures: futuresData, fantasy: fantasyData, podcasts: podcastData, projector: projectorData };
   await writeFile(FEED_PATH, JSON.stringify({ generatedAt: now, ...content, errors }, null, 1) + '\n');
   console.log(`news=${news.length} moves=${moves.length} insiders=${insiderData.insiders.length} teams=${Object.keys(teamOut).length} errors=${errors.length}`);
   if (insiderData.reporterStatus.missing.length) console.warn(`  ! X handles not found: ${insiderData.reporterStatus.missing.join(', ')}`);
