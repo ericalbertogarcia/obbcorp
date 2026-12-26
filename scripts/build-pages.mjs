@@ -11,6 +11,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { podcastsPageHTML } from '../sports/js/podcasts.mjs';
 import { injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from '../sports/js/takes.mjs';
 import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
 import { betResults, resultsRecord } from '../sports/js/espn.mjs';
@@ -282,7 +283,7 @@ async function main() {
       headHtml: head({ ...s, url: SITE + s.path, ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
         itemListElement: [{ '@type': 'ListItem', position: 1, name: 'New York Sports', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: s.h1, item: SITE + s.path }] }] }),
       top: `${crumbs}<h1>${esc(s.h1)}</h1><p>${esc(s.description)}</p>`,
-      body: k === 'futures' ? futuresBody(teams, feed) : fantasyBody(teams, feed),
+      body: k === 'futures' ? futuresBody(teams, feed) : k === 'podcasts' ? podcastsPageHTML(feed.podcasts, teams) : fantasyBody(teams, feed),
       links,
       version,
     });

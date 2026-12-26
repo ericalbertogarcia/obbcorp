@@ -489,6 +489,74 @@ function tagTeams(item, teams) {
   return [...keys];
 }
 
+// ───────────────────────── podcasts ─────────────────────────
+// Latest episodes from New York team podcasts, found through the Apple Podcasts directory (sports/data/podcasts.json).
+// Shows put out an episode or two a day at most, so this refreshes every few hours, not every run.
+const PODCAST_REFRESH_HOURS = 4;
+const PODCAST_MAX_AGE_DAYS = 21;
+const SHOWS_PER_TEAM = 3;
+const EPISODES_PER_SHOW = 2;
+
+const durationSecs = (d = '') => {
+  const parts = String(d).trim().split(':').map(Number);
+  if (parts.some(Number.isNaN)) return 0;
+  return parts.reduce((s, n) => s * 60 + n, 0);
+};
+
+export function parseEpisodes(xml) {
+  const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || [];
+  return blocks.map((b) => ({
+    title: stripTags(tag(b, 'title')),
+    published: isoOrNull(tag(b, 'pubDate')),
+    audio: attr(b, 'enclosure', 'url'),
+    link: stripTags(tag(b, 'link')),
+    seconds: durationSecs(stripTags(tag(b, 'itunes:duration'))),
+    image: attr(b, 'itunes:image', 'href'),
+  })).filter((e) => e.title && e.published && /^https:\/\//.test(e.audio));
+}
+
+async function podcasts(teams, prev) {
+  const old = prev.podcasts;
+  if (old?.updatedAt && Date.now() - Date.parse(old.updatedAt) < PODCAST_REFRESH_HOURS * 36e5) return old;
+  const config = JSON.parse(await readFile(path.join(DATA_DIR, 'podcasts.json'), 'utf8'));
+  const cutoff = Date.now() - PODCAST_MAX_AGE_DAYS * 864e5;
+  const episodes = [];
+  const shows = [];
+  for (const team of teams) {
+    const conf = config[team.key];
+    if (!conf) continue;
+    const picked = [];
+    if (conf.ids?.length) {
+      const res = await attempt(`${team.key} podcast lookup`, () => fetchJSON(`https://itunes.apple.com/lookup?id=${conf.ids.join(',')}&entity=podcast`), { results: [] });
+      picked.push(...(res.results || []).filter((r) => r.feedUrl));
+    }
+    if (conf.search && picked.length < SHOWS_PER_TEAM) {
+      const res = await attempt(`${team.key} podcast search`, () => fetchJSON(`https://itunes.apple.com/search?media=podcast&limit=25&term=${encodeURIComponent(conf.search)}`), { results: [] });
+      const nick = team.name.toLowerCase();
+      for (const r of res.results || []) {
+        if (picked.length >= SHOWS_PER_TEAM) break;
+        if (!r.feedUrl || picked.some((p) => p.collectionId === r.collectionId)) continue;
+        if (!(r.collectionName || '').toLowerCase().includes(nick)) continue;
+        // Skip shows that have gone quiet.
+        if (r.releaseDate && Date.parse(r.releaseDate) < cutoff) continue;
+        picked.push(r);
+      }
+    }
+    for (const show of picked.slice(0, SHOWS_PER_TEAM)) {
+      const eps = await attempt(`${team.key} podcast ${show.collectionName}`, async () => parseEpisodes(await fetchText(show.feedUrl, { timeout: 20000 })), []);
+      const recent = eps.filter((e) => Date.parse(e.published) >= cutoff).sort((a, b) => b.published.localeCompare(a.published)).slice(0, EPISODES_PER_SHOW);
+      if (!recent.length) continue;
+      const info = { team: team.key, show: show.collectionName, by: show.artistName || '', showUrl: show.collectionViewUrl || '', art: show.artworkUrl600 || show.artworkUrl100 || '' };
+      shows.push(info);
+      for (const e of recent) episodes.push({ ...info, id: `${show.collectionId}-${normTitle(e.title).replace(/ /g, '-').slice(0, 40)}`, title: e.title, published: e.published, audio: e.audio, link: e.link || show.collectionViewUrl || '', seconds: e.seconds, image: e.image || info.art });
+    }
+  }
+  // A failed run keeps the last good list rather than emptying the page.
+  if (!episodes.length && old?.episodes?.length) return old;
+  episodes.sort((a, b) => b.published.localeCompare(a.published));
+  return { updatedAt: new Date().toISOString(), shows, episodes };
+}
+
 async function main() {
   const teams = JSON.parse(await readFile(path.join(DATA_DIR, 'teams.json'), 'utf8'));
   const prev = await attempt('previous feed', async () => JSON.parse(await readFile(FEED_PATH, 'utf8')), {});
@@ -591,6 +659,7 @@ async function main() {
   const insiderData = await insiders(teams, prev, teamArticles);
   const futuresData = await futures(teams, teamOut, prev);
   const fantasyData = (await attempt('fantasy', () => fantasy(teams, prev))) || prev.fantasy || null;
+  const podcastData = (await attempt('podcasts', () => podcasts(teams, prev))) || prev.podcasts || null;
 
   const seen = new Set();
   moves = moves
@@ -598,7 +667,7 @@ async function main() {
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
     .slice(0, MAX_MOVES);
 
-  const content = { teams: teamOut, news, moves, ...insiderData, futures: futuresData, fantasy: fantasyData };
+  const content = { teams: teamOut, news, moves, ...insiderData, futures: futuresData, fantasy: fantasyData, podcasts: podcastData };
   await writeFile(FEED_PATH, JSON.stringify({ generatedAt: now, ...content, errors }, null, 1) + '\n');
   console.log(`news=${news.length} moves=${moves.length} insiders=${insiderData.insiders.length} teams=${Object.keys(teamOut).length} errors=${errors.length}`);
   if (insiderData.reporterStatus.missing.length) console.warn(`  ! X handles not found: ${insiderData.reporterStatus.missing.join(', ')}`);

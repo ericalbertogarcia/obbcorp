@@ -17,6 +17,12 @@ export const SECTIONS = {
     h1: 'New York Futures Odds',
     description: 'Championship, conference, division and award odds for the Giants, Jets, Bills, Yankees, Mets, Knicks, Nets, Liberty, Devils, Rangers and Islanders, updated throughout the day.',
   },
+  podcasts: {
+    path: '/podcasts/', label: 'Podcasts',
+    title: 'New York Sports Podcasts: Giants, Jets, Yankees, Mets, Knicks & More | NY Sports Bar',
+    h1: 'New York Sports Podcasts',
+    description: 'The newest episodes from the best Giants, Jets, Bills, Yankees, Mets, Knicks, Nets, Liberty, Devils, Rangers and Islanders podcasts, in one place. Press play right here.',
+  },
   fantasy: {
     path: '/fantasy-football/', label: 'Fantasy',
     title: 'Fantasy Football: Giants, Jets & Bills Projections, Points & Waiver Trends | NY Sports Bar',

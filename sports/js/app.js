@@ -1,6 +1,7 @@
 import { leagueBase, espnNews, espnRoster, gameSummary, betResults, resultsRecord } from './espn.mjs';
 import { INJURY_WORDS, classify, flattenReporters, bskyFeedUrl, parseBskyFeed, mergePosts } from './insiders.mjs';
 import { parseSummary } from './gamecenter.mjs';
+import { episodesFor, episodeListHTML, podcastsPageHTML } from './podcasts.mjs';
 import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
 import { teamPath, parsePath, teamMeta, homeMeta, SECTIONS } from './seo.mjs';
@@ -536,7 +537,7 @@ function newsSection(teamKey) {
   const toolbar = `<div class="toolbar">
     <input class="search" id="search" type="search" placeholder="Search headlines, players, outlets…" value="${esc(state.query)}" aria-label="Search news">
     <div class="seg" role="group" aria-label="Filter">
-      ${[['all', 'All news'], ['moves', 'Transactions'], ['rumors', 'Rumors'], ['injuries', 'Injuries']].map(([k, l]) => `<button data-kind="${k}" class="${state.kind === k ? 'on' : ''}">${l}</button>`).join('')}
+      ${[['all', 'All news'], ['moves', 'Transactions'], ['rumors', 'Trade rumors'], ['injuries', 'Injuries']].map(([k, l]) => `<button data-kind="${k}" class="${state.kind === k ? 'on' : ''}">${l}</button>`).join('')}
     </div>
   </div>`;
 
@@ -621,7 +622,8 @@ function renderHome() {
     <aside class="stack">
       <div class="panel"><div class="section-title"><span>Insider Feed</span><span class="count">Beat reporters</span></div>${insidersPanel('', 12)}</div>
       <div class="panel"><div class="section-title"><span>The Lines</span><span class="count">Vegas odds</span></div>${linesPanelHTML()}</div>
-      <div class="panel"><div class="section-title"><span>Rumor Mill</span><span class="count">Trades · signings</span></div>${rumorListHTML(rumorItems(''), { compact: true, limit: 8 })}</div>
+      <div class="panel"><div class="section-title"><span>Trade Rumors</span><span class="count">Trades · signings</span></div>${rumorListHTML(rumorItems(''), { compact: true, limit: 8 })}</div>
+      ${episodesFor(state.feed.podcasts).length ? `<div class="panel"><div class="section-title"><span>New Podcasts</span><a class="count" href="/podcasts/">All podcasts</a></div>${episodeListHTML(episodesFor(state.feed.podcasts), state.byKey, { limit: 4 })}</div>` : ''}
       <div class="panel"><div class="section-title"><span>Injury Watch</span></div>${injuryListHTML(injuries, { compact: true })}</div>
       <div class="panel"><div class="section-title"><span>Roster Moves Wire</span></div>${movesHTML(allMoves().slice(0, 12), { compact: true })}</div>
       <div><div class="section-title"><span>The Teams</span></div>${teamCardsHTML()}</div>
@@ -957,7 +959,7 @@ function renderTeam(key, tab) {
     roster: () => rosterHTML(key),
   }[tab]?.() ?? newsSection(key);
   const gameLabel = live?.state === 'in' ? '<span class="live-pip"></span>Live' : live?.state === 'post' ? 'Game recap' : 'Game';
-  const tabs = { game: gameLabel, results: 'Results', insiders: 'Insiders', news: 'News', rumors: 'Rumors', injuries: 'Injuries', moves: `Roster Moves (${moves.length})`, roster: 'Roster' };
+  const tabs = { game: gameLabel, results: 'Results', insiders: 'Insiders', news: 'News', rumors: 'Trade Rumors', injuries: 'Injuries', moves: `Roster Moves (${moves.length})`, roster: 'Roster' };
   return `<div style="${teamVars(t)}">
     <section class="team-hero">
       <div class="team-hero-top">${logoHTML(t, info)}
@@ -1042,7 +1044,7 @@ function render() {
   updateScrollers();
   const focused = document.activeElement?.id === 'search';
   const caret = focused ? document.activeElement.selectionStart : 0;
-  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'futures' ? renderFutures() : section === 'fantasy' ? renderFantasy() : key ? renderTeam(key, tab) : renderHome();
+  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'futures' ? renderFutures() : section === 'fantasy' ? renderFantasy() : key ? renderTeam(key, tab) : renderHome();
   if (focused) { const s = $('#search'); s.focus(); s.setSelectionRange(caret, caret); }
   const gen = state.feed.generatedAt;
   $('#updated').textContent = state.live.news.length ? `Live · feed ${gen ? timeAgo(gen) : 'pending'}` : gen ? `Updated ${timeAgo(gen)}` : 'Connecting…';
@@ -1052,7 +1054,7 @@ function render() {
 
 // ───────────────────────── menu and site search ─────────────────────────
 
-const MENU_TABS = [['news', 'News'], ['rumors', 'Rumors'], ['injuries', 'Injuries'], ['roster', 'Roster'], ['results', 'Results'], ['moves', 'Transactions']];
+const MENU_TABS = [['news', 'News'], ['rumors', 'Trade rumors'], ['injuries', 'Injuries'], ['roster', 'Roster'], ['results', 'Results'], ['moves', 'Transactions']];
 
 function renderMenu() {
   const nav = $('#menu-nav');
@@ -1216,6 +1218,23 @@ document.addEventListener('click', (e) => {
   const box = e.target.closest('[data-result]');
   if (box) { state.openResult = state.openResult === box.dataset.result ? null : box.dataset.result; render(); return; }
   if (e.target.closest('#refresh')) refreshAll();
+  const play = e.target.closest('.pod-play');
+  if (play) {
+    // The player sits outside #app, so it keeps playing while the page refreshes or you move between pages.
+    const bar = $('#pod-player');
+    const audio = bar.querySelector('audio');
+    const row = play.closest('.pod');
+    bar.querySelector('.pp-show').textContent = row.querySelector('.pod-show').textContent;
+    bar.querySelector('.pp-title').textContent = row.querySelector('.pod-title').textContent;
+    audio.src = play.dataset.audio;
+    bar.hidden = false;
+    audio.play().catch(() => {});
+  }
+  if (e.target.closest('#pod-close')) {
+    const bar = $('#pod-player');
+    bar.querySelector('audio').pause();
+    bar.hidden = true;
+  }
   if (e.target.closest('#alerts, #menu-alerts')) toggleAlerts();
   if (e.target.closest('#open-menu')) openDialog('#menu');
   if (e.target.closest('#open-search, [data-open-search]')) openSearch();
