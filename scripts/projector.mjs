@@ -37,7 +37,7 @@ function rowsFromBoard(board) {
   return out;
 }
 
-async function leagueGames(key, cfg, { fetchJSON, attempt }) {
+async function leagueGames(key, cfg, { fetchJSON, attempt }, cached = []) {
   const base = `${ESPN}/${cfg.sport}/${cfg.league}/scoreboard`;
   const rows = [];
   if (key === 'nfl') {
@@ -46,12 +46,16 @@ async function leagueGames(key, cfg, { fetchJSON, attempt }) {
       if (board) rows.push(...rowsFromBoard(board));
     }
   } else {
-    // Season so far, in two-week windows (one long range is refused).
+    // ESPN refuses date ranges here, so it's one request per day. Only days after the last stored game
+    // (less two, for late finishes) are fetched; the first run pulls the season so far.
     const start = new Date(Date.UTC(new Date().getUTCFullYear() - (new Date().getUTCMonth() < 7 ? 1 : 0), 9, 1));
-    for (let from = start; from < new Date(); from = new Date(from.getTime() + 14 * 864e5)) {
-      const to = new Date(Math.min(from.getTime() + 13 * 864e5, Date.now()));
-      const board = await attempt(`projector ${key} ${ymd(from)}`, () => fetchJSON(`${base}?dates=${ymd(from)}-${ymd(to)}&limit=500`));
-      if (board) rows.push(...rowsFromBoard(board));
+    const last = cached.length ? new Date(Date.parse(cached[cached.length - 1][0]) - 2 * 864e5) : start;
+    rows.push(...cached.filter((r) => Date.parse(r[0]) < last.getTime()));
+    const days = [];
+    for (let d = new Date(Math.max(start, last)); d <= new Date(); d = new Date(d.getTime() + 864e5)) days.push(ymd(d));
+    for (let i = 0; i < days.length; i += 6) {
+      const boards = await Promise.all(days.slice(i, i + 6).map((day) => attempt(`projector ${key} ${day}`, () => fetchJSON(`${base}?dates=${day}&limit=100`))));
+      for (const board of boards) if (board) rows.push(...rowsFromBoard(board));
     }
   }
   const seen = new Set();
@@ -156,7 +160,7 @@ export async function projector(teams, teamOut, stored, helpers) {
   const nyTeams = teams.filter((t) => SPORTS[t.espnLeague]);
   const games = {};
   for (const key of [...new Set(nyTeams.map((t) => t.espnLeague))]) {
-    games[key] = fresh && cache[key]?.length ? cache[key] : await leagueGames(key, SPORTS[key], helpers);
+    games[key] = fresh && cache[key]?.length ? cache[key] : await leagueGames(key, SPORTS[key], helpers, cache[key] || []);
     if (!games[key].length && cache[key]?.length) games[key] = cache[key];
   }
 
