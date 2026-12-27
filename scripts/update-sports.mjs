@@ -599,6 +599,14 @@ function parseChannelPage(html) {
     if (!id || !title || !when) continue;
     out.push({ id, title: JSON.parse(`"${title}"`), published: new Date(Date.now() - Number(when[1]) * UNIT_MS[when[2]]).toISOString(), short: false, views: 0, channel });
   }
+  // Current layout: "lockupViewModel" blocks.
+  for (const chunk of html.split('"lockupViewModel":{').slice(1)) {
+    const id = chunk.match(/"contentId":"([\w-]{11})"/)?.[1];
+    const title = chunk.match(/"lockupMetadataViewModel":\{"title":\{"content":"((?:[^"\\]|\\.)*)"/)?.[1];
+    const when = chunk.match(/"content":"[^"]*?(\d+) (second|minute|hour|day|week|month|year)s? ago"/);
+    if (!id || !title || !when || out.some((v) => v.id === id)) continue;
+    out.push({ id, title: JSON.parse(`"${title}"`), published: new Date(Date.now() - Number(when[1]) * UNIT_MS[when[2]]).toISOString(), short: false, views: 0, channel });
+  }
   return out;
 }
 
@@ -653,7 +661,8 @@ async function videos(teams, prev) {
             globalThis.__ytDebugged = true;
             const i = html.indexOf('"videoId":"');
             console.log(`yt-debug len=${html.length} vr=${html.split('"videoRenderer"').length - 1} lockup=${html.split('lockupViewModel').length - 1} rich=${html.split('richItemRenderer').length - 1} title=${html.match(/<title>[^<]*/)?.[0]}`);
-            console.log('yt-debug-snip ' + html.slice(Math.max(0, i - 300), i + 1500).replace(/\s+/g, ' '));
+            const j = html.indexOf('"lockupMetadataViewModel"');
+            console.log('yt-debug-snip ' + html.slice(j, j + 1500).replace(/\s+/g, ' '));
           }
           return got;
         });
