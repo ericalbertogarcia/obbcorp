@@ -661,8 +661,8 @@ async function videos(teams, prev) {
             globalThis.__ytDebugged = true;
             const i = html.indexOf('"videoId":"');
             console.log(`yt-debug len=${html.length} vr=${html.split('"videoRenderer"').length - 1} lockup=${html.split('lockupViewModel').length - 1} rich=${html.split('richItemRenderer').length - 1} title=${html.match(/<title>[^<]*/)?.[0]}`);
-            const j = html.indexOf('"lockupMetadataViewModel"');
-            console.log('yt-debug-snip ' + html.slice(j, j + 1500).replace(/\s+/g, ' '));
+            const j = html.indexOf('"lockupViewModel":{');
+            console.log('yt-debug-snip ' + html.slice(j, j + 6000).replace(/"clickTrackingParams":"[^"]*",?/g, '').replace(/"trackingParams":"[^"]*",?/g, '').replace(/\s+/g, ' '));
           }
           return got;
         });
