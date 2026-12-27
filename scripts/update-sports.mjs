@@ -664,7 +664,7 @@ async function videos(teams, prev) {
         });
         if (!list?.length) { failed++; return []; }
       }
-      return list.filter((v) => !v.short && Date.parse(v.published) >= cutoff);
+      return list.filter((v) => !v.short && Date.parse(v.published) >= cutoff && v.title.length > 8 && !/^new video$/i.test(v.title.trim()));
     });
     queue = run.catch(() => {});
     return run;
