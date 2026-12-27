@@ -567,6 +567,93 @@ async function podcasts(teams, prev) {
   return { updatedAt: new Date().toISOString(), shows, episodes };
 }
 
+// ───────── YouTube videos ─────────
+// Every channel has a public feed of its 15 newest uploads (no key needed). Handles from videos.json are turned
+// into channel ids once, by reading the channel page, and the ids are kept in feed.json.
+const VIDEO_REFRESH_HOURS = 3;
+const VIDEO_MAX_AGE_DAYS = 14;
+const VIDEOS_PER_TEAM = 8;
+const VIDEOS_PER_CHANNEL = 2;
+
+async function channelId(handle, known) {
+  if (known[handle]) return known[handle];
+  const html = await fetchText(`https://www.youtube.com/${handle}`, { timeout: 15000, headers: { 'Accept-Language': 'en-US,en;q=0.9', Cookie: 'CONSENT=YES+1' } });
+  const id = html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/)?.[1]
+    || html.match(/"externalId":"(UC[\w-]{22})"/)?.[1];
+  if (!id) throw new Error('no channel id on page');
+  known[handle] = id;
+  return id;
+}
+
+function parseYouTubeFeed(xml) {
+  const channel = decodeEntities(xml.match(/<author>\s*<name>([^<]*)<\/name>/)?.[1] || '');
+  return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => ({
+    id: e.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1],
+    title: decodeEntities(e.match(/<title>([^<]*)<\/title>/)?.[1] || ''),
+    published: e.match(/<published>([^<]*)<\/published>/)?.[1] || '',
+    short: /href="https:\/\/www\.youtube\.com\/shorts\//.test(e),
+    views: Number(e.match(/<media:statistics views="(\d+)"/)?.[1] || 0),
+    channel,
+  })).filter((v) => v.id && v.published);
+}
+
+async function videos(teams, prev) {
+  const old = prev.videos;
+  if (old?.updatedAt && Date.now() - Date.parse(old.updatedAt) < VIDEO_REFRESH_HOURS * 36e5) return old;
+  const config = JSON.parse(await readFile(path.join(DATA_DIR, 'videos.json'), 'utf8'));
+  const known = { ...(old?.channels || {}) };
+  const cutoff = Date.now() - VIDEO_MAX_AGE_DAYS * 864e5;
+  const byKey = Object.fromEntries(teams.map((t) => [t.key, t]));
+  const resolve = async (handles) => {
+    for (const h of handles) {
+      const id = await attempt(`youtube ${h}`, () => channelId(h, known));
+      if (id) return { handle: h, id };
+    }
+    return null;
+  };
+  const fetchUploads = async (ch) => (await attempt(`youtube feed ${ch.handle}`, async () => parseYouTubeFeed(await fetchText(`https://www.youtube.com/feeds/videos.xml?channel_id=${ch.id}`)), []))
+    .filter((v) => !v.short && Date.parse(v.published) >= cutoff);
+  const words = (t) => [t.name, ...(t.keywords || [])].map((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'));
+  const pool = Object.fromEntries(teams.map((t) => [t.key, []]));
+
+  await Promise.all(Object.entries(config.teams || {}).map(async ([key, list]) => {
+    if (!pool[key]) return;
+    for (const handles of list) {
+      const ch = await resolve(handles);
+      if (ch) for (const v of await fetchUploads(ch)) pool[key].push({ ...v, handle: ch.handle });
+    }
+  }));
+  await Promise.all((config.shared || []).map(async (s) => {
+    const ch = await resolve(s.handles);
+    if (!ch) return;
+    const ups = await fetchUploads(ch);
+    for (const key of s.teams) {
+      const t = byKey[key];
+      if (!t) continue;
+      const re = words(t);
+      for (const v of ups) if (re.some((r) => r.test(v.title))) pool[key].push({ ...v, handle: ch.handle });
+    }
+  }));
+
+  const items = [];
+  for (const [key, list] of Object.entries(pool)) {
+    const seen = new Set();
+    const perChannel = {};
+    list.sort((a, b) => b.published.localeCompare(a.published));
+    for (const v of list) {
+      if (items.filter((x) => x.team === key).length >= VIDEOS_PER_TEAM) break;
+      if (seen.has(v.id) || (perChannel[v.handle] || 0) >= VIDEOS_PER_CHANNEL) continue;
+      seen.add(v.id);
+      perChannel[v.handle] = (perChannel[v.handle] || 0) + 1;
+      items.push({ team: key, id: v.id, title: v.title, channel: v.channel, handle: v.handle, published: v.published });
+    }
+  }
+  if (!items.length && old?.items?.length) return { ...old, channels: known };
+  items.sort((a, b) => b.published.localeCompare(a.published));
+  console.log(`videos: ${items.length} from ${new Set(items.map((v) => v.handle)).size} channels; channels resolved ${Object.keys(known).length}`);
+  return { updatedAt: new Date().toISOString(), channels: known, items };
+}
+
 async function main() {
   const teams = JSON.parse(await readFile(path.join(DATA_DIR, 'teams.json'), 'utf8'));
   const prev = await attempt('previous feed', async () => JSON.parse(await readFile(FEED_PATH, 'utf8')), {});
@@ -672,6 +759,7 @@ async function main() {
   const FANTASY_ON = false;
   const fantasyData = FANTASY_ON ? (await attempt('fantasy', () => fantasy(teams, prev))) || prev.fantasy || null : null;
   const podcastData = (await attempt('podcasts', () => podcasts(teams, prev))) || prev.podcasts || null;
+  const videoData = (await attempt('videos', () => videos(teams, prev))) || prev.videos || null;
   const gamesPath = path.join(DATA_DIR, 'league-games.json');
   const storedGames = await attempt('league games file', async () => JSON.parse(await readFile(gamesPath, 'utf8')), null);
   const proj = await attempt('projector', () => projector(teams, teamOut, storedGames, { fetchJSON, attempt }));
@@ -685,7 +773,7 @@ async function main() {
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
     .slice(0, MAX_MOVES);
 
-  const content = { teams: teamOut, news, moves, ...insiderData, futures: futuresData, fantasy: fantasyData, podcasts: podcastData, projector: projectorData };
+  const content = { teams: teamOut, news, moves, ...insiderData, futures: futuresData, fantasy: fantasyData, podcasts: podcastData, videos: videoData, projector: projectorData };
   await writeFile(FEED_PATH, JSON.stringify({ generatedAt: now, ...content, errors }, null, 1) + '\n');
   console.log(`news=${news.length} moves=${moves.length} insiders=${insiderData.insiders.length} teams=${Object.keys(teamOut).length} errors=${errors.length}`);
   if (insiderData.reporterStatus.missing.length) console.warn(`  ! X handles not found: ${insiderData.reporterStatus.missing.join(', ')}`);

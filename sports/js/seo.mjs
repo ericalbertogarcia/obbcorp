@@ -17,6 +17,12 @@ export const SECTIONS = {
     h1: 'Betting Projector',
     description: 'Our model projects every upcoming Giants, Jets, Bills, Knicks, Nets, Rangers, Islanders and Devils game and compares it with the Vegas spread, total and moneyline, plus season futures odds.',
   },
+  videos: {
+    path: '/videos/', label: 'Videos',
+    title: 'New York Sports Videos: Giants, Jets, Knicks, Yankees, Mets Highlights & Analysis | NY Sports Bar',
+    h1: 'New York Sports Videos',
+    description: 'The newest highlights, press conferences and fan analysis videos for the Giants, Jets, Bills, Yankees, Mets, Knicks, Nets, Liberty, Devils, Rangers and Islanders. Watch right here.',
+  },
   podcasts: {
     path: '/podcasts/', label: 'Podcasts',
     title: 'New York Sports Podcasts: Giants, Jets, Yankees, Mets, Knicks & More | NY Sports Bar',

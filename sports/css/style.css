@@ -758,3 +758,19 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 .pj-how p { max-width: 75ch; line-height: 1.55; }
 .pj-h2 { font-family: var(--cond); font-size: 22px; letter-spacing: .5px; margin: 26px 0 10px; }
 @media (max-width: 480px) { .pj-grid { grid-template-columns: 1fr; } .pj-rec b { font-size: 24px; } }
+
+/* Videos */
+.vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.vid { margin: 0; min-width: 0; }
+.vid-play, .vid-frame { display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; border: 0; padding: 0; border-radius: 10px; overflow: hidden; background: #000; cursor: pointer; }
+.vid-play img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
+.vid-play:hover img { transform: scale(1.03); }
+.vid-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52px; height: 36px; border-radius: 10px; background: rgba(0,0,0,.72); color: #fff; display: grid; place-items: center; transition: background .15s; }
+.vid-play:hover .vid-btn, .vid-play:focus-visible .vid-btn { background: #ff0033; }
+.vid figcaption { padding: 8px 2px 0; }
+.vid-title { font-weight: 600; font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vid-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.vid-meta .sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c1); box-shadow: 0 0 0 1.5px var(--c2); margin-right: 4px; vertical-align: 1px; }
+.vid-meta a { color: inherit; }
+.team-vids { margin-top: 16px; }
+@media (max-width: 480px) { .vids { grid-template-columns: 1fr 1fr; gap: 10px; } .vid-title { font-size: 13px; } .vid-meta { font-size: 11px; } }

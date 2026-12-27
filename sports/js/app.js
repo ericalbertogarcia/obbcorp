@@ -3,6 +3,7 @@ import { INJURY_WORDS, classify, flattenReporters, bskyFeedUrl, parseBskyFeed, m
 import { parseSummary } from './gamecenter.mjs';
 import { episodesFor, episodeListHTML, podcastsPageHTML } from './podcasts.mjs';
 import { projectorPageHTML } from './projector.mjs';
+import { videosFor, mixTeams, videoGridHTML, videosPageHTML, playVideo } from './videos.mjs';
 import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
 import { teamPath, parsePath, teamMeta, homeMeta, SECTIONS, MOVED } from './seo.mjs';
@@ -666,6 +667,7 @@ function renderHomeV2() {
         <div class="panel"><div class="section-title"><span>The lines</span><span class="count">Vegas odds</span></div>${linesPanelHTML()}</div>
       </aside>
     </div>
+    ${videosFor(state.feed.videos).length ? `<section class="hm-block"><div class="section-title"><span>Latest videos</span><a class="count" href="/videos/">All videos</a></div>${videoGridHTML(mixTeams(videosFor(state.feed.videos)), state.byKey, { limit: 4 })}</section>` : ''}
     ${eps.length ? `<section class="hm-block"><div class="section-title"><span>New podcasts</span><a class="count" href="/podcasts/">All podcasts</a></div><div class="hm-pods">${episodeListHTML(eps, state.byKey, { limit: 4 })}</div></section>` : ''}
     <section class="hm-block"><div class="section-title"><span>The teams</span></div>${teamCardsHTML()}</section>`;
 }
@@ -996,6 +998,7 @@ function renderTeam(key, tab) {
       ${Object.entries(tabs).map(([x, label]) => `<button data-tab="${x}" class="${tab === x ? 'on' : ''}">${label}</button>`).join('')}
     </div>
     ${body}
+    ${tab !== 'roster' && videosFor(state.feed.videos, key).length ? `<section class="panel team-vids"><div class="section-title"><span>${esc(t.name)} videos</span><a class="count" href="/videos/#${esc(key)}">All videos</a></div>${videoGridHTML(videosFor(state.feed.videos, key), state.byKey, { limit: 4, showTeam: false })}</section>` : ''}
   </div>`;
 }
 
@@ -1068,7 +1071,7 @@ function render() {
   updateScrollers();
   const focused = document.activeElement?.id === 'search';
   const caret = focused ? document.activeElement.selectionStart : 0;
-  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'projector' ? projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
+  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'videos' ? videosPageHTML(state.feed.videos, state.teams) : section === 'projector' ? projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
   if (focused) { const s = $('#search'); s.focus(); s.setSelectionRange(caret, caret); }
   const gen = state.feed.generatedAt;
   $('#updated').textContent = state.live.news.length ? `Live · feed ${gen ? timeAgo(gen) : 'pending'}` : gen ? `Updated ${timeAgo(gen)}` : 'Connecting…';
@@ -1126,7 +1129,7 @@ const TAB_WORDS = {
   results: ['results', 'scores', 'score', 'schedule', 'record'],
   moves: ['transactions', 'transaction', 'moves', 'signings', 'signed', 'waived', 'released'],
 };
-const SECTION_WORDS = { projector: ['futures', 'odds', 'betting', 'bets', 'spread', 'spreads', 'projector', 'projection', 'projections', 'picks', 'lines', 'calculator'], podcasts: ['podcast', 'podcasts', 'pod', 'pods'] };
+const SECTION_WORDS = { projector: ['futures', 'odds', 'betting', 'bets', 'spread', 'spreads', 'projector', 'projection', 'projections', 'picks', 'lines', 'calculator'], podcasts: ['podcast', 'podcasts', 'pod', 'pods'], videos: ['video', 'videos', 'highlights', 'highlight', 'youtube', 'watch'] };
 const tokens = (q) => q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
 
 function searchSite(q) {
@@ -1242,6 +1245,8 @@ document.addEventListener('click', (e) => {
   const box = e.target.closest('[data-result]');
   if (box) { state.openResult = state.openResult === box.dataset.result ? null : box.dataset.result; render(); return; }
   if (e.target.closest('#refresh')) refreshAll();
+  const vid = e.target.closest('.vid-play');
+  if (vid) { e.preventDefault(); playVideo(vid); return; }
   const play = e.target.closest('.pod-play');
   if (play) {
     // The player sits outside #app, so it keeps playing while the page refreshes or you move between pages.
