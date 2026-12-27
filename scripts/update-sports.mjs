@@ -588,6 +588,9 @@ async function channelId(handle, known) {
 // Fallback when the feed is refused: the channel's Videos tab, which carries the same uploads in its page data
 // with relative dates ("3 days ago").
 const UNIT_MS = { second: 1e3, minute: 6e4, hour: 36e5, day: 864e5, week: 6048e5, month: 2592e6, year: 31536e6 };
+const UNIT_ALIAS = { s: 'second', sec: 'second', m: 'minute', min: 'minute', h: 'hour', hr: 'hour', d: 'day', w: 'week', wk: 'week', mo: 'month', y: 'year', yr: 'year' };
+const AGO = /"(?:content|simpleText)":"(?:Streamed |Premiered )?(\d+)\s?(seconds?|minutes?|hours?|days?|weeks?|months?|years?|sec|min|mo|hr|wk|yr|s|m|h|d|w|y) ago"/;
+const agoToIso = (m) => new Date(Date.now() - Number(m[1]) * UNIT_MS[UNIT_ALIAS[m[2]] || m[2].replace(/s$/, '')]).toISOString();
 function parseChannelPage(html) {
   const channel = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] || '');
   const out = [];
@@ -595,17 +598,17 @@ function parseChannelPage(html) {
     const c = chunk.slice(0, 4000);
     const id = c.match(/^"videoId":"([\w-]{11})"/)?.[1];
     const title = c.match(/"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/)?.[1];
-    const when = c.match(/"publishedTimeText":\{"simpleText":"[^"]*?(\d+) (second|minute|hour|day|week|month|year)s? ago"/);
+    const when = c.match(AGO);
     if (!id || !title || !when) continue;
-    out.push({ id, title: JSON.parse(`"${title}"`), published: new Date(Date.now() - Number(when[1]) * UNIT_MS[when[2]]).toISOString(), short: false, views: 0, channel });
+    out.push({ id, title: JSON.parse(`"${title}"`), published: agoToIso(when), short: false, views: 0, channel });
   }
   // Current layout: "lockupViewModel" blocks.
   for (const chunk of html.split('"lockupViewModel":{').slice(1)) {
     const id = chunk.match(/"contentId":"([\w-]{11})"/)?.[1];
-    const title = chunk.match(/"lockupMetadataViewModel":\{"title":\{"content":"((?:[^"\\]|\\.)*)"/)?.[1];
-    const when = chunk.match(/"content":"[^"]*?(\d+) (second|minute|hour|day|week|month|year)s? ago"/);
+    const title = chunk.match(/"title":\{"content":"((?:[^"\\]|\\.)*)"/)?.[1];
+    const when = chunk.match(AGO);
     if (!id || !title || !when || out.some((v) => v.id === id)) continue;
-    out.push({ id, title: JSON.parse(`"${title}"`), published: new Date(Date.now() - Number(when[1]) * UNIT_MS[when[2]]).toISOString(), short: false, views: 0, channel });
+    out.push({ id, title: JSON.parse(`"${title}"`), published: agoToIso(when), short: false, views: 0, channel });
   }
   return out;
 }
@@ -657,13 +660,6 @@ async function videos(teams, prev) {
         list = await attempt(`youtube page ${ch.handle}`, async () => {
           const html = await fetchText(`https://www.youtube.com/channel/${ch.id}/videos`, { timeout: 20000, headers: { 'Accept-Language': 'en-US,en;q=0.9', Cookie: 'CONSENT=YES+1' } });
           const got = parseChannelPage(html);
-          if (!got.length && !globalThis.__ytDebugged) {
-            globalThis.__ytDebugged = true;
-            const i = html.indexOf('"videoId":"');
-            console.log(`yt-debug len=${html.length} vr=${html.split('"videoRenderer"').length - 1} lockup=${html.split('lockupViewModel').length - 1} rich=${html.split('richItemRenderer').length - 1} title=${html.match(/<title>[^<]*/)?.[0]}`);
-            const j = html.indexOf('"lockupViewModel":{');
-            console.log('yt-debug-snip ' + html.slice(j, j + 6000).replace(/"clickTrackingParams":"[^"]*",?/g, '').replace(/"trackingParams":"[^"]*",?/g, '').replace(/\s+/g, ' '));
-          }
           return got;
         });
         if (!list?.length) { failed++; return []; }
