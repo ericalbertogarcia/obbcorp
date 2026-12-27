@@ -599,7 +599,7 @@ function parseYouTubeFeed(xml) {
 
 async function videos(teams, prev) {
   const old = prev.videos;
-  if (old?.updatedAt && Date.now() - Date.parse(old.updatedAt) < VIDEO_REFRESH_HOURS * 36e5) return old;
+  if (old?.updatedAt && (old.items?.length || 0) >= 20 && Date.now() - Date.parse(old.updatedAt) < VIDEO_REFRESH_HOURS * 36e5) return old;
   const config = JSON.parse(await readFile(path.join(DATA_DIR, 'videos.json'), 'utf8'));
   const known = { ...(old?.channels || {}) };
   const cutoff = Date.now() - VIDEO_MAX_AGE_DAYS * 864e5;
