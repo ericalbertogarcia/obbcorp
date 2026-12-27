@@ -611,8 +611,28 @@ async function videos(teams, prev) {
     }
     return null;
   };
-  const fetchUploads = async (ch) => (await attempt(`youtube feed ${ch.handle}`, async () => parseYouTubeFeed(await fetchText(`https://www.youtube.com/feeds/videos.xml?channel_id=${ch.id}`)), []))
-    .filter((v) => !v.short && Date.parse(v.published) >= cutoff);
+  // YouTube answers bursts of feed requests with 503s, so feeds are fetched one at a time with a short gap,
+  // retrying a refused one twice.
+  let queue = Promise.resolve();
+  let failed = 0, fetched = 0;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const getFeed = async (id) => {
+    for (const wait of [0, 3000, 8000]) {
+      if (wait) await sleep(wait);
+      try { return await fetchText(`https://www.youtube.com/feeds/videos.xml?channel_id=${id}`); } catch (err) { if (wait === 8000 || !/50[234]|429/.test(err.message)) throw err; }
+    }
+  };
+  const fetchUploads = (ch) => {
+    const run = queue.then(async () => {
+      await sleep(700);
+      fetched++;
+      const xml = await attempt(`youtube feed ${ch.handle}`, () => getFeed(ch.id));
+      if (!xml) { failed++; return []; }
+      return parseYouTubeFeed(xml).filter((v) => !v.short && Date.parse(v.published) >= cutoff);
+    });
+    queue = run.catch(() => {});
+    return run;
+  };
   const words = (t) => [t.name, ...(t.keywords || [])].map((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'));
   const pool = Object.fromEntries(teams.map((t) => [t.key, []]));
 
@@ -648,10 +668,17 @@ async function videos(teams, prev) {
       items.push({ team: key, id: v.id, title: v.title, channel: v.channel, handle: v.handle, published: v.published });
     }
   }
+  // When many feeds were refused, keep last run's videos for those teams and try again next run instead of in 3 hours.
+  const patchy = failed > fetched / 3;
+  if (patchy && old?.items?.length) {
+    const have = new Set(items.map((v) => v.id));
+    for (const v of old.items) if (!items.some((x) => x.team === v.team) && !have.has(v.id) && Date.parse(v.published) >= cutoff) items.push(v);
+  }
   if (!items.length && old?.items?.length) return { ...old, channels: known };
   items.sort((a, b) => b.published.localeCompare(a.published));
+  if (patchy) console.log(`videos: ${failed} of ${fetched} feeds refused; retrying next run`);
   console.log(`videos: ${items.length} from ${new Set(items.map((v) => v.handle)).size} channels; channels resolved ${Object.keys(known).length}`);
-  return { updatedAt: new Date().toISOString(), channels: known, items };
+  return { updatedAt: patchy ? new Date(0).toISOString() : new Date().toISOString(), channels: known, items };
 }
 
 async function main() {

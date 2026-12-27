@@ -1,26 +1,185 @@
 {
   "_about": "YouTube channels shown on the site. 'teams': each team's own channels (every upload counts). Each entry is a list of handles to try in order; the first that resolves is used. 'shared': league and network channels; an upload counts for a team only when its title names that team.",
   "teams": {
-    "nyg": [["@Giants", "@nygiants"], ["@LockedOnGiants"], ["@BigBlueKickoffLive"]],
-    "nyj": [["@nyjets"], ["@JetsXFactor", "@jetxfactor"], ["@TurnOnTheJets"]],
-    "buf": [["@BuffaloBills"], ["@BuffaloRumblings"], ["@CutToTheChaseBills", "@LockedOnBills"]],
-    "nyy": [["@Yankees"], ["@TalkinYanks", "@TalkinYanksPodcast"], ["@YESNetworkYankees"]],
-    "nym": [["@Mets"], ["@BeyondTheBench", "@LockedOnMets"], ["@MetsMuse"]],
-    "nyk": [["@nyknicks", "@NewYorkKnicks"], ["@KnicksFanTV"], ["@KnicksFilmSchool"]],
-    "bkn": [["@BrooklynNets"], ["@NetsDaily", "@LockedOnNets"]],
-    "nyl": [["@nyliberty"]],
-    "njd": [["@NJDevils"], ["@AllAboutTheJersey", "@LockedOnDevils"]],
-    "nyr": [["@NYRangers"], ["@BlueshirtBanter", "@LockedOnRangers"]],
-    "nyi": [["@NYIslanders"], ["@LighthouseHockey", "@LockedOnIslanders"]]
+    "nyg": [
+      [
+        "@nygiants",
+        "@Giants"
+      ],
+      [
+        "@LockedOnGiantsNY",
+        "@LockedOnGiants"
+      ]
+    ],
+    "nyj": [
+      [
+        "@nyjets"
+      ],
+      [
+        "@JetsXFactor",
+        "@jetxfactor"
+      ],
+      [
+        "@TurnOnTheJets"
+      ]
+    ],
+    "buf": [
+      [
+        "@BuffaloBills"
+      ],
+      [
+        "@LockedOnBills"
+      ]
+    ],
+    "nyy": [
+      [
+        "@Yankees"
+      ],
+      [
+        "@TalkinYanks",
+        "@TalkinYanksPodcast"
+      ]
+    ],
+    "nym": [
+      [
+        "@Mets"
+      ],
+      [
+        "@BeyondTheBench",
+        "@LockedOnMets"
+      ],
+      [
+        "@MetsMuse"
+      ]
+    ],
+    "nyk": [
+      [
+        "@nyknicks",
+        "@NewYorkKnicks"
+      ],
+      [
+        "@KnicksFanTV"
+      ]
+    ],
+    "bkn": [
+      [
+        "@BrooklynNets"
+      ],
+      [
+        "@LockedOnNets"
+      ]
+    ],
+    "nyl": [
+      [
+        "@nyliberty"
+      ]
+    ],
+    "njd": [
+      [
+        "@NJDevils"
+      ],
+      [
+        "@LockedOnDevils"
+      ]
+    ],
+    "nyr": [
+      [
+        "@NYRangers"
+      ],
+      [
+        "@BlueshirtBanter",
+        "@LockedOnRangers"
+      ]
+    ],
+    "nyi": [
+      [
+        "@NewYorkIslanders",
+        "@NYIslanders",
+        "@islanders"
+      ],
+      [
+        "@LockedOnIslanders"
+      ]
+    ]
   },
   "shared": [
-    { "handles": ["@NFL"], "teams": ["nyg", "nyj", "buf"] },
-    { "handles": ["@NBA"], "teams": ["nyk", "bkn"] },
-    { "handles": ["@NHL"], "teams": ["njd", "nyr", "nyi"] },
-    { "handles": ["@MLB"], "teams": ["nyy", "nym"] },
-    { "handles": ["@WNBA"], "teams": ["nyl"] },
-    { "handles": ["@SNY", "@SNYtv"], "teams": ["nyj", "nym", "nyg"] },
-    { "handles": ["@YESNetwork"], "teams": ["nyy", "bkn", "nyl"] },
-    { "handles": ["@MSGNetworks"], "teams": ["nyk", "nyr", "nyi", "njd"] }
+    {
+      "handles": [
+        "@NFL"
+      ],
+      "teams": [
+        "nyg",
+        "nyj",
+        "buf"
+      ]
+    },
+    {
+      "handles": [
+        "@NBA"
+      ],
+      "teams": [
+        "nyk",
+        "bkn"
+      ]
+    },
+    {
+      "handles": [
+        "@NHL"
+      ],
+      "teams": [
+        "njd",
+        "nyr",
+        "nyi"
+      ]
+    },
+    {
+      "handles": [
+        "@MLB"
+      ],
+      "teams": [
+        "nyy",
+        "nym"
+      ]
+    },
+    {
+      "handles": [
+        "@WNBA"
+      ],
+      "teams": [
+        "nyl"
+      ]
+    },
+    {
+      "handles": [
+        "@SNY",
+        "@SNYtv"
+      ],
+      "teams": [
+        "nyj",
+        "nym",
+        "nyg"
+      ]
+    },
+    {
+      "handles": [
+        "@YESNetwork"
+      ],
+      "teams": [
+        "nyy",
+        "bkn",
+        "nyl"
+      ]
+    },
+    {
+      "handles": [
+        "@MSGNetworks"
+      ],
+      "teams": [
+        "nyk",
+        "nyr",
+        "nyi",
+        "njd"
+      ]
+    }
   ]
 }
