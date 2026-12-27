@@ -585,6 +585,23 @@ async function channelId(handle, known) {
   return id;
 }
 
+// Fallback when the feed is refused: the channel's Videos tab, which carries the same uploads in its page data
+// with relative dates ("3 days ago").
+const UNIT_MS = { second: 1e3, minute: 6e4, hour: 36e5, day: 864e5, week: 6048e5, month: 2592e6, year: 31536e6 };
+function parseChannelPage(html) {
+  const channel = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] || '');
+  const out = [];
+  for (const chunk of html.split('"videoRenderer":{').slice(1)) {
+    const c = chunk.slice(0, 4000);
+    const id = c.match(/^"videoId":"([\w-]{11})"/)?.[1];
+    const title = c.match(/"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/)?.[1];
+    const when = c.match(/"publishedTimeText":\{"simpleText":"[^"]*?(\d+) (second|minute|hour|day|week|month|year)s? ago"/);
+    if (!id || !title || !when) continue;
+    out.push({ id, title: JSON.parse(`"${title}"`), published: new Date(Date.now() - Number(when[1]) * UNIT_MS[when[2]]).toISOString(), short: false, views: 0, channel });
+  }
+  return out;
+}
+
 function parseYouTubeFeed(xml) {
   const channel = decodeEntities(xml.match(/<author>\s*<name>([^<]*)<\/name>/)?.[1] || '');
   return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => ({
@@ -617,9 +634,9 @@ async function videos(teams, prev) {
   let failed = 0, fetched = 0;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const getFeed = async (id) => {
-    for (const wait of [0, 3000, 8000]) {
+    for (const wait of [0, 2000]) {
       if (wait) await sleep(wait);
-      try { return await fetchText(`https://www.youtube.com/feeds/videos.xml?channel_id=${id}`); } catch (err) { if (wait === 8000 || !/50[234]|429/.test(err.message)) throw err; }
+      try { return await fetchText(`https://www.youtube.com/feeds/videos.xml?channel_id=${id}`); } catch (err) { if (wait === 2000 || !/50[234]|429/.test(err.message)) throw err; }
     }
   };
   const fetchUploads = (ch) => {
@@ -627,8 +644,12 @@ async function videos(teams, prev) {
       await sleep(700);
       fetched++;
       const xml = await attempt(`youtube feed ${ch.handle}`, () => getFeed(ch.id));
-      if (!xml) { failed++; return []; }
-      return parseYouTubeFeed(xml).filter((v) => !v.short && Date.parse(v.published) >= cutoff);
+      let list = xml ? parseYouTubeFeed(xml) : null;
+      if (!list) {
+        list = await attempt(`youtube page ${ch.handle}`, async () => parseChannelPage(await fetchText(`https://www.youtube.com/channel/${ch.id}/videos`, { timeout: 20000, headers: { 'Accept-Language': 'en-US,en;q=0.9', Cookie: 'CONSENT=YES+1' } })));
+        if (!list?.length) { failed++; return []; }
+      }
+      return list.filter((v) => !v.short && Date.parse(v.published) >= cutoff);
     });
     queue = run.catch(() => {});
     return run;
