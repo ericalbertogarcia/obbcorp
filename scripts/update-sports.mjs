@@ -646,7 +646,17 @@ async function videos(teams, prev) {
       const xml = await attempt(`youtube feed ${ch.handle}`, () => getFeed(ch.id));
       let list = xml ? parseYouTubeFeed(xml) : null;
       if (!list) {
-        list = await attempt(`youtube page ${ch.handle}`, async () => parseChannelPage(await fetchText(`https://www.youtube.com/channel/${ch.id}/videos`, { timeout: 20000, headers: { 'Accept-Language': 'en-US,en;q=0.9', Cookie: 'CONSENT=YES+1' } })));
+        list = await attempt(`youtube page ${ch.handle}`, async () => {
+          const html = await fetchText(`https://www.youtube.com/channel/${ch.id}/videos`, { timeout: 20000, headers: { 'Accept-Language': 'en-US,en;q=0.9', Cookie: 'CONSENT=YES+1' } });
+          const got = parseChannelPage(html);
+          if (!got.length && !globalThis.__ytDebugged) {
+            globalThis.__ytDebugged = true;
+            const i = html.indexOf('"videoId":"');
+            console.log(`yt-debug len=${html.length} vr=${html.split('"videoRenderer"').length - 1} lockup=${html.split('lockupViewModel').length - 1} rich=${html.split('richItemRenderer').length - 1} title=${html.match(/<title>[^<]*/)?.[0]}`);
+            console.log('yt-debug-snip ' + html.slice(Math.max(0, i - 300), i + 1500).replace(/\s+/g, ' '));
+          }
+          return got;
+        });
         if (!list?.length) { failed++; return []; }
       }
       return list.filter((v) => !v.short && Date.parse(v.published) >= cutoff);
