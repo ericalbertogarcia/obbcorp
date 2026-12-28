@@ -4,6 +4,7 @@ import { parseSummary } from './gamecenter.mjs';
 import { episodesFor, episodeListHTML, podcastsPageHTML } from './podcasts.mjs';
 import { projectorPageHTML } from './projector.mjs';
 import { calculatorPageHTML, initCalculator } from './calculator.mjs';
+import { touchdownsPageHTML } from './touchdowns.mjs';
 import { videosFor, mixTeams, videoGridHTML, videosPageHTML, playVideo } from './videos.mjs';
 import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
@@ -425,14 +426,15 @@ function renderTakes(slug) {
 }
 
 // Segmented control linking the two "Watch" pages.
+const betSwitch = (cur) => `<nav class="seg seg-bet" aria-label="Betting tools">${[['projector', 'Games'], ['touchdowns', 'TD odds'], ['calculator', 'Calculator']].map(([k, l]) => `<a href="${SECTIONS[k].path}" ${cur === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
 const watchSwitch = (cur) => `<nav class="seg" aria-label="Watch or listen">${[['videos', 'Videos'], ['podcasts', 'Podcasts']].map(([k, l]) => `<a href="${SECTIONS[k].path}" ${cur === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
 
 function renderNav() {
   const { key, section } = route();
   // Teams drop-down, All NY and the teams, then Videos, Podcasts, Betting Projector and Betting Calculator
   // (orange), and a "More" drop-down with Takes.
-  const more = [['takes', { path: TAKES_PATH, label: 'Takes' }]];
-  const moreActive = section === 'takes';
+  const more = [['touchdowns', SECTIONS.touchdowns], ['takes', { path: TAKES_PATH, label: 'Takes' }]];
+  const moreActive = section === 'takes' || section === 'touchdowns';
   const dd = (id, label, active) => `<button class="chip sec nav-dd ${active ? 'active' : ''}" type="button" id="${id}" data-pop="${id}-pop" aria-haspopup="true" aria-expanded="false">${label}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   $('#team-nav').innerHTML = [
     dd('nav-teams', 'Teams', !!key),
@@ -445,9 +447,9 @@ function renderNav() {
     dd('nav-more', 'More', moreActive),
   ].join('');
   const popEl = (id) => { let p = $(`#${id}`); if (!p) { p = document.createElement('div'); p.id = id; p.className = 'nav-pop'; p.hidden = true; document.body.append(p); } return p; };
-  popEl('nav-more-pop').innerHTML = more.map(([k, s]) => `<a class="${section === k ? 'active' : ''}" href="${s.path}">${esc(s.label)}</a>`).join('');
+  popEl('nav-more-pop').innerHTML = more.map(([k, s]) => `<a class="${section === k ? 'active' : ''} ${k === 'touchdowns' ? 'bet' : ''}" href="${s.path}">${esc(s.label)}</a>`).join('');
   // Phone bottom bar: mark the current tab, and fill the Teams sheet.
-  const cur = section === 'projector' ? 'projector' : section === 'calculator' ? 'calculator' : section === 'videos' || section === 'podcasts' ? 'watch' : key ? 'teams' : !section ? 'home' : '';
+  const cur = section === 'projector' || section === 'touchdowns' ? 'projector' : section === 'calculator' ? 'calculator' : section === 'videos' || section === 'podcasts' ? 'watch' : key ? 'teams' : !section ? 'home' : '';
   document.querySelectorAll('#tabbar [data-bar]').forEach((el) => { if (el.dataset.bar === cur) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
   const sheet = $('#teams-sheet-body');
   if (sheet) sheet.innerHTML = `<a class="sheet-all ${key || section ? '' : 'active'}" href="/">All New York</a>` + LEAGUE_ORDER.map((lg) => {
@@ -1102,10 +1104,10 @@ function render() {
   const caret = focused ? document.activeElement.selectionStart : 0;
   // The calculator keeps what people typed: it is drawn once, not on every live refresh.
   if (section === 'calculator') {
-    if ($('#app').dataset.page !== 'calculator') { $('#app').innerHTML = calculatorPageHTML(); $('#app').dataset.page = 'calculator'; initCalculator(); }
+    if ($('#app').dataset.page !== 'calculator') { $('#app').innerHTML = betSwitch('calculator') + calculatorPageHTML(); $('#app').dataset.page = 'calculator'; initCalculator(); }
   } else {
   $('#app').dataset.page = section || key || 'home';
-  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? watchSwitch('podcasts') + podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'videos' ? watchSwitch('videos') + videosPageHTML(state.feed.videos, state.teams) : section === 'projector' ? projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
+  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? watchSwitch('podcasts') + podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'videos' ? watchSwitch('videos') + videosPageHTML(state.feed.videos, state.teams) : section === 'touchdowns' ? betSwitch('touchdowns') + touchdownsPageHTML(state.feed.touchdowns, state.teams) : section === 'projector' ? betSwitch('projector') + projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
   }
   if (focused) { const s = $('#search'); s.focus(); s.setSelectionRange(caret, caret); }
   const gen = state.feed.generatedAt;
@@ -1166,7 +1168,7 @@ const TAB_WORDS = {
   results: ['results', 'scores', 'score', 'schedule', 'record'],
   moves: ['transactions', 'transaction', 'moves', 'signings', 'signed', 'waived', 'released'],
 };
-const SECTION_WORDS = { projector: ['futures', 'odds', 'betting', 'bets', 'spread', 'spreads', 'projector', 'projection', 'projections', 'picks', 'lines', 'calculator'], podcasts: ['podcast', 'podcasts', 'pod', 'pods'], videos: ['video', 'videos', 'highlights', 'highlight', 'youtube', 'watch'] };
+const SECTION_WORDS = { projector: ['futures', 'odds', 'betting', 'bets', 'spread', 'spreads', 'projector', 'projection', 'projections', 'picks', 'lines', 'calculator'], podcasts: ['podcast', 'podcasts', 'pod', 'pods'], videos: ['video', 'videos', 'highlights', 'highlight', 'youtube', 'watch'], touchdowns: ['td', 'tds', 'touchdown', 'touchdowns', 'anytime', 'xtd', 'scorer', 'scorers', 'redzone', 'red zone'] };
 const tokens = (q) => q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
 
 function searchSite(q) {

@@ -115,6 +115,7 @@ export function projectorPageHTML(proj, teams, futuresHTML = '') {
     <section class="hm-block panel pj-gloss"><div class="section-title"><span>Betting terms</span></div>
       <dl>${GLOSSARY.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     </section>
+    <p class="pj-calc-link"><a href="/touchdown-odds/">TD Scorer Odds</a>: anytime touchdown chances and xTD for every Giants, Jets and Bills player.</p>
     <p class="pj-calc-link"><a href="/betting-calculator/">Betting Calculator</a>: convert odds, remove the vig, price a parlay and size a bet.</p>
     ${futuresHTML ? `<h2 class="pj-h2">Season futures</h2>${futuresHTML}` : ''}
     <p class="muted pj-fine">For information and entertainment only. Not betting advice, and we don't take bets. You must be 21+ and physically in New York to bet there. Gambling problem? Call 1-877-8-HOPENY or text HOPENY (467369). Self-exclusion: <a href="https://gaming.ny.gov/voluntary-self-exclusion" rel="noopener" target="_blank">NYS Gaming Commission</a>.</p>

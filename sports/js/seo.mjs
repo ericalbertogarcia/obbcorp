@@ -17,6 +17,12 @@ export const SECTIONS = {
     h1: 'Betting Projector',
     description: 'Our model projects every upcoming Giants, Jets, Bills, Knicks, Nets, Rangers, Islanders and Devils game and compares it with the Vegas spread, total and moneyline, plus season futures odds.',
   },
+  touchdowns: {
+    path: '/touchdown-odds/', label: 'TD Scorer Odds',
+    title: 'Anytime Touchdown Odds & xTD: Giants, Jets & Bills TD Scorer Projections | NY Sports Bar',
+    h1: 'TD Scorer Odds',
+    description: 'Anytime touchdown chances and fair odds for every Giants, Jets and Bills player, built from expected touchdowns (xTD), red-zone usage, target share and other advanced metrics.',
+  },
   calculator: {
     path: '/betting-calculator/', label: 'Betting Calculator',
     title: 'Betting Calculator: Odds Converter, Payout, No-Vig Odds, Parlay & Kelly | NY Sports Bar',
