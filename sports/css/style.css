@@ -902,3 +902,5 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
   .seg { display: flex; width: 100%; } .seg a { flex: 1; justify-content: center; }
 }
 @media (min-width: 768px) { .seg { display: none; } }
+/* Phones: no take card or "All takes" link at the top of the homepage */
+@media (max-width: 767px) { .hm-take, .hm-all-takes { display: none; } }
