@@ -177,9 +177,10 @@ export function project(fit, cfg, ny, opp, home, odds, neutral = false) {
   const margin = odds?.spread != null ? w * -odds.spread + (1 - w) * mMargin : mMargin;
   const total = odds?.total != null ? w * odds.total + (1 - w) * mTotal : mTotal;
   const dist = marginDist(margin, cfg);
-  let win = 0, tie = 0;
-  for (const [m, p] of dist) { if (m > 0) win += p; if (m === 0) tie += p; }
-  win += tie / 2;
+  const winOf = (d) => { let w2 = 0, tie = 0; for (const [m, p] of d) { if (m > 0) w2 += p; if (m === 0) tie += p; } return w2 + tie / 2; };
+  // Win chance: blend our ratings' chance with the moneyline's fair chance directly. (Turning the spread into a
+  // win chance with a fixed curve disagrees with moneylines on underdogs, which made every dog look like value.)
+  const win = fair ? w * fair[0] + (1 - w) * winOf(marginDist(mMargin, cfg)) : winOf(dist);
   Object.assign(out, { margin, total, win, nyPts: (total + margin) / 2, oppPts: (total - margin) / 2,
     coverProb: (line) => { let c = 0, push = 0; for (const [m, p] of dist) { const x = m + line; if (x > 0) c += p; else if (x === 0) push += p; } return { cover: c, push, lose: 1 - c - push }; } });
   return out;
