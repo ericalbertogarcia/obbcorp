@@ -27,7 +27,7 @@ function gameCard(u, t) {
       <p>Projected score. ${esc(fav)} by ${esc(Math.abs(u.proj.margin))}.</p></div>
     ${spreadRow || totalRow || mlRow ? `<table class="pj-table"><thead><tr><th scope="col" style="width: 24%"><br></th><th scope="col" style="width: 26%">Vegas</th><th scope="col" style="width: 22%">Our model</th><th scope="col" style="width: 28%">Lean</th></tr></thead>
       <tbody>${spreadRow}${totalRow}${mlRow}</tbody></table>` : '<p class="pj-none">No betting line posted yet.</p>'}
-    ${u.provider ? `<p class="pj-src">Line from ${esc(u.provider)}.</p>` : ''}
+    <p class="pj-src">${u.provider ? `Line from ${esc(u.provider)}. ` : ''}${u.ml ? `<a href="/betting-calculator/?odds=${encodeURIComponent(u.ml.ml > 0 ? `+${u.ml.ml}` : u.ml.ml)}&p=${u.proj.win}&a=${encodeURIComponent(u.ml.ml > 0 ? `+${u.ml.ml}` : u.ml.ml)}&b=${encodeURIComponent(u.ml.oppMl > 0 ? `+${u.ml.oppMl}` : u.ml.oppMl)}">Run it in the calculator</a>` : ''}</p>
   </article>`;
 }
 
@@ -63,6 +63,7 @@ export function projectorPageHTML(proj, teams, futuresHTML = '') {
       <p>We rate every NFL, NBA and NHL team from this season's scores, adjusting for opponent and home field, and pull small samples toward average so one blowout doesn't swing a rating. From those ratings we project each New York game's score, spread, total and win chance, then compare them with the betting line. When the gap is big enough to matter, we show a lean. Most weeks, most games show no edge, and that's the honest answer.</p>
       <p>It's a simple model, it doesn't know about injuries or rest, and it will be wrong a lot. Use it as one opinion, not a sure thing.</p>
     </section>
+    <p class="pj-calc-link"><a href="/betting-calculator/">Betting Calculator</a>: convert odds, remove the vig, price a parlay and size a bet.</p>
     ${futuresHTML ? `<h2 class="pj-h2">Season futures</h2>${futuresHTML}` : ''}
     <p class="muted pj-fine">For information and entertainment only. We don't take bets. 21+. Gambling problem? Call 1-877-8-HOPENY or text HOPENY (467369).</p>
   </div>`;

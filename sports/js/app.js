@@ -3,6 +3,7 @@ import { INJURY_WORDS, classify, flattenReporters, bskyFeedUrl, parseBskyFeed, m
 import { parseSummary } from './gamecenter.mjs';
 import { episodesFor, episodeListHTML, podcastsPageHTML } from './podcasts.mjs';
 import { projectorPageHTML } from './projector.mjs';
+import { calculatorPageHTML, initCalculator } from './calculator.mjs';
 import { videosFor, mixTeams, videoGridHTML, videosPageHTML, playVideo } from './videos.mjs';
 import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
@@ -425,12 +426,20 @@ function renderTakes(slug) {
 
 function renderNav() {
   const { key, section } = route();
+  // All NY, the teams, then Takes and the Betting Projector; the other sections sit in a "More" drop-down.
+  const more = Object.entries(SECTIONS).filter(([k]) => k !== 'projector');
+  const moreActive = more.some(([k]) => k === section);
   $('#team-nav').innerHTML = [
     `<a class="chip ${key || section ? '' : 'active'}" data-key="all" href="/"><span class="sw"></span>All NY</a>`,
-    `<a class="chip sec ${section === 'takes' ? 'active' : ''}" href="${TAKES_PATH}">Takes</a>`,
-    ...Object.entries(SECTIONS).map(([k, s]) => `<a class="chip sec ${section === k ? 'active' : ''}" href="${s.path}">${esc(s.label)}</a>`),
     ...state.teams.map((t) => `<a class="chip ${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`),
+    `<span class="nav-div" aria-hidden="true"></span>`,
+    `<a class="chip sec ${section === 'takes' ? 'active' : ''}" href="${TAKES_PATH}">Takes</a>`,
+    `<a class="chip sec bet ${section === 'projector' ? 'active' : ''}" href="${SECTIONS.projector.path}">${esc(SECTIONS.projector.label)}</a>`,
+    `<button class="chip sec nav-more ${moreActive ? 'active' : ''}" type="button" id="nav-more" aria-haspopup="true" aria-expanded="false">More<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`,
   ].join('');
+  let pop = $('#nav-more-pop');
+  if (!pop) { pop = document.createElement('div'); pop.id = 'nav-more-pop'; pop.className = 'nav-pop'; pop.hidden = true; document.body.append(pop); }
+  pop.innerHTML = more.map(([k, s]) => `<a class="${section === k ? 'active' : ''} ${k === 'calculator' ? 'bet' : ''}" href="${s.path}">${esc(s.label)}</a>`).join('');
 }
 
 function renderTicker() {
@@ -1071,7 +1080,13 @@ function render() {
   updateScrollers();
   const focused = document.activeElement?.id === 'search';
   const caret = focused ? document.activeElement.selectionStart : 0;
+  // The calculator keeps what people typed: it is drawn once, not on every live refresh.
+  if (section === 'calculator') {
+    if ($('#app').dataset.page !== 'calculator') { $('#app').innerHTML = calculatorPageHTML(); $('#app').dataset.page = 'calculator'; initCalculator(); }
+  } else {
+  $('#app').dataset.page = section || key || 'home';
   $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'videos' ? videosPageHTML(state.feed.videos, state.teams) : section === 'projector' ? projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
+  }
   if (focused) { const s = $('#search'); s.focus(); s.setSelectionRange(caret, caret); }
   const gen = state.feed.generatedAt;
   $('#updated').textContent = state.live.news.length ? `Live · feed ${gen ? timeAgo(gen) : 'pending'}` : gen ? `Updated ${timeAgo(gen)}` : 'Connecting…';
@@ -1089,8 +1104,10 @@ function renderMenu() {
   const { key, section } = route();
   const top = [
     `<a class="menu-link ${key || section ? '' : 'active'}" href="/">All New York</a>`,
+  ].join('');
+  const after = [
     `<a class="menu-link ${section === 'takes' ? 'active' : ''}" href="${TAKES_PATH}">Takes</a>`,
-    ...Object.entries(SECTIONS).map(([k, s]) => `<a class="menu-link ${section === k ? 'active' : ''}" href="${s.path}">${esc(s.label)}</a>`),
+    ...Object.entries(SECTIONS).map(([k, s]) => `<a class="menu-link ${section === k ? 'active' : ''} ${k === 'projector' || k === 'calculator' ? 'bet' : ''}" href="${s.path}">${esc(s.label)}</a>`),
   ].join('');
   const groups = LEAGUE_ORDER.map((lg) => {
     const teams = state.teams.filter((t) => t.league === lg);
@@ -1100,7 +1117,7 @@ function renderMenu() {
       <div class="menu-tabs">${MENU_TABS.map(([tab, label]) => `<a href="${teamPath(t, tab)}">${label}</a>`).join('')}</div>
     </details>`).join('')}</div>`;
   }).join('');
-  nav.innerHTML = `<div class="menu-top">${top}</div>${groups}`;
+  nav.innerHTML = `<div class="menu-top">${top}</div>${groups}<div class="menu-top menu-after">${after}</div>`;
 }
 
 function openDialog(sel) {
@@ -1245,6 +1262,15 @@ document.addEventListener('click', (e) => {
   const box = e.target.closest('[data-result]');
   if (box) { state.openResult = state.openResult === box.dataset.result ? null : box.dataset.result; render(); return; }
   if (e.target.closest('#refresh')) refreshAll();
+  const moreBtn = e.target.closest('#nav-more');
+  const pop = $('#nav-more-pop');
+  if (moreBtn && pop) {
+    const open = pop.hidden;
+    pop.hidden = !open; moreBtn.setAttribute('aria-expanded', String(open)); window.__moreOpenedAt = Date.now();
+    if (open) { const r = moreBtn.getBoundingClientRect(); pop.style.top = `${r.bottom + 6}px`; pop.style.left = `${Math.max(8, Math.min(r.right - pop.offsetWidth, innerWidth - pop.offsetWidth - 8))}px`; }
+    return;
+  }
+  if (pop && !pop.hidden && !e.target.closest('#nav-more-pop')) { pop.hidden = true; $('#nav-more')?.setAttribute('aria-expanded', 'false'); }
   const vid = e.target.closest('.vid-play');
   if (vid) { e.preventDefault(); playVideo(vid); return; }
   const play = e.target.closest('.pod-play');
@@ -1349,3 +1375,9 @@ async function init() {
 }
 
 init();
+
+// Close the "More" drop-down on Escape, scroll or resize.
+const closeMore = (e) => { if (e?.type === 'scroll' && Date.now() - (window.__moreOpenedAt || 0) < 600) return; const p = document.getElementById('nav-more-pop'); if (p && !p.hidden) { p.hidden = true; document.getElementById('nav-more')?.setAttribute('aria-expanded', 'false'); } };
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMore(); });
+addEventListener('resize', closeMore);
+document.querySelector('.scroller.nv')?.addEventListener('scroll', closeMore, true);

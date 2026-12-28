@@ -14,6 +14,7 @@ import path from 'node:path';
 import { podcastsPageHTML } from '../sports/js/podcasts.mjs';
 import { projectorPageHTML } from '../sports/js/projector.mjs';
 import { videosPageHTML } from '../sports/js/videos.mjs';
+import { calculatorPageHTML } from '../sports/js/calculator.mjs';
 import { injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from '../sports/js/takes.mjs';
 import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, MOVED, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
 import { betResults, resultsRecord } from '../sports/js/espn.mjs';
@@ -271,7 +272,7 @@ async function main() {
       headHtml: head({ ...s, url: SITE + s.path, ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
         itemListElement: [{ '@type': 'ListItem', position: 1, name: 'New York Sports', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: s.h1, item: SITE + s.path }] }] }),
       top: `${crumbs}<h1>${esc(s.h1)}</h1><p>${esc(s.description)}</p>`,
-      body: k === 'projector' ? projectorPageHTML(feed.projector, teams, futuresBody(teams, feed)) : k === 'videos' ? videosPageHTML(feed.videos, teams) : podcastsPageHTML(feed.podcasts, teams),
+      body: k === 'projector' ? projectorPageHTML(feed.projector, teams, futuresBody(teams, feed)) : k === 'videos' ? videosPageHTML(feed.videos, teams) : k === 'calculator' ? calculatorPageHTML() : podcastsPageHTML(feed.podcasts, teams),
       links,
       version,
     });

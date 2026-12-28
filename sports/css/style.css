@@ -774,3 +774,47 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 .vid-meta a { color: inherit; }
 .team-vids { margin-top: 16px; }
 @media (max-width: 480px) { .vids { grid-template-columns: 1fr 1fr; gap: 10px; } .vid-title { font-size: 13px; } .vid-meta { font-size: 11px; } }
+
+/* Nav: divider, orange betting links, "More" drop-down */
+:root { --bet: #ff7a1a; }
+.nav-div { flex: 0 0 1px; align-self: stretch; margin: 4px 2px; background: var(--line); }
+.chip.sec.bet, .menu-link.bet, .nav-pop a.bet, .pj-calc-link a { color: var(--bet); font-weight: 700; }
+.chip.sec.bet { border-color: rgba(255,122,26,.55); }
+.chip.sec.bet.active { background: var(--bet); border-color: var(--bet); color: #111; }
+.chip.nav-more { gap: 4px; cursor: pointer; background: transparent; font-family: var(--cond); font-weight: 600; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
+.chip.nav-more.active { background: var(--accent); border-color: var(--accent); border-style: solid; color: #fff; }
+.chip.nav-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.nav-pop { position: fixed; z-index: 60; min-width: 200px; background: var(--panel, #141820); border: 1px solid var(--line); border-radius: 10px; padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,.45); display: flex; flex-direction: column; }
+.nav-pop[hidden] { display: none; }
+.nav-pop a { padding: 9px 12px; border-radius: 7px; color: var(--text); text-decoration: none; font-size: 14px; }
+.nav-pop a:hover, .nav-pop a:focus-visible { background: rgba(255,255,255,.07); }
+.nav-pop a.active { background: var(--accent); color: #fff; }
+.menu-after { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.pj-calc-link { margin: 18px 0 0; font-size: 14px; }
+
+/* Betting calculator */
+.calc-lead { color: var(--muted); max-width: 70ch; margin: 0 0 14px; }
+.calc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.calc-card { padding: 16px; }
+.calc-card h2 { font-family: var(--cond); font-size: 20px; letter-spacing: .5px; margin: 0 0 10px; }
+.calc-wide { grid-column: 1 / -1; }
+.calc-row, .calc-legs { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
+.calc-legs .calc-f { flex: 0 1 120px; }
+.calc-f { display: flex; flex-direction: column; gap: 4px; flex: 1 1 130px; font-size: 12px; color: var(--muted); }
+.calc-f input { font: inherit; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--text); background: rgba(127,127,127,.1); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; width: 100%; min-width: 0; }
+.calc-f input:focus { outline: 2px solid var(--bet); outline-offset: 1px; }
+.calc-out { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 6px 0 0; }
+.calc-out div { background: rgba(127,127,127,.08); border-radius: 8px; padding: 9px 11px; }
+.calc-out dt { font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
+.calc-out dd { margin: 3px 0 0; font-family: var(--cond); font-size: 22px; font-variant-numeric: tabular-nums; }
+.calc-note { color: var(--muted); font-size: 12.5px; margin: 8px 0 0; line-height: 1.45; }
+.calc-btn { font: inherit; font-size: 14px; padding: 9px 14px; border-radius: 8px; border: 1px dashed var(--line); background: transparent; color: var(--text); cursor: pointer; }
+.calc-btn:hover { border-color: var(--bet); color: var(--bet); }
+#c-ev.ev-pos #ev-edge { color: var(--good); } #c-ev.ev-neg #ev-edge { color: var(--bad); }
+@media (max-width: 480px) { .calc-grid { grid-template-columns: 1fr; } .calc-legs .calc-f { flex: 1 1 calc(50% - 5px); } }
+/* Desktop: fit every team and section on one line, no scrolling */
+@media (min-width: 1000px) {
+  .team-nav { gap: 5px; }
+  .team-nav .chip { padding: 6px 10px; gap: 6px; font-size: 14px; letter-spacing: .4px; }
+  .team-nav .chip .sw { width: 8px; height: 8px; }
+}

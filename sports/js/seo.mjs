@@ -17,6 +17,12 @@ export const SECTIONS = {
     h1: 'Betting Projector',
     description: 'Our model projects every upcoming Giants, Jets, Bills, Knicks, Nets, Rangers, Islanders and Devils game and compares it with the Vegas spread, total and moneyline, plus season futures odds.',
   },
+  calculator: {
+    path: '/betting-calculator/', label: 'Betting Calculator',
+    title: 'Betting Calculator: Odds Converter, Payout, No-Vig Odds, Parlay & Kelly | NY Sports Bar',
+    h1: 'Betting Calculator',
+    description: 'Free betting calculator: convert American, decimal and fractional odds, work out payouts, remove the vig to get fair odds, price a parlay, and size a bet with expected value and the Kelly criterion.',
+  },
   videos: {
     path: '/videos/', label: 'Videos',
     title: 'New York Sports Videos: Giants, Jets, Knicks, Yankees, Mets Highlights & Analysis | NY Sports Bar',
