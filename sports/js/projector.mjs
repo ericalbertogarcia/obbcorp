@@ -47,10 +47,11 @@ function recordHTML(r, byKey) {
     return `<li><span class="pj-date">${esc(new Date(p.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }))}</span>
       <span>${esc(t?.name || '')} ${p.home ? 'vs' : '@'} ${esc(p.opponentAbbr)}, ${esc(p.score)}</span><span class="pj-picks">${parts}</span></li>`;
   }).join('');
-  return `<div class="pj-rec"><div><b>${rec(r.spread)}</b><span>Against the spread · ${winPct(r.spread)}</span></div>
-    <div><b>${rec(r.total)}</b><span>Totals · ${winPct(r.total)}</span></div>
-    <div><b>${rec(r.ml)}</b><span>Moneyline · ${winPct(r.ml)}</span></div></div>
-    <p class="muted pj-fine">Every past New York game this season with a line, projected using only games played before it, then graded. Only leans count. You need to win about 52.4% at standard -110 odds just to break even, and it takes hundreds of bets to tell skill from luck: over 100 bets, a coin flip lands anywhere from 40% to 60%.</p>
+  const u = (k) => (r.units ? ` · ${r.units[k] >= 0 ? '+' : ''}${r.units[k].toFixed(1)} units` : '');
+  return `<div class="pj-rec"><div><b>${rec(r.spread)}</b><span>Against the spread · ${winPct(r.spread)}${u('spread')}</span></div>
+    <div><b>${rec(r.total)}</b><span>Totals · ${winPct(r.total)}${u('total')}</span></div>
+    <div><b>${rec(r.ml)}</b><span>Moneyline · ${winPct(r.ml)}${u('ml')}</span></div></div>
+    <p class="muted pj-fine">Every past New York game this season with a line, projected using only games played before it, then graded. Only leans count. Units are profit per 1 unit risked, at -110 for spreads and totals and at the real price for moneylines, where an underdog can lose more often than it wins and still make money. You need to win about 52.4% at standard -110 odds just to break even, and it takes hundreds of bets to tell skill from luck: over 100 bets, a coin flip lands anywhere from 40% to 60%.</p>
     ${picks ? `<ul class="pj-picklist">${picks}</ul>` : ''}`;
 }
 

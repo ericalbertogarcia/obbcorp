@@ -828,7 +828,7 @@ async function main() {
   const proj = await attempt('projector', () => projector(teams, teamOut, storedGames, { fetchJSON, attempt }));
   if (proj) await writeFile(gamesPath, JSON.stringify(proj.store) + '\n');
   const projectorData = proj?.data || prev.projector || null;
-  if (proj) console.log(`projector: games ${JSON.stringify(proj.data.counts)}, upcoming ${proj.data.upcoming.length}, record ATS ${proj.data.record.spread.join('-')} totals ${proj.data.record.total.join('-')} ML ${proj.data.record.ml.join('-')}`);
+  if (proj) console.log(`projector: games ${JSON.stringify(proj.data.counts)}, upcoming ${proj.data.upcoming.length}, record ATS ${proj.data.record.spread.join('-')} totals ${proj.data.record.total.join('-')} ML ${proj.data.record.ml.join('-')} units ${JSON.stringify(proj.data.record.units)}`);
 
   const seen = new Set();
   moves = moves

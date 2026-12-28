@@ -253,8 +253,9 @@ export async function projector(teams, teamOut, stored, helpers) {
   }
 
   const upcoming = [];
-  const record = { spread: [0, 0, 0], total: [0, 0, 0], ml: [0, 0, 0], picks: [] };
-  const tally = (k, r) => { record[k][r === 'W' ? 0 : r === 'L' ? 1 : 2]++; };
+  const record = { spread: [0, 0, 0], total: [0, 0, 0], ml: [0, 0, 0], units: { spread: 0, total: 0, ml: 0 }, picks: [] };
+  // Profit in units of 1 risked: spreads and totals at -110, moneylines at the price of the side we leaned.
+  const tally = (k, r, dec = 1 + 100 / 110) => { record[k][r === 'W' ? 0 : r === 'L' ? 1 : 2]++; record.units[k] += r === 'W' ? dec - 1 : r === 'L' ? -1 : 0; };
 
   for (const t of nyTeams) {
     const cfg = SPORTS[t.espnLeague];
@@ -291,13 +292,14 @@ export async function projector(teams, teamOut, stored, helpers) {
       const cmp = compare(p, r.odds, cfg);
       if (!cmp) continue;
       const res = grade(cmp, Number(r.us), Number(r.them));
-      for (const k of Object.keys(res)) tally(k, res[k]);
+      for (const k of Object.keys(res)) tally(k, res[k], k === 'ml' ? toDec(cmp.ml.lean === 'ny' ? cmp.ml.ml : cmp.ml.oppMl) : undefined);
       if (Object.keys(res).length) record.picks.push({ team: t.key, date: r.date, opponentAbbr: r.opponentAbbr, home: r.home, score: `${r.us}-${r.them}`,
         spread: cmp.spread?.lean ? { line: cmp.spread.line, lean: cmp.spread.lean, result: res.spread } : null,
         total: cmp.total?.lean ? { line: cmp.total.line, lean: cmp.total.lean, result: res.total } : null,
         ml: cmp.ml?.lean ? { lean: cmp.ml.lean, result: res.ml } : null });
     }
   }
+  for (const k of Object.keys(record.units)) record.units[k] = round(record.units[k], 2);
   record.picks.sort((a, b) => b.date.localeCompare(a.date));
   record.picks = record.picks.slice(0, 40);
   upcoming.sort((a, b) => a.date.localeCompare(b.date));
