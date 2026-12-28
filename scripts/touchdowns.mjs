@@ -17,6 +17,21 @@ const NEW_GAMES_PER_RUN = 60;
 const SKILL = new Set(['RB', 'WR', 'TE', 'QB', 'FB']);
 
 const normName = (s = '') => s.toLowerCase().replace(/[^a-z]/g, '');
+// Keys that match play-by-play names like "T.Tracy Jr." or "A.St. Brown" to "Tyrone Tracy Jr." / "Amon-Ra St. Brown".
+export function nameKeys(full = '', short = '') {
+  const keys = new Set();
+  if (short) keys.add(normName(short));
+  const parts = full.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    const rest = parts.slice(1).join(' ');
+    const first = parts[0].replace(/[^A-Za-z]/g, '');
+    keys.add(normName(first.slice(0, 1) + rest));
+    keys.add(normName(first.slice(0, 2) + rest));
+    keys.add(normName(first.slice(0, 1) + rest.replace(/\s+(Jr|Sr|II|III|IV)\.?$/i, '')));
+  }
+  keys.delete('');
+  return [...keys];
+}
 const NAME = "([A-Z][a-z]{0,2}\\.\\s?(?:St\\.\\s?|Mc|Mac|O')?[A-Z][A-Za-z'-]+(?:\\s(?:Jr|Sr|II|III|IV)\\.?)?)";
 const RUSH_RE = new RegExp(`^${NAME}\\s+(?:up the middle|left|right|scrambles|kneels|to |for |rushed|reverse|direct snap)`);
 const TARGET_RE = new RegExp(`pass(?:\\s+(?:short|deep|incomplete))*(?:\\s+(?:left|right|middle))?\\s+(?:to|intended for)\\s+${NAME}`);
@@ -38,7 +53,7 @@ export function parseGame(json) {
       const ath = a.athlete || {};
       if (!ath.id) continue;
       players[ath.id] = [ath.displayName || ath.shortName, abbr];
-      lookup[`${abbr}|${normName(ath.shortName || '')}`] = String(ath.id);
+      for (const k of nameKeys(ath.displayName || '', ath.shortName || '')) lookup[`${abbr}|${k}`] = String(ath.id);
     }
   }
   const events = [];
@@ -121,9 +136,10 @@ export async function touchdowns(teams, teamOut, stored, { fetchJSON, attempt })
     const info = teamOut[t.key] || {};
     const abbr = info.abbr || t.espn?.toUpperCase();
     const mine = Object.entries(games).filter(([, g]) => g.teams.some((x) => x.abbr === abbr)).sort((a, b) => a[1].date.localeCompare(b[1].date));
-    if (!mine.length) continue;
+    if (!mine.length) { console.log(`  touchdowns: no games for ${t.key} (${abbr}); played ids ${(info.playedIds || []).length}`); continue; }
     const roster = new Map((info.roster || []).map((p) => [String(p.id), p]));
-    const rosterByName = new Map((info.roster || []).map((p) => [normName(p.name), p]));
+    const rosterByName = new Map();
+    for (const p of info.roster || []) for (const k of [normName(p.name), ...nameKeys(p.name)]) if (!rosterByName.has(k)) rosterByName.set(k, p);
     const pts = mine.map(([, g]) => g.teams.find((x) => x.abbr === abbr)?.score || 0);
     const avgPts = pts.reduce((s, x) => s + x, 0) / pts.length;
     const team = { car: 0, tgt: 0, rz: 0 };
@@ -154,7 +170,7 @@ export async function touchdowns(teams, teamOut, stored, { fetchJSON, attempt })
     const recentIds = mine.slice(-4).map(([id]) => id);
 
     const players = Object.values(P).map((p) => {
-      const r = roster.get(String(p.id)) || rosterByName.get(normName(p.name));
+      const r = roster.get(String(p.id)) || rosterByName.get(normName(p.name)) || rosterByName.get(String(p.id).startsWith('n:') ? String(p.id).split(':')[2] : '');
       const pos = r?.pos || '';
       const status = r?.status || '';
       const g = p.games.size;
