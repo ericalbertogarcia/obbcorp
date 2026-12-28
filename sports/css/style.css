@@ -834,3 +834,71 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 .nav-pop-teams a { display: flex; align-items: center; gap: 8px; padding: 7px 12px; }
 .nav-pop-teams .sw { width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(135deg, var(--c1) 50%, var(--c2) 50%); flex: none; }
 .nav-pop-teams a.active { background: var(--c1); color: var(--on-c1, #fff); }
+
+/* ───────── Phone layout (from the mobile UX research) ───────── */
+.tabbar, .sheet { display: none; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(127,127,127,.08); }
+.seg a { min-height: 36px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; color: var(--muted); font-weight: 600; font-size: 14px; text-decoration: none; }
+.seg a[aria-current="page"] { background: var(--text); color: var(--bg); }
+.calc-odds-in { display: flex; gap: 6px; }
+.calc-sign { flex: 0 0 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: rgba(127,127,127,.1); color: var(--text); font-size: 18px; font-weight: 700; }
+.calc-sign:active { background: var(--bet); color: #111; }
+/* Orange fills carry near-black text: white on this orange fails contrast (2.9:1); #111 passes (6.6:1). */
+.chip.active[data-key="all"], .chip.sec.active, .chip.nav-dd.active, .nav-pop a.active { color: #111; }
+
+@media (max-width: 767px) {
+  /* Bottom tab bar: Home, Teams, Watch, Projector, Calculator */
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    padding-bottom: env(safe-area-inset-bottom); background: #121418; border-top: 1px solid var(--line); }
+  .tabbar a, .tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px;
+    color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .2px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .tabbar .tb-bet { color: var(--bet); }
+  .tabbar [aria-current="page"] { color: var(--text); }
+  .tabbar .tb-bet[aria-current="page"] { color: var(--bet); }
+  .tabbar [aria-current="page"] svg { background: rgba(255,255,255,.1); border-radius: 999px; padding: 2px 12px; width: 48px; height: 28px; }
+  .tabbar .tb-bet[aria-current="page"] svg { background: rgba(255,122,26,.18); }
+  .tabbar a:active, .tabbar button:active { background: rgba(255,255,255,.05); }
+  body { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+  /* Podcast player sits right above the bar */
+  .pod-player { bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 45; }
+  body:has(#pod-player:not([hidden])) { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+  /* Hide the bar while typing so the keyboard has room */
+  body:has(.calc input:focus) .tabbar { display: none; }
+
+  /* Teams bottom sheet */
+  dialog.sheet[open] { display: flex; flex-direction: column; position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: 82vh;
+    padding: 0 0 env(safe-area-inset-bottom); border: 1px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--panel, #141820);
+    animation: sheet-up .22s ease-out; }
+  @keyframes sheet-up { from { transform: translateY(40px); opacity: .4; } }
+  @media (prefers-reduced-motion: reduce) { dialog.sheet[open] { animation: none; } }
+  .sheet-grab { width: 40px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.25); margin: 8px auto 0; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 4px 18px; }
+  .sheet-head h2 { font-family: var(--cond); font-size: 20px; letter-spacing: .5px; margin: 0; }
+  .sheet-head .icon-btn { width: 44px; height: 44px; }
+  .sheet-body { overflow-y: auto; padding: 0 10px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; align-content: start; }
+  .sheet-all { grid-column: 1 / -1; }
+  .sheet-group { display: contents; }
+  .sheet-group .np-league { grid-column: 1 / -1; padding: 12px 8px 2px; }
+  .sheet-body a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 10px; background: rgba(127,127,127,.08); color: var(--text); text-decoration: none; font-size: 15px; font-weight: 600; }
+  .sheet-body a .sw { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--c1) 50%, var(--c2) 50%); flex: none; }
+  .sheet-body a.active { background: var(--c1, var(--accent)); color: var(--on-c1, #111); }
+  .sheet-all.active { background: var(--accent); color: #111; }
+
+  /* Chip row becomes team filters only; tools live in the bottom bar */
+  .team-nav .nav-dd, .team-nav .chip.sec, .team-nav .nav-div { display: none; }
+  .team-nav { gap: 8px; }
+  .team-nav .chip { min-height: 36px; padding: 0 14px; font-size: 14px; letter-spacing: .5px; position: relative; }
+  .team-nav .chip::after { content: ''; position: absolute; inset: -4px 0; } /* 44px tap area */
+  .scroller.nv::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 28px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--bg)); }
+  .scroller.nv { position: relative; }
+
+  /* Header: 44px tap areas */
+  .icon-btn { min-width: 44px; min-height: 44px; }
+  /* Long intro text: two lines on phones (the full text stays in the page for search engines) */
+  .seo-head p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .seo-head:has(.art-h1) p { display: block; -webkit-line-clamp: unset; }
+  /* Readable body text */
+  .calc-f input { min-height: 48px; font-size: 17px; }
+  .seg { display: flex; width: 100%; } .seg a { flex: 1; justify-content: center; }
+}
+@media (min-width: 768px) { .seg { display: none; } }

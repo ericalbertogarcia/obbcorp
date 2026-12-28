@@ -57,6 +57,8 @@ const fmtDec = (d) => (Number.isFinite(d) ? d.toFixed(2) : '—');
 
 // ── page ──
 const field = (id, label, value = '', extra = '') => `<label class="calc-f"><span>${label}</span><input id="${id}" value="${value}" inputmode="decimal" autocomplete="off" ${extra}></label>`;
+// Odds fields get a +/- button, since phone number pads often have no minus key.
+const oddsField = (id, label, value = '', extra = '') => `<div class="calc-f calc-odds"><label for="${id}">${label}</label><div class="calc-odds-in"><button type="button" class="calc-sign" data-sign="${id}" aria-label="Switch plus or minus">±</button><input id="${id}" value="${value}" inputmode="decimal" autocomplete="off" ${extra}></div></div>`;
 
 export function calculatorPageHTML() {
   return `<div class="calc" id="calc">
@@ -64,12 +66,12 @@ export function calculatorPageHTML() {
     <div class="calc-grid">
       <section class="panel calc-card" id="c-pay">
         <h2>Payout</h2>
-        <div class="calc-row">${field('pay-odds', 'Odds', '-110')}${field('pay-stake', 'Stake ($)', '100')}</div>
+        <div class="calc-row">${oddsField('pay-odds', 'Odds', '-110')}${field('pay-stake', 'Stake ($)', '100')}</div>
         <dl class="calc-out"><div><dt>To win</dt><dd id="pay-win">—</dd></div><div><dt>Total return</dt><dd id="pay-ret">—</dd></div><div><dt>Break-even win rate</dt><dd id="pay-be">—</dd></div></dl>
       </section>
       <section class="panel calc-card" id="c-conv">
         <h2>Odds converter</h2>
-        <div class="calc-row">${field('conv-odds', 'Odds', '+150')}</div>
+        <div class="calc-row">${oddsField('conv-odds', 'Odds', '+150')}</div>
         <dl class="calc-out"><div><dt>American</dt><dd id="conv-am">—</dd></div><div><dt>Decimal</dt><dd id="conv-dec">—</dd></div><div><dt>Fractional</dt><dd id="conv-frac">—</dd></div><div><dt>Implied chance</dt><dd id="conv-p">—</dd></div></dl>
         <div class="calc-row">${field('conv-prob', 'Or a win chance (%)', '', 'placeholder="e.g. 60"')}</div>
         <p class="calc-note" id="conv-fair"></p>
@@ -77,14 +79,14 @@ export function calculatorPageHTML() {
       <section class="panel calc-card" id="c-vig">
         <h2>Remove the vig</h2>
         <p class="calc-note">Both sides of one bet, such as a moneyline or the two sides of a spread.</p>
-        <div class="calc-row">${field('vig-a', 'Side A', '-150')}${field('vig-b', 'Side B', '+130')}</div>
+        <div class="calc-row">${oddsField('vig-a', 'Side A', '-150')}${oddsField('vig-b', 'Side B', '+130')}</div>
         <dl class="calc-out"><div><dt>Book's hold</dt><dd id="vig-hold">—</dd></div><div><dt>Fair chance A</dt><dd id="vig-pa">—</dd></div><div><dt>Fair chance B</dt><dd id="vig-pb">—</dd></div><div><dt>Fair odds</dt><dd id="vig-fair">—</dd></div></dl>
         <p class="calc-note" id="vig-power"></p>
       </section>
       <section class="panel calc-card" id="c-ev">
         <h2>Expected value and bet size</h2>
         <p class="calc-note">Your own chance that the bet wins, against the price you'd get.</p>
-        <div class="calc-row">${field('ev-odds', 'Odds', '+220')}${field('ev-prob', 'Your win chance (%)', '39')}</div>
+        <div class="calc-row">${oddsField('ev-odds', 'Odds', '+220')}${field('ev-prob', 'Your win chance (%)', '39')}</div>
         <div class="calc-row">${field('ev-bank', 'Bankroll ($)', '1000')}</div>
         <dl class="calc-out"><div><dt>Edge</dt><dd id="ev-edge">—</dd></div><div><dt>Expected profit per $100</dt><dd id="ev-ev">—</dd></div><div><dt>Kelly stake</dt><dd id="ev-kelly">—</dd></div><div><dt>Quarter Kelly (max 3%)</dt><dd id="ev-qk">—</dd></div></dl>
         <p class="calc-note">Kelly is the stake that grows a bankroll fastest if your chance is exactly right. It never is, so most bettors use a quarter of it or less, and never more than about 3% of the bankroll on one bet.</p>
@@ -92,13 +94,13 @@ export function calculatorPageHTML() {
       <section class="panel calc-card" id="c-tease">
         <h2>Teaser break-even</h2>
         <p class="calc-note">A teaser moves every line in your favor (usually 6 points in the NFL) but every leg has to win.</p>
-        <div class="calc-row">${field('tz-legs', 'Legs', '2')}${field('tz-odds', 'Teaser price', '-120')}</div>
+        <div class="calc-row">${field('tz-legs', 'Legs', '2')}${oddsField('tz-odds', 'Teaser price', '-120')}</div>
         <dl class="calc-out"><div><dt>Each leg must win</dt><dd id="tz-be">—</dd></div><div><dt>Whole teaser must win</dt><dd id="tz-all">—</dd></div></dl>
         <p class="calc-note">Six-point NFL teasers have historically only paid off on legs that cross both 3 and 7, like moving a +1.5 underdog to +7.5 or a -7.5 favorite to -1.5.</p>
       </section>
       <section class="panel calc-card calc-wide" id="c-par">
         <h2>Parlay</h2>
-        <div class="calc-legs" id="par-legs">${['-110', '-110', ''].map((v, i) => field(`par-${i}`, `Leg ${i + 1}`, v, 'data-leg')).join('')}</div>
+        <div class="calc-legs" id="par-legs">${['-110', '-110', ''].map((v, i) => oddsField(`par-${i}`, `Leg ${i + 1}`, v, 'data-leg')).join('')}</div>
         <div class="calc-row"><button type="button" class="calc-btn" id="par-add">Add a leg</button>${field('par-stake', 'Stake ($)', '10')}</div>
         <dl class="calc-out"><div><dt>Parlay odds</dt><dd id="par-odds">—</dd></div><div><dt>To win</dt><dd id="par-win">—</dd></div><div><dt>Chance all legs hit</dt><dd id="par-p">—</dd></div><div><dt>Book's edge on the parlay</dt><dd id="par-hold">—</dd></div></dl>
         <p class="calc-note">"Chance all legs hit" treats each leg as a fair coin at its price, after taking out a standard 4.5% margin per leg, and assumes the legs don't affect each other. With every leg at -110, the book's cut grows from 4.5% on one bet to about 9% on 2 legs, 13% on 3 and 24% on 6.</p>
@@ -160,10 +162,19 @@ export function initCalculator(root = document) {
     } else ['par-odds', 'par-win', 'par-p', 'par-hold'].forEach((id) => set(id, '—'));
   };
   calc.addEventListener('input', update);
+  calc.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sign]');
+    if (!b) return;
+    const input = $(b.dataset.sign);
+    const v = input.value.trim();
+    input.value = v.startsWith('-') ? `+${v.slice(1)}` : v.startsWith('+') ? `-${v.slice(1)}` : v ? `-${v}` : '-';
+    input.focus();
+    update();
+  });
   $('par-add').addEventListener('click', () => {
     const box = $('par-legs'), n = box.querySelectorAll('[data-leg]').length;
     if (n >= 10) return;
-    box.insertAdjacentHTML('beforeend', field(`par-${n}`, `Leg ${n + 1}`, '', 'data-leg'));
+    box.insertAdjacentHTML('beforeend', oddsField(`par-${n}`, `Leg ${n + 1}`, '', 'data-leg'));
     box.lastElementChild.querySelector('input').focus();
   });
   update();

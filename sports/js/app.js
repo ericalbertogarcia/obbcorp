@@ -424,6 +424,9 @@ function renderTakes(slug) {
   return articlePageHTML(a, state.articles, state.teams, teamPath);
 }
 
+// Segmented control linking the two "Watch" pages.
+const watchSwitch = (cur) => `<nav class="seg" aria-label="Watch or listen">${[['videos', 'Videos'], ['podcasts', 'Podcasts']].map(([k, l]) => `<a href="${SECTIONS[k].path}" ${cur === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+
 function renderNav() {
   const { key, section } = route();
   // Teams drop-down, All NY and the teams, then Videos, Podcasts, Betting Projector and Betting Calculator
@@ -443,6 +446,14 @@ function renderNav() {
   ].join('');
   const popEl = (id) => { let p = $(`#${id}`); if (!p) { p = document.createElement('div'); p.id = id; p.className = 'nav-pop'; p.hidden = true; document.body.append(p); } return p; };
   popEl('nav-more-pop').innerHTML = more.map(([k, s]) => `<a class="${section === k ? 'active' : ''}" href="${s.path}">${esc(s.label)}</a>`).join('');
+  // Phone bottom bar: mark the current tab, and fill the Teams sheet.
+  const cur = section === 'projector' ? 'projector' : section === 'calculator' ? 'calculator' : section === 'videos' || section === 'podcasts' ? 'watch' : key ? 'teams' : !section ? 'home' : '';
+  document.querySelectorAll('#tabbar [data-bar]').forEach((el) => { if (el.dataset.bar === cur) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
+  const sheet = $('#teams-sheet-body');
+  if (sheet) sheet.innerHTML = `<a class="sheet-all ${key || section ? '' : 'active'}" href="/">All New York</a>` + LEAGUE_ORDER.map((lg) => {
+    const ts = state.teams.filter((t) => t.league === lg);
+    return ts.length ? `<div class="sheet-group"><div class="np-league">${lg}</div>${ts.map((t) => `<a class="${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.full || t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`).join('')}</div>` : '';
+  }).join('');
   const teamsPop = popEl('nav-teams-pop');
   teamsPop.classList.add('nav-pop-teams');
   teamsPop.innerHTML = LEAGUE_ORDER.map((lg) => {
@@ -1094,7 +1105,7 @@ function render() {
     if ($('#app').dataset.page !== 'calculator') { $('#app').innerHTML = calculatorPageHTML(); $('#app').dataset.page = 'calculator'; initCalculator(); }
   } else {
   $('#app').dataset.page = section || key || 'home';
-  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'videos' ? videosPageHTML(state.feed.videos, state.teams) : section === 'projector' ? projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
+  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? watchSwitch('podcasts') + podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'videos' ? watchSwitch('videos') + videosPageHTML(state.feed.videos, state.teams) : section === 'projector' ? projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
   }
   if (focused) { const s = $('#search'); s.focus(); s.setSelectionRange(caret, caret); }
   const gen = state.feed.generatedAt;
@@ -1305,6 +1316,7 @@ document.addEventListener('click', (e) => {
   }
   if (e.target.closest('#alerts, #menu-alerts')) toggleAlerts();
   if (e.target.closest('#open-menu')) openDialog('#menu');
+  if (e.target.closest('#tab-teams')) { closeDialogs(); openDialog('#teams-sheet'); }
   if (e.target.closest('#open-search, [data-open-search]')) openSearch();
 });
 
