@@ -198,6 +198,7 @@ export async function touchdowns(teams, teamOut, stored, { fetchJSON, attempt })
       teams: out,
     },
     store: { at: new Date().toISOString(), games },
+    detail: Object.entries(out).map(([k, v]) => `  ${k} (${v.games} g, implied ${v.next?.implied ?? '—'} vs avg ${v.avgPts}): ` + v.players.slice(0, 6).map((p) => `${p.name} ${p.pos || '?'} td ${p.td} xtd ${p.xtd} car ${p.car} tgt ${p.tgt} rz ${p.rz}${p.proj ? ` any ${Math.round(p.proj.any * 100)}% ${p.proj.anyOdds}` : ' (no proj)'}`).join(' | ')).join('\n'),
     log: `touchdowns: ${Object.keys(games).length} games (${missing.length} fetched, ${parsedPlays} plays read), pool ${totals.r.length} carries / ${totals.t.length} targets, rush TD@1yd ${r2(curve(fitR, 1), 3)} @10 ${r2(curve(fitR, 10), 3)}, target TD@5 ${r2(curve(fitT, 5), 3)} @20 ${r2(curve(fitT, 20), 3)}`,
   };
 }

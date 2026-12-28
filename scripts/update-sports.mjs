@@ -833,7 +833,7 @@ async function main() {
   const tdPath = path.join(DATA_DIR, 'td-games.json');
   const tdStored = await attempt('td games file', async () => JSON.parse(await readFile(tdPath, 'utf8')), null);
   const td = await attempt('touchdowns', () => touchdowns(teams, teamOut, tdStored, { fetchJSON, attempt }));
-  if (td) { await writeFile(tdPath, JSON.stringify(td.store) + '\n'); console.log(td.log); }
+  if (td) { await writeFile(tdPath, JSON.stringify(td.store) + '\n'); console.log(td.log); console.log(td.detail); }
   const touchdownData = td?.data || prev.touchdowns || null;
   if (proj) console.log(`projector: games ${JSON.stringify(proj.data.counts)}, upcoming ${proj.data.upcoming.length}, record ATS ${proj.data.record.spread.join('-')} totals ${proj.data.record.total.join('-')} ML ${proj.data.record.ml.join('-')} units ${JSON.stringify(proj.data.record.units)}`);
 
