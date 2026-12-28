@@ -1,20 +1,32 @@
 // Betting Projector: our own projections for upcoming New York games, compared with the betting line.
 //
-// The model, per league: every completed game this season goes into two ridge-regression fits.
-//   margin:  home score - away score = rating(home) - rating(away) + home edge
-//   points:  a team's score = league average + offense(team) - defense(opponent) (+ half the home edge at home)
-// Ridge shrinkage pulls every team toward average, so a few games can't produce wild ratings.
-// A game's projected margin and total come from those fits; win chance assumes the margin is
-// normally spread around the projection (SD per sport below).
+// How it works (see the research notes behind each number in the comments):
+// 1. Ratings. Every completed game this season goes into ridge regressions: a margin rating per team, plus
+//    offense and defense ratings for totals. Home edge is fixed at today's measured values (NFL 1.5 pts,
+//    NBA 2.0, NHL 0.12 goals) instead of fitted, and each team is shrunk toward average as if it had k extra
+//    average games (NFL 5, NBA/NHL 18), so early-season ratings can't run wild.
+// 2. Blend with the market. Betting markets are sharp, so our number is mostly the market's with our model
+//    pulling it: 65% market for the NFL, 70% for the NBA and NHL, 80% early in the season. A lean is only
+//    flagged when the blended number still clears a threshold. This is what stops the old model's habit of
+//    calling every underdog value.
+// 3. Probabilities. NFL margins use a normal curve reweighted for key numbers (3, 7, 6, 10, 14, 4 happen far
+//    more often than a smooth curve says), so cover and push chances are realistic. NBA uses a normal curve.
+//    NHL uses Poisson goals with extra regulation ties (OT happens in about 22% of games) and OT/shootout
+//    goals counted in totals. Vig is removed with the power method, which respects the favorite-longshot bias.
+// 4. Leans need real expected value: NFL spreads 2.5% EV at -110; moneylines a 3-point edge and 3% EV
+//    (4 points for +200 or longer); totals NFL 1.5 pts, NBA 3, NHL 0.35 goals; NBA spreads 1.5 pts.
 //
 // The record is a walk-forward backtest: each past New York game with a line is projected using only
 // games played before it, then graded against that line. No game is ever graded with hindsight.
 
 const SPORTS = {
-  nfl: { sport: 'football', league: 'nfl', sd: 13.5, shrink: 3, spreadEdge: 2.5, totalEdge: 3, mlEdge: 0.05 },
-  nba: { sport: 'basketball', league: 'nba', sd: 12, shrink: 4, spreadEdge: 3, totalEdge: 5, mlEdge: 0.05 },
-  nhl: { sport: 'hockey', league: 'nhl', sd: 2.3, shrink: 6, spreadEdge: null, totalEdge: 0.6, mlEdge: 0.05 },
+  nfl: { sport: 'football', league: 'nfl', sd: 13.5, k: 5, hfa: 1.5, market: 0.65, early: 6, spreadEdge: null, spreadEV: 0.025, totalEdge: 1.5, keyNumbers: true },
+  nba: { sport: 'basketball', league: 'nba', sd: 12, k: 18, hfa: 2.0, market: 0.7, early: 20, spreadEdge: 1.5, totalEdge: 3 },
+  nhl: { sport: 'hockey', league: 'nhl', k: 18, hfa: 0.12, market: 0.7, early: 20, spreadEdge: null, totalEdge: 0.35, poisson: true },
 };
+const EARLY_MARKET = 0.8;
+const ML_EDGE = 0.03, ML_EDGE_LONGSHOT = 0.04, ML_EV = 0.03;
+const NHL_TIE = 0.225; // share of NHL games tied after regulation
 const GAMES_REFRESH_HOURS = 6;
 const MIN_GAMES = 40;
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports';
@@ -62,75 +74,150 @@ async function leagueGames(key, cfg, { fetchJSON, attempt }, cached = []) {
   return rows.filter((r) => { const k = r.slice(0, 3).join('|'); return !seen.has(k) && seen.add(k); }).sort((a, b) => a[0].localeCompare(b[0]));
 }
 
-// Ridge least squares by coordinate descent; small leagues, so a few dozen sweeps is plenty.
-export function fitRatings(games, shrink) {
+// Ridge least squares by coordinate descent, home edge fixed.
+export function fitRatings(games, cfg) {
+  const { k, hfa } = cfg;
   const teams = [...new Set(games.flatMap((g) => [g[1], g[2]]))];
   const r = Object.fromEntries(teams.map((t) => [t, 0]));
   const off = Object.fromEntries(teams.map((t) => [t, 0]));
   const def = Object.fromEntries(teams.map((t) => [t, 0]));
-  let hfa = 0;
   const avg = games.reduce((s, g) => s + g[3] + g[4], 0) / (2 * games.length || 1);
   const byTeam = Object.fromEntries(teams.map((t) => [t, []]));
   games.forEach((g, i) => { byTeam[g[1]].push(i); byTeam[g[2]].push(i); });
   for (let sweep = 0; sweep < 60; sweep++) {
-    // home edge
-    let num = 0, n = 0;
-    for (const g of games) if (!g[5]) { num += g[3] - g[4] - (r[g[1]] - r[g[2]]); n++; }
-    hfa = n ? num / n : 0;
     for (const t of teams) {
-      let sum = 0;
+      let sum = 0, so = 0, sd = 0;
       for (const i of byTeam[t]) {
         const g = games[i];
         const h = g[5] ? 0 : hfa;
-        sum += g[1] === t ? g[3] - g[4] - h + r[g[2]] : g[4] - g[3] + h + r[g[1]];
+        if (g[1] === t) { sum += g[3] - g[4] - h + r[g[2]]; so += g[3] - avg - h / 2 + def[g[2]]; sd += avg - h / 2 - g[4] + off[g[2]]; }
+        else { sum += g[4] - g[3] + h + r[g[1]]; so += g[4] - avg + h / 2 + def[g[1]]; sd += avg + h / 2 - g[3] + off[g[1]]; }
       }
-      r[t] = sum / (byTeam[t].length + shrink);
-      // points: score(t) = avg + off(t) - def(opp) + h/2 at home
-      let so = 0, sd = 0;
-      for (const i of byTeam[t]) {
-        const g = games[i];
-        const h = g[5] ? 0 : hfa / 2;
-        if (g[1] === t) { so += g[3] - avg - h + def[g[2]]; sd += avg - h - g[4] + off[g[2]]; }
-        else { so += g[4] - avg + h + def[g[1]]; sd += avg + h - g[3] + off[g[1]]; }
-      }
-      off[t] = so / (byTeam[t].length + shrink);
-      def[t] = sd / (byTeam[t].length + shrink);
+      const n = byTeam[t].length + k;
+      r[t] = sum / n; off[t] = so / n; def[t] = sd / n;
     }
   }
-  return { r, off, def, hfa, avg, n: games.length };
+  return { r, off, def, avg, n: games.length, played: Object.fromEntries(teams.map((t) => [t, byTeam[t].length])) };
 }
 
-// Standard normal CDF.
-const phi = (x) => 0.5 * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (x + 0.044715 * x ** 3)));
-const implied = (ml) => (ml == null ? null : ml < 0 ? -ml / (-ml + 100) : 100 / (ml + 100));
+// ── probability helpers ──
+const erf = (x) => { const t = 1 / (1 + 0.3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+const Phi = (x) => 0.5 * (1 + erf(x / Math.SQRT2));
+const toDec = (ml) => (ml > 0 ? 1 + ml / 100 : 1 + 100 / -ml);
+// Power-method vig removal: find k so the two implied chances raised to k sum to 1.
+export function fairProbs(ml, oppMl) {
+  if (ml == null || oppMl == null) return null;
+  const a = 1 / toDec(ml), b = 1 / toDec(oppMl);
+  let lo = 0.5, hi = 3;
+  for (let i = 0; i < 60; i++) { const k = (lo + hi) / 2; (a ** k + b ** k > 1 ? (lo = k) : (hi = k)); }
+  const k = (lo + hi) / 2;
+  return [a ** k, b ** k];
+}
 
-// Projection from New York's side. `home` is whether New York is home; `neutral` for neutral sites.
-export function project(fit, cfg, ny, opp, home, neutral = false) {
+// NFL final-margin frequencies (1999–2025) for key numbers, both signs combined.
+const NFL_KEYS = { 3: 0.151, 7: 0.09, 6: 0.06, 10: 0.055, 14: 0.049, 4: 0.049, 1: 0.035, 0: 0.003 };
+// Distribution of New York's margin (integers -60..60).
+function marginDist(mu, cfg) {
+  const out = new Map();
+  const base = (m) => Phi((m + 0.5 - mu) / cfg.sd) - Phi((m - 0.5 - mu) / cfg.sd);
+  let tot = 0;
+  for (let m = -60; m <= 60; m++) {
+    let p = base(m);
+    if (cfg.keyNumbers) {
+      const a = Math.abs(m);
+      const smooth0 = Phi((a + 0.5) / cfg.sd) - Phi((a - 0.5) / cfg.sd);
+      if (NFL_KEYS[a] != null) p *= (NFL_KEYS[a] / (a === 0 ? 1 : 2)) / smooth0;
+    }
+    out.set(m, p); tot += p;
+  }
+  for (const [m, p] of out) out.set(m, p / tot);
+  return out;
+}
+const pois = (lam, n) => { let p = Math.exp(-lam); for (let i = 1; i <= n; i++) p *= lam / i; return p; };
+// NHL: regulation scores from Poisson, ties inflated to NHL_TIE, OT/SO adds one goal for the winner (50/50).
+function hockeyDist(lNy, lOpp) {
+  const reg = [];
+  let tie = 0;
+  for (let a = 0; a <= 12; a++) for (let b = 0; b <= 12; b++) { const p = pois(lNy, a) * pois(lOpp, b); reg.push([a, b, p]); if (a === b) tie += p; }
+  const scaleTie = NHL_TIE / tie, scaleOther = (1 - NHL_TIE) / (1 - tie);
+  const out = [];
+  for (const [a, b, p] of reg) {
+    if (a === b) { out.push([a + 1, b, (p * scaleTie) / 2]); out.push([a, b + 1, (p * scaleTie) / 2]); }
+    else out.push([a, b, p * scaleOther]);
+  }
+  return out;
+}
+
+// Projection from New York's side, blended with the market when a line is posted.
+export function project(fit, cfg, ny, opp, home, odds, neutral = false) {
   if (!(ny in fit.r) || !(opp in fit.r)) return null;
-  const h = neutral ? 0 : home ? fit.hfa : -fit.hfa;
-  const margin = fit.r[ny] - fit.r[opp] + h;
-  const nyPts = fit.avg + fit.off[ny] - fit.def[opp] + h / 2;
-  const oppPts = fit.avg + fit.off[opp] - fit.def[ny] - h / 2;
-  return { margin, total: nyPts + oppPts, nyPts, oppPts, win: phi(margin / cfg.sd) };
+  const h = neutral ? 0 : home ? cfg.hfa : -cfg.hfa;
+  const mMargin = fit.r[ny] - fit.r[opp] + h;
+  const mTotal = 2 * fit.avg + fit.off[ny] - fit.def[opp] + fit.off[opp] - fit.def[ny];
+  const early = Math.min(fit.played[ny] || 0, fit.played[opp] || 0) < cfg.early;
+  const w = early ? EARLY_MARKET : cfg.market;
+  const fair = fairProbs(odds?.ml, odds?.oppMl);
+  const out = { model: { margin: mMargin, total: mTotal }, marketWeight: w };
+
+  if (cfg.poisson) {
+    const total = odds?.total != null ? w * odds.total + (1 - w) * mTotal : mTotal;
+    const lam = (m) => [Math.max(0.6, (total + m) / 2), Math.max(0.6, (total - m) / 2)];
+    const dist = (m) => hockeyDist(...lam(m));
+    const winOf = (d) => d.reduce((s, [a, b, p]) => s + (a > b ? p : 0), 0);
+    let win = winOf(dist(mMargin));
+    if (fair) win = w * fair[0] + (1 - w) * win;
+    // Find the goal margin that gives the blended win chance, so the score and totals agree with it.
+    let lo = -3, hi = 3;
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; (winOf(dist(mid)) < win ? (lo = mid) : (hi = mid)); }
+    const margin = (lo + hi) / 2, d = dist(margin);
+    Object.assign(out, { margin, total, win, nyPts: (total + margin) / 2, oppPts: (total - margin) / 2,
+      overProb: (L) => d.reduce((s, [a, b, p]) => s + (a + b > L ? p : 0), 0), underProb: (L) => d.reduce((s, [a, b, p]) => s + (a + b < L ? p : 0), 0) });
+    return out;
+  }
+  const margin = odds?.spread != null ? w * -odds.spread + (1 - w) * mMargin : mMargin;
+  const total = odds?.total != null ? w * odds.total + (1 - w) * mTotal : mTotal;
+  const dist = marginDist(margin, cfg);
+  let win = 0, tie = 0;
+  for (const [m, p] of dist) { if (m > 0) win += p; if (m === 0) tie += p; }
+  win += tie / 2;
+  Object.assign(out, { margin, total, win, nyPts: (total + margin) / 2, oppPts: (total - margin) / 2,
+    coverProb: (line) => { let c = 0, push = 0; for (const [m, p] of dist) { const x = m + line; if (x > 0) c += p; else if (x === 0) push += p; } return { cover: c, push, lose: 1 - c - push }; } });
+  return out;
 }
 
 // Compares a projection with the line. odds.spread and odds.ml are from New York's side.
 export function compare(p, odds, cfg) {
   if (!p || !odds) return null;
   const out = {};
-  if (odds.spread != null && cfg.spreadEdge != null) {
+  if (odds.spread != null && !cfg.poisson) {
     const edge = p.margin + odds.spread; // > 0: New York covers by this much
-    out.spread = { line: odds.spread, edge, lean: Math.abs(edge) >= cfg.spreadEdge ? (edge > 0 ? 'ny' : 'opp') : null };
+    let lean = null, ev = null;
+    if (cfg.keyNumbers) {
+      const c = p.coverProb(odds.spread), d = 1 + 100 / 110;
+      const evNy = c.cover * (d - 1) - c.lose, evOpp = c.lose * (d - 1) - c.cover;
+      ev = Math.max(evNy, evOpp);
+      if (ev >= cfg.spreadEV) lean = evNy > evOpp ? 'ny' : 'opp';
+      out.spread = { line: odds.spread, edge, lean, ev, cover: c.cover, push: c.push };
+    } else {
+      if (Math.abs(edge) >= cfg.spreadEdge) lean = edge > 0 ? 'ny' : 'opp';
+      out.spread = { line: odds.spread, edge, lean };
+    }
   }
   if (odds.total != null) {
     const edge = p.total - odds.total;
-    out.total = { line: odds.total, edge, lean: Math.abs(edge) >= cfg.totalEdge ? (edge > 0 ? 'over' : 'under') : null };
+    const out2 = { line: odds.total, edge, lean: Math.abs(edge) >= cfg.totalEdge ? (edge > 0 ? 'over' : 'under') : null };
+    if (p.overProb) { out2.over = p.overProb(odds.total); out2.under = p.underProb(odds.total); }
+    out.total = out2;
   }
-  const a = implied(odds.ml), b = implied(odds.oppMl);
-  if (a != null && b != null) {
-    const market = a / (a + b); // vig removed
-    const edge = p.win - market;
-    out.ml = { ml: odds.ml, oppMl: odds.oppMl, market, edge, lean: Math.abs(edge) >= cfg.mlEdge ? (edge > 0 ? 'ny' : 'opp') : null };
+  const fair = fairProbs(odds.ml, odds.oppMl);
+  if (fair) {
+    const edge = p.win - fair[0];
+    const side = edge > 0 ? 'ny' : 'opp';
+    const price = side === 'ny' ? odds.ml : odds.oppMl;
+    const prob = side === 'ny' ? p.win : 1 - p.win;
+    const ev = prob * toDec(price) - 1;
+    const need = price >= 200 ? ML_EDGE_LONGSHOT : ML_EDGE;
+    out.ml = { ml: odds.ml, oppMl: odds.oppMl, market: fair[0], edge, ev, lean: Math.abs(edge) >= need && ev >= ML_EV ? side : null };
   }
   return out;
 }
@@ -179,16 +266,17 @@ export async function projector(teams, teamOut, stored, helpers) {
     // Upcoming game
     const g = info.nextGame;
     if (g && g.state === 'pre' && g.opponentAbbr && Date.parse(g.date) - Date.now() < 8 * 864e5) {
-      const fit = fitRatings(all, cfg.shrink);
-      const p = project(fit, cfg, me, g.opponentAbbr, g.home);
+      const fit = fitRatings(all, cfg);
+      const p = project(fit, cfg, me, g.opponentAbbr, g.home, g.odds);
       if (p) {
         const cmp = compare(p, g.odds, cfg) || {};
         upcoming.push({
           team: t.key, league: t.league, gameId: g.id, date: g.date, home: g.home, opponent: g.opponent, opponentAbbr: g.opponentAbbr, provider: g.odds?.provider || '',
-          proj: { nyPts: round(p.nyPts), oppPts: round(p.oppPts), margin: round(p.margin), total: round(p.total), win: round(p.win, 3) },
-          spread: cmp.spread ? { line: cmp.spread.line, edge: round(cmp.spread.edge), lean: cmp.spread.lean } : null,
-          total: cmp.total ? { line: cmp.total.line, edge: round(cmp.total.edge), lean: cmp.total.lean } : null,
-          ml: cmp.ml ? { ml: cmp.ml.ml, oppMl: cmp.ml.oppMl, market: round(cmp.ml.market, 3), edge: round(cmp.ml.edge, 3), lean: cmp.ml.lean } : null,
+          proj: { nyPts: round(p.nyPts), oppPts: round(p.oppPts), margin: round(p.margin), total: round(p.total), win: round(p.win, 3),
+            model: { margin: round(p.model.margin), total: round(p.model.total) }, marketWeight: p.marketWeight },
+          spread: cmp.spread ? { line: cmp.spread.line, edge: round(cmp.spread.edge), lean: cmp.spread.lean, ev: cmp.spread.ev != null ? round(cmp.spread.ev, 3) : null, cover: cmp.spread.cover != null ? round(cmp.spread.cover, 3) : null, push: cmp.spread.push != null ? round(cmp.spread.push, 3) : null } : null,
+          total: cmp.total ? { line: cmp.total.line, edge: round(cmp.total.edge, 2), lean: cmp.total.lean, over: cmp.total.over != null ? round(cmp.total.over, 3) : null } : null,
+          ml: cmp.ml ? { ml: cmp.ml.ml, oppMl: cmp.ml.oppMl, market: round(cmp.ml.market, 3), edge: round(cmp.ml.edge, 3), ev: round(cmp.ml.ev, 3), lean: cmp.ml.lean } : null,
         });
       }
     }
@@ -198,7 +286,7 @@ export async function projector(teams, teamOut, stored, helpers) {
       if (!r.odds || r.us === '' || r.them === '') continue;
       const before = all.filter((x) => x[0] < r.date);
       if (before.length < MIN_GAMES) continue;
-      const p = project(fitRatings(before, cfg.shrink), cfg, me, r.opponentAbbr, r.home);
+      const p = project(fitRatings(before, cfg), cfg, me, r.opponentAbbr, r.home, r.odds);
       const cmp = compare(p, r.odds, cfg);
       if (!cmp) continue;
       const res = grade(cmp, Number(r.us), Number(r.them));

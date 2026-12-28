@@ -39,7 +39,11 @@ export function noVig(d1, d2) {
   let lo = 0.5, hi = 2;
   for (let i = 0; i < 60; i++) { const k = (lo + hi) / 2; (p1 ** k + p2 ** k > 1 ? (lo = k) : (hi = k)); }
   const k = (lo + hi) / 2;
-  return { hold: 1 - 1 / book, overround: book - 1, prop, power: [p1 ** k, p2 ** k] };
+  // Shin method: models the margin as protection against insiders; close to power for two-way markets.
+  const shinP = (z) => [p1, p2].map((q) => (Math.sqrt(z * z + (4 * (1 - z) * q * q) / book) - z) / (2 * (1 - z)));
+  let zl = 0, zh = 0.4;
+  for (let i = 0; i < 60; i++) { const z = (zl + zh) / 2; (shinP(z).reduce((x, y) => x + y) > 1 ? (zl = z) : (zh = z)); }
+  return { hold: 1 - 1 / book, overround: book - 1, prop, power: [p1 ** k, p2 ** k], shin: shinP((zl + zh) / 2) };
 }
 export const ev = (p, d, stake = 100) => stake * (p * (d - 1) - (1 - p));
 export const kelly = (p, d) => Math.max(0, (p * d - 1) / (d - 1));
@@ -82,18 +86,25 @@ export function calculatorPageHTML() {
         <p class="calc-note">Your own chance that the bet wins, against the price you'd get.</p>
         <div class="calc-row">${field('ev-odds', 'Odds', '+220')}${field('ev-prob', 'Your win chance (%)', '39')}</div>
         <div class="calc-row">${field('ev-bank', 'Bankroll ($)', '1000')}</div>
-        <dl class="calc-out"><div><dt>Edge</dt><dd id="ev-edge">—</dd></div><div><dt>Expected profit per $100</dt><dd id="ev-ev">—</dd></div><div><dt>Kelly stake</dt><dd id="ev-kelly">—</dd></div><div><dt>Quarter Kelly</dt><dd id="ev-qk">—</dd></div></dl>
-        <p class="calc-note">Kelly is the stake that grows a bankroll fastest if your chance is exactly right. It never is, so most bettors use a quarter of it or less.</p>
+        <dl class="calc-out"><div><dt>Edge</dt><dd id="ev-edge">—</dd></div><div><dt>Expected profit per $100</dt><dd id="ev-ev">—</dd></div><div><dt>Kelly stake</dt><dd id="ev-kelly">—</dd></div><div><dt>Quarter Kelly (max 3%)</dt><dd id="ev-qk">—</dd></div></dl>
+        <p class="calc-note">Kelly is the stake that grows a bankroll fastest if your chance is exactly right. It never is, so most bettors use a quarter of it or less, and never more than about 3% of the bankroll on one bet.</p>
+      </section>
+      <section class="panel calc-card" id="c-tease">
+        <h2>Teaser break-even</h2>
+        <p class="calc-note">A teaser moves every line in your favor (usually 6 points in the NFL) but every leg has to win.</p>
+        <div class="calc-row">${field('tz-legs', 'Legs', '2')}${field('tz-odds', 'Teaser price', '-120')}</div>
+        <dl class="calc-out"><div><dt>Each leg must win</dt><dd id="tz-be">—</dd></div><div><dt>Whole teaser must win</dt><dd id="tz-all">—</dd></div></dl>
+        <p class="calc-note">Six-point NFL teasers have historically only paid off on legs that cross both 3 and 7, like moving a +1.5 underdog to +7.5 or a -7.5 favorite to -1.5.</p>
       </section>
       <section class="panel calc-card calc-wide" id="c-par">
         <h2>Parlay</h2>
         <div class="calc-legs" id="par-legs">${['-110', '-110', ''].map((v, i) => field(`par-${i}`, `Leg ${i + 1}`, v, 'data-leg')).join('')}</div>
         <div class="calc-row"><button type="button" class="calc-btn" id="par-add">Add a leg</button>${field('par-stake', 'Stake ($)', '10')}</div>
         <dl class="calc-out"><div><dt>Parlay odds</dt><dd id="par-odds">—</dd></div><div><dt>To win</dt><dd id="par-win">—</dd></div><div><dt>Chance all legs hit</dt><dd id="par-p">—</dd></div><div><dt>Book's edge on the parlay</dt><dd id="par-hold">—</dd></div></dl>
-        <p class="calc-note">"Chance all legs hit" treats each leg as a fair coin at its price, after taking out a standard 4.5% margin per leg, and assumes the legs don't affect each other.</p>
+        <p class="calc-note">"Chance all legs hit" treats each leg as a fair coin at its price, after taking out a standard 4.5% margin per leg, and assumes the legs don't affect each other. With every leg at -110, the book's cut grows from 4.5% on one bet to about 9% on 2 legs, 13% on 3 and 24% on 6.</p>
       </section>
     </div>
-    <p class="muted pj-fine">For information and entertainment only. We don't take bets. 21+. Gambling problem? Call 1-877-8-HOPENY or text HOPENY (467369).</p>
+    <p class="muted pj-fine">For information and entertainment only. Not betting advice, and we don't take bets. You must be 21+ and physically in New York to bet there. Gambling problem? Call 1-877-8-HOPENY or text HOPENY (467369). Self-exclusion: <a href="https://gaming.ny.gov/voluntary-self-exclusion" rel="noopener" target="_blank">NYS Gaming Commission</a>.</p>
   </div>`;
 }
 
@@ -127,17 +138,19 @@ export function initCalculator(root = document) {
       const v = noVig(a, b);
       set('vig-hold', fmtPct(v.hold, 2)); set('vig-pa', fmtPct(v.prop[0])); set('vig-pb', fmtPct(v.prop[1]));
       set('vig-fair', `${fmtAm(decimalToAmerican(1 / v.prop[0]))} / ${fmtAm(decimalToAmerican(1 / v.prop[1]))}`);
-      set('vig-power', `Power method, which leans the margin onto the underdog: A ${fmtPct(v.power[0])}, B ${fmtPct(v.power[1])}.`);
+      set('vig-power', `Other ways to split the margin, which take more of it out of the underdog (long shots tend to be overpriced): power method A ${fmtPct(v.power[0])}, B ${fmtPct(v.power[1])}; Shin method A ${fmtPct(v.shin[0])}, B ${fmtPct(v.shin[1])}.`);
     } else ['vig-hold', 'vig-pa', 'vig-pb', 'vig-fair', 'vig-power'].forEach((id) => set(id, id === 'vig-power' ? '' : '—'));
 
     d = odds('ev-odds'); const p = num('ev-prob') / 100, bank = num('ev-bank');
     if (Number.isFinite(d) && p > 0 && p < 1) {
       const edge = p * d - 1, k = kelly(p, d);
       set('ev-edge', `${edge >= 0 ? '+' : ''}${(edge * 100).toFixed(1)}%`); set('ev-ev', fmtMoney(ev(p, d)));
-      set('ev-kelly', k > 0 ? `${fmtPct(k)} · ${fmtMoney(k * bank)}` : 'No bet'); set('ev-qk', k > 0 ? `${fmtPct(k / 4)} · ${fmtMoney((k / 4) * bank)}` : 'No bet');
+      set('ev-kelly', k > 0 ? `${fmtPct(k)} · ${fmtMoney(k * bank)}` : 'No bet'); const qk = Math.min(k / 4, 0.03); set('ev-qk', k > 0 ? `${fmtPct(qk)} · ${fmtMoney(qk * bank)}` : 'No bet');
       $('c-ev').classList.toggle('ev-pos', edge > 0); $('c-ev').classList.toggle('ev-neg', edge <= 0);
     } else ['ev-edge', 'ev-ev', 'ev-kelly', 'ev-qk'].forEach((id) => set(id, '—'));
 
+    const tn = Math.round(num('tz-legs')), td = odds('tz-odds');
+    if (tn >= 2 && tn <= 10 && Number.isFinite(td)) { set('tz-all', fmtPct(1 / td)); set('tz-be', fmtPct((1 / td) ** (1 / tn))); } else ['tz-all', 'tz-be'].forEach((id) => set(id, '—'));
     const legs = [...calc.querySelectorAll('[data-leg]')].map((el) => parseOdds(el.value)).filter(Number.isFinite);
     if (legs.length >= 2) {
       const pd = parlayDecimal(legs), ps = num('par-stake');
