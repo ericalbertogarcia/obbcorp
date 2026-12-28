@@ -7,6 +7,7 @@
 // No dependencies: Node 18+ (global fetch).
 
 import { projector } from './projector.mjs';
+import { touchdowns } from './touchdowns.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -343,6 +344,7 @@ async function teamData(team, prevTeam = {}) {
     const games = sched.events.map((e) => gameSummary(e, t.id, team.sport)).filter(Boolean);
     const done = games.filter((g) => g.state === 'post');
     out.lastGame = done[done.length - 1] || null;
+    if (team.sport === 'football') out.playedIds = done.map((g) => String(g.id));
     if (!out.nextGame || out.nextGame.state === 'post') out.nextGame = games.find((g) => g.state !== 'post') || null;
     out.results = await recentResults(team, base, t, done, prevTeam);
     out.seasonYear = sched.requestedSeason?.year || sched.season?.year || null;
@@ -828,6 +830,11 @@ async function main() {
   const proj = await attempt('projector', () => projector(teams, teamOut, storedGames, { fetchJSON, attempt }));
   if (proj) await writeFile(gamesPath, JSON.stringify(proj.store) + '\n');
   const projectorData = proj?.data || prev.projector || null;
+  const tdPath = path.join(DATA_DIR, 'td-games.json');
+  const tdStored = await attempt('td games file', async () => JSON.parse(await readFile(tdPath, 'utf8')), null);
+  const td = await attempt('touchdowns', () => touchdowns(teams, teamOut, tdStored, { fetchJSON, attempt }));
+  if (td) { await writeFile(tdPath, JSON.stringify(td.store) + '\n'); console.log(td.log); }
+  const touchdownData = td?.data || prev.touchdowns || null;
   if (proj) console.log(`projector: games ${JSON.stringify(proj.data.counts)}, upcoming ${proj.data.upcoming.length}, record ATS ${proj.data.record.spread.join('-')} totals ${proj.data.record.total.join('-')} ML ${proj.data.record.ml.join('-')} units ${JSON.stringify(proj.data.record.units)}`);
 
   const seen = new Set();
@@ -836,7 +843,7 @@ async function main() {
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
     .slice(0, MAX_MOVES);
 
-  const content = { teams: teamOut, news, moves, ...insiderData, futures: futuresData, fantasy: fantasyData, podcasts: podcastData, videos: videoData, projector: projectorData };
+  const content = { teams: teamOut, news, moves, ...insiderData, futures: futuresData, fantasy: fantasyData, podcasts: podcastData, videos: videoData, projector: projectorData, touchdowns: touchdownData };
   await writeFile(FEED_PATH, JSON.stringify({ generatedAt: now, ...content, errors }, null, 1) + '\n');
   console.log(`news=${news.length} moves=${moves.length} insiders=${insiderData.insiders.length} teams=${Object.keys(teamOut).length} errors=${errors.length}`);
   if (insiderData.reporterStatus.missing.length) console.warn(`  ! X handles not found: ${insiderData.reporterStatus.missing.join(', ')}`);
