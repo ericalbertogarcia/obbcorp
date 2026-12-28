@@ -816,7 +816,7 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 @media (min-width: 1000px) {
   .team-nav { gap: 5px; }
   .team-nav { gap: 4px; }
-  .team-nav .chip { padding: 6px 9px; gap: 5px; font-size: 14px; letter-spacing: .25px; }
+  .team-nav .chip { padding: 6px 7px; gap: 5px; font-size: 14px; letter-spacing: .2px; }
   .team-nav .chip .sw { width: 8px; height: 8px; }
   /* Team colors show as an underline instead of a dot, so every link fits on one line */
   .team-nav .chip[style] .sw { display: none; }

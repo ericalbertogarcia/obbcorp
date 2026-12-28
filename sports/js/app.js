@@ -426,17 +426,17 @@ function renderTakes(slug) {
 
 function renderNav() {
   const { key, section } = route();
-  // Teams drop-down, All NY and the teams, then Takes, Betting Projector and Betting Calculator (orange),
-  // and a "More" drop-down for the rest.
-  const more = Object.entries(SECTIONS).filter(([k]) => k !== 'projector' && k !== 'calculator');
-  const moreActive = more.some(([k]) => k === section);
+  // Teams drop-down, All NY and the teams, then Videos, Podcasts, Betting Projector and Betting Calculator
+  // (orange), and a "More" drop-down with Takes.
+  const more = [['takes', { path: TAKES_PATH, label: 'Takes' }]];
+  const moreActive = section === 'takes';
   const dd = (id, label, active) => `<button class="chip sec nav-dd ${active ? 'active' : ''}" type="button" id="${id}" data-pop="${id}-pop" aria-haspopup="true" aria-expanded="false">${label}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   $('#team-nav').innerHTML = [
     dd('nav-teams', 'Teams', !!key),
     `<a class="chip ${key || section ? '' : 'active'}" data-key="all" href="/"><span class="sw"></span>All NY</a>`,
     ...state.teams.map((t) => `<a class="chip ${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`),
     `<span class="nav-div" aria-hidden="true"></span>`,
-    `<a class="chip sec ${section === 'takes' ? 'active' : ''}" href="${TAKES_PATH}">Takes</a>`,
+    ...['videos', 'podcasts'].map((k) => `<a class="chip sec ${section === k ? 'active' : ''}" href="${SECTIONS[k].path}">${esc(SECTIONS[k].label)}</a>`),
     `<a class="chip sec bet ${section === 'projector' ? 'active' : ''}" href="${SECTIONS.projector.path}">${esc(SECTIONS.projector.label)}</a>`,
     `<a class="chip sec bet ${section === 'calculator' ? 'active' : ''}" href="${SECTIONS.calculator.path}">${esc(SECTIONS.calculator.label)}</a>`,
     dd('nav-more', 'More', moreActive),
