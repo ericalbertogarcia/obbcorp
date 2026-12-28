@@ -426,20 +426,29 @@ function renderTakes(slug) {
 
 function renderNav() {
   const { key, section } = route();
-  // All NY, the teams, then Takes and the Betting Projector; the other sections sit in a "More" drop-down.
-  const more = Object.entries(SECTIONS).filter(([k]) => k !== 'projector');
+  // Teams drop-down, All NY and the teams, then Takes, Betting Projector and Betting Calculator (orange),
+  // and a "More" drop-down for the rest.
+  const more = Object.entries(SECTIONS).filter(([k]) => k !== 'projector' && k !== 'calculator');
   const moreActive = more.some(([k]) => k === section);
+  const dd = (id, label, active) => `<button class="chip sec nav-dd ${active ? 'active' : ''}" type="button" id="${id}" data-pop="${id}-pop" aria-haspopup="true" aria-expanded="false">${label}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   $('#team-nav').innerHTML = [
+    dd('nav-teams', 'Teams', !!key),
     `<a class="chip ${key || section ? '' : 'active'}" data-key="all" href="/"><span class="sw"></span>All NY</a>`,
     ...state.teams.map((t) => `<a class="chip ${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`),
     `<span class="nav-div" aria-hidden="true"></span>`,
     `<a class="chip sec ${section === 'takes' ? 'active' : ''}" href="${TAKES_PATH}">Takes</a>`,
     `<a class="chip sec bet ${section === 'projector' ? 'active' : ''}" href="${SECTIONS.projector.path}">${esc(SECTIONS.projector.label)}</a>`,
-    `<button class="chip sec nav-more ${moreActive ? 'active' : ''}" type="button" id="nav-more" aria-haspopup="true" aria-expanded="false">More<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`,
+    `<a class="chip sec bet ${section === 'calculator' ? 'active' : ''}" href="${SECTIONS.calculator.path}">${esc(SECTIONS.calculator.label)}</a>`,
+    dd('nav-more', 'More', moreActive),
   ].join('');
-  let pop = $('#nav-more-pop');
-  if (!pop) { pop = document.createElement('div'); pop.id = 'nav-more-pop'; pop.className = 'nav-pop'; pop.hidden = true; document.body.append(pop); }
-  pop.innerHTML = more.map(([k, s]) => `<a class="${section === k ? 'active' : ''} ${k === 'calculator' ? 'bet' : ''}" href="${s.path}">${esc(s.label)}</a>`).join('');
+  const popEl = (id) => { let p = $(`#${id}`); if (!p) { p = document.createElement('div'); p.id = id; p.className = 'nav-pop'; p.hidden = true; document.body.append(p); } return p; };
+  popEl('nav-more-pop').innerHTML = more.map(([k, s]) => `<a class="${section === k ? 'active' : ''}" href="${s.path}">${esc(s.label)}</a>`).join('');
+  const teamsPop = popEl('nav-teams-pop');
+  teamsPop.classList.add('nav-pop-teams');
+  teamsPop.innerHTML = LEAGUE_ORDER.map((lg) => {
+    const ts = state.teams.filter((t) => t.league === lg);
+    return ts.length ? `<div class="np-group"><div class="np-league">${lg}</div>${ts.map((t) => `<a class="${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.full || t.name)}</a>`).join('')}</div>` : '';
+  }).join('');
 }
 
 function renderTicker() {
@@ -1262,15 +1271,19 @@ document.addEventListener('click', (e) => {
   const box = e.target.closest('[data-result]');
   if (box) { state.openResult = state.openResult === box.dataset.result ? null : box.dataset.result; render(); return; }
   if (e.target.closest('#refresh')) refreshAll();
-  const moreBtn = e.target.closest('#nav-more');
-  const pop = $('#nav-more-pop');
-  if (moreBtn && pop) {
-    const open = pop.hidden;
-    pop.hidden = !open; moreBtn.setAttribute('aria-expanded', String(open)); window.__moreOpenedAt = Date.now();
-    if (open) { const r = moreBtn.getBoundingClientRect(); pop.style.top = `${r.bottom + 6}px`; pop.style.left = `${Math.max(8, Math.min(r.right - pop.offsetWidth, innerWidth - pop.offsetWidth - 8))}px`; }
+  const ddBtn = e.target.closest('.nav-dd');
+  const openPop = document.querySelector('.nav-pop:not([hidden])');
+  if (openPop && !e.target.closest('.nav-pop')) { closeMore(); if (ddBtn && openPop.id === ddBtn.dataset.pop) return; }
+  if (ddBtn) {
+    const pop = document.getElementById(ddBtn.dataset.pop);
+    if (!pop) return;
+    pop.hidden = false; ddBtn.setAttribute('aria-expanded', 'true'); window.__moreOpenedAt = Date.now();
+    const r = ddBtn.getBoundingClientRect();
+    pop.style.top = `${r.bottom + 6}px`;
+    const left = ddBtn.id === 'nav-teams' ? r.left : r.right - pop.offsetWidth;
+    pop.style.left = `${Math.max(8, Math.min(left, innerWidth - pop.offsetWidth - 8))}px`;
     return;
   }
-  if (pop && !pop.hidden && !e.target.closest('#nav-more-pop')) { pop.hidden = true; $('#nav-more')?.setAttribute('aria-expanded', 'false'); }
   const vid = e.target.closest('.vid-play');
   if (vid) { e.preventDefault(); playVideo(vid); return; }
   const play = e.target.closest('.pod-play');
@@ -1377,7 +1390,7 @@ async function init() {
 init();
 
 // Close the "More" drop-down on Escape, scroll or resize.
-const closeMore = (e) => { if (e?.type === 'scroll' && Date.now() - (window.__moreOpenedAt || 0) < 600) return; const p = document.getElementById('nav-more-pop'); if (p && !p.hidden) { p.hidden = true; document.getElementById('nav-more')?.setAttribute('aria-expanded', 'false'); } };
+const closeMore = (e) => { if (e?.type === 'scroll' && Date.now() - (window.__moreOpenedAt || 0) < 600) return; document.querySelectorAll('.nav-pop:not([hidden])').forEach((p) => { p.hidden = true; }); document.querySelectorAll('.nav-dd[aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false')); };
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMore(); });
 addEventListener('resize', closeMore);
 document.querySelector('.scroller.nv')?.addEventListener('scroll', closeMore, true);
