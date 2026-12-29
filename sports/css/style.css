@@ -964,3 +964,37 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 .grade-legend { font-size: 12.5px; color: var(--muted); line-height: 1.8; margin: 10px 0 0; }
 .grade-legend .grade { margin: 0 2px; }
 .team-key { margin-bottom: 14px; } .hub-faq { margin-top: 14px; }
+
+/* Data tables inside articles */
+.art-table{margin:16px 0;}
+.art-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line,#2a2f3a);border-radius:10px;}
+.art-table table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px;}
+.art-table caption{text-align:left;font-weight:700;padding:10px 12px;}
+.art-table th,.art-table td{padding:8px 12px;border-top:1px solid var(--line,#2a2f3a);text-align:left;white-space:nowrap;}
+.art-table thead th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.75;border-top:0;}
+.art-table .num{text-align:right;font-variant-numeric:tabular-nums;}
+.art-table tbody th{font-weight:600;}
+.art-table tr.hl{background:rgba(255,140,0,.14);}
+.art-table tr.hl th{color:inherit;}
+.art-table figcaption{font-size:12px;opacity:.75;margin-top:6px;}
+.layout > .stack, .take { min-width: 0; }
+.art-table, .art-scroll { max-width: 100%; }
+/* Phones up to 430px: the logo, newsletter pill, search and menu buttons have to share one row without spilling sideways. Buttons keep 44px tap targets. */
+@media (max-width: 430px) {
+  .masthead-inner { padding: 10px 12px; gap: 6px; }
+  .masthead-meta { gap: 2px; }
+  .brand { gap: 6px; }
+  .brand-name { font-size: 16px; letter-spacing: 0.5px; }
+  .brand-mark { font-size: 15px; padding: 3px 7px; }
+  .lc-pill { padding: 0 9px; font-size: 12px; margin-right: 2px; }
+}
+@media (max-width: 374px) {
+  .lc-pill { width: 40px; padding: 0; justify-content: center; }
+  .lc-pill .lc-short { display: none; }
+  .lc-pill svg { display: block; }
+}
+@media (max-width: 480px) {
+  .art-table table { min-width: 0; font-size: 13px; }
+  .art-table th, .art-table td { padding: 7px 8px; }
+  .art-table thead th { font-size: 11px; letter-spacing: 0; }
+}

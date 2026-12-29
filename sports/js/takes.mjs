@@ -7,6 +7,7 @@ const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<
 // Supports [text](https://link), **bold** and "## Subheading"; everything else is plain text.
 const inline = (s) => esc(s)
   .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>')
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
 const longDate = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -45,18 +46,30 @@ export function latestFor(articles, teamKey) {
   return a && Date.now() - Date.parse(`${a.updated}T12:00:00Z`) <= TEASE_DAYS * 864e5 ? a : null;
 }
 
-const firstText = (a) => (a.kind === 'numbers' ? a.intro : (a.body || []).find((p) => !p.startsWith('## ')) || '');
+// Opinion pieces (no kind), "numbers" pieces, and "explainer" pieces: signed, informational, no verdict.
+export const kindLabel = (a) => (a.kind === 'numbers' ? 'By the numbers' : a.kind === 'explainer' ? 'Explainer' : 'Opinion');
+
+const firstText = (a) => (a.kind === 'numbers' ? a.intro : (a.body || []).find((p) => typeof p === 'string' && !p.startsWith('## ')) || '');
+
+// A body item can also be a data table: { table: { caption, head: [...], rows: [[...]], hl: rowIndex, note } }.
+const tableHTML = ({ caption = '', head = [], rows = [], hl, note = '' }) => `<figure class="art-table">
+      <div class="art-scroll"><table>${caption ? `<caption>${inline(caption)}</caption>` : ''}
+        <thead><tr>${head.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${esc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map((r, ri) => `<tr${ri === hl ? ' class="hl"' : ''}>${r.map((c, i) => (i ? `<td class="num">${inline(String(c))}</td>` : `<th scope="row">${inline(String(c))}</th>`)).join('')}</tr>`).join('')}</tbody>
+      </table></div>${note ? `<figcaption>${inline(note)}</figcaption>` : ''}
+    </figure>`;
+const bodyItem = (p) => (typeof p === 'object' && p?.table ? tableHTML(p.table) : p.startsWith('## ') ? `<h3>${esc(p.slice(3))}</h3>` : `<p>${inline(p)}</p>`);
 
 // Short version for a team's rumors page, pointing to the full piece.
 export function teaserHTML(a, team) {
   if (!a) return '';
   const all = team ? `<a href="${TAKES_PATH}#${esc(team.key)}">All ${esc(team.name)} takes</a>` : '';
   return `<article class="panel take">
-    <div class="section-title"><span>${a.kind === 'numbers' ? 'By the numbers' : 'Where it stands'}</span>${a.kind === 'numbers' ? '' : '<span class="count">Opinion</span>'}</div>
+    <div class="section-title"><span>${a.kind === 'numbers' ? 'By the numbers' : 'Where it stands'}</span>${a.kind === 'numbers' ? '' : `<span class="count">${kindLabel(a)}</span>`}</div>
     <h2><a href="${articlePath(a)}">${esc(a.title)}</a></h2>
     <p class="take-by">${a.kind === 'numbers' ? esc(a.author) : `By <b>${esc(a.author)}</b>`} · <time datetime="${esc(a.updated)}">${esc(longDate(a.updated))}</time></p>
     <p>${inline(firstText(a))}</p>
-    <p class="take-more"><a class="btn-link" href="${articlePath(a)}">Read the full ${a.kind === 'numbers' ? 'breakdown' : 'take'}</a>${all}</p>
+    <p class="take-more"><a class="btn-link" href="${articlePath(a)}">Read the full ${a.kind === 'numbers' ? 'breakdown' : a.kind === 'explainer' ? 'story' : 'take'}</a>${all}</p>
   </article>`;
 }
 
@@ -65,7 +78,7 @@ export function articleListHTML(list, teamsByKey) {
   if (!list.length) return '<p class="muted">Nothing here yet.</p>';
   return `<ul class="take-list">${list.map((a) => {
     const t = teamsByKey[a.team];
-    return `<li${t ? ` style="--c1:${esc(t.colors[0])};--c2:${esc(t.colors[1])}"` : ''}><a href="${articlePath(a)}"><span class="tl-team">${t ? `<span class="sw"></span>${esc(t.name)}` : 'New York'} · ${a.kind === 'numbers' ? 'By the numbers' : 'Opinion'}</span>
+    return `<li${t ? ` style="--c1:${esc(t.colors[0])};--c2:${esc(t.colors[1])}"` : ''}><a href="${articlePath(a)}"><span class="tl-team">${t ? `<span class="sw"></span>${esc(t.name)}` : 'New York'} · ${kindLabel(a)}</span>
       <span class="tl-title">${esc(a.title)}</span><span class="tl-meta">${esc(a.author)} · ${esc(longDate(a.updated))}</span></a></li>`;
   }).join('')}</ul>`;
 }
@@ -105,10 +118,10 @@ export function takeHTML(take, { onPage = false } = {}) {
     <p class="take-note">Records, scores and standings from ESPN through ${esc(date)}. Put together with AI help.</p>
   </article>`;
   return `<article class="panel take">
-    <div class="section-title"><span>Where it stands</span><span class="count">Opinion</span></div>
+    <div class="section-title"><span>Where it stands</span><span class="count">${kindLabel(take)}</span></div>
     ${onPage ? '' : `<h2>${esc(take.title)}</h2>`}
     <p class="take-by">By <b>${esc(take.author)}</b> · <time datetime="${esc(take.updated)}">${esc(date)}</time></p>
-    ${take.body.map((p) => (p.startsWith('## ') ? `<h3>${esc(p.slice(3))}</h3>` : `<p>${inline(p)}</p>`)).join('\n    ')}
-    <p class="take-note">Opinion by ${esc(take.author)}, with AI help on research and drafting. Facts link to their sources.</p>
+    ${take.body.map(bodyItem).join('\n    ')}
+    <p class="take-note">${take.kind === 'explainer' ? `Reported by ${esc(take.author)}` : `Opinion by ${esc(take.author)}`}, with AI help on research and drafting. Facts link to their sources.</p>
   </article>`;
 }

@@ -363,7 +363,7 @@ async function main() {
     const meta = articleMeta(a, t);
     const url = SITE + articlePath(a);
     const ld = [
-      { '@context': 'https://schema.org', '@type': a.kind === 'numbers' ? 'Article' : 'OpinionNewsArticle', headline: a.title, description: meta.description,
+      { '@context': 'https://schema.org', '@type': a.kind === 'numbers' ? 'Article' : a.kind === 'explainer' ? 'NewsArticle' : 'OpinionNewsArticle', headline: a.title, description: meta.description,
         datePublished: a.published || a.updated, dateModified: a.updated, image: `${SITE}/og-image.png`,
         author: a.kind === 'numbers' ? { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` } : a.author === 'Eric G.' ? { '@type': 'Person', '@id': ERIC['@id'], name: a.author, url: ERIC.url } : { '@type': 'Person', name: a.author },
         publisher: { '@type': 'NewsMediaOrganization', '@id': `${SITE}/#org`, name: SITE_NAME, url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icons/icon-512.png` } },
