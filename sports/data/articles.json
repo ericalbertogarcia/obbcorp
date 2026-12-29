@@ -1,5 +1,216 @@
 [
   {
+    "slug": "eli-manning-hall-of-fame-case-stats-vs-hall-of-fame-quarterbacks",
+    "team": "nyg",
+    "kind": "explainer",
+    "published": "2026-12-29",
+    "updated": "2026-12-29",
+    "author": "Eric G.",
+    "title": "Why Eli Manning belongs in the Hall of Fame: his numbers vs. the QBs already in Canton",
+    "description": "Eli Manning missed the Hall of Fame's final 13 for the Class of 2027. Here's how his career stats, Super Bowls and playoff record compare to Joe Namath, Troy Aikman, Jim Kelly, Warren Moon, Dan Fouts, Terry Bradshaw and Kurt Warner.",
+    "body": [
+      "Eli Manning [didn't make the final 13](https://www.espn.com/nfl/story/_/id/50911695/eli-manning-3-not-return-hall-fame-final-vote) for the Pro Football Hall of Fame's Class of 2027, announced Tuesday. He had reached the finalist round in each of his first two years of eligibility. Ben Roethlisberger and Ken Anderson [advanced instead](https://larrybrownsports.com/football/eli-mannings-hall-of-fame-fate-for-2027-has-been-revealed/784297), and Tom Brady becomes eligible next year.",
+      "Manning is the [only eligible quarterback with multiple Super Bowl MVP awards](https://en.wikipedia.org/wiki/Eli_Manning) who isn't in the Hall. Here's how his numbers compare to quarterbacks who are.",
+      "## Career numbers next to Hall of Famers",
+      {
+        "table": {
+          "caption": "Regular-season passing: Eli Manning vs. Hall of Fame quarterbacks",
+          "head": [
+            "QB",
+            "Yards",
+            "TD",
+            "INT",
+            "Rate",
+            "SB"
+          ],
+          "rows": [
+            [
+              "Manning",
+              "57,023",
+              "366",
+              "244",
+              "84.1",
+              "2"
+            ],
+            [
+              "Moon",
+              "49,325",
+              "291",
+              "233",
+              "80.9",
+              "0"
+            ],
+            [
+              "Fouts",
+              "43,040",
+              "254",
+              "242",
+              "80.2",
+              "0"
+            ],
+            [
+              "Kelly",
+              "35,467",
+              "237",
+              "175",
+              "84.4",
+              "0"
+            ],
+            [
+              "Aikman",
+              "32,942",
+              "165",
+              "141",
+              "81.6",
+              "3"
+            ],
+            [
+              "Warner",
+              "32,344",
+              "208",
+              "128",
+              "93.7",
+              "1"
+            ],
+            [
+              "Bradshaw",
+              "27,989",
+              "212",
+              "210",
+              "70.9",
+              "4"
+            ],
+            [
+              "Namath",
+              "27,663",
+              "173",
+              "220",
+              "65.5",
+              "1"
+            ]
+          ],
+          "hl": 0,
+          "note": "Rate = passer rating; SB = Super Bowl wins. Sources: [Pro Football Reference](https://www.pro-football-reference.com/players/M/MannEl00.htm) (Manning), [NFL.com](https://www.nfl.com/players/warren-moon/stats) (Moon), [Pro Football Hall of Fame](https://profootballhof.com/news/2015/01/news-warner-vs-hof-qbs) (Fouts, Warner, Bradshaw), [NFL.com](https://www.nfl.com/players/jim-kelly/stats) (Kelly), [Pro Football Reference](https://www.pro-football-reference.com/players/A/AikmTr00.htm) (Aikman), [NFL.com](https://www.nfl.com/players/joe-namath/stats) (Namath)."
+        }
+      },
+      "Manning has more passing yards and touchdowns than every quarterback in that table. He threw for more than double Namath's yards and Aikman's touchdowns. His passer rating is higher than Moon's, Fouts's, Aikman's, Bradshaw's and Namath's, and within a few tenths of Kelly's.",
+      "When he retired, his 4,895 completions, 57,023 yards and 366 touchdowns [ranked seventh all-time](https://www.si.com/nfl/giants/big-blue-plus/a-look-at-retired-giants-qb-eli-manning-s-career-by-the-numbers-01jk42zp4khh). He ranks 11th today.",
+      "## The record argument",
+      "The main case against Manning is his 117-117 regular-season record. Several Hall of Famers were around .500, too.",
+      {
+        "table": {
+          "caption": "Regular-season records as a starter",
+          "head": [
+            "QB",
+            "Record",
+            "Playoff record"
+          ],
+          "rows": [
+            [
+              "Eli Manning",
+              "117-117",
+              "8-4"
+            ],
+            [
+              "Joe Namath",
+              "62-63-4",
+              "2-1"
+            ],
+            [
+              "Dan Fouts",
+              "86-84-1",
+              "—"
+            ],
+            [
+              "Warren Moon",
+              "101-102",
+              "—"
+            ],
+            [
+              "Troy Aikman",
+              "94-71",
+              "—"
+            ],
+            [
+              "Jim Kelly",
+              "101-59",
+              "—"
+            ],
+            [
+              "Terry Bradshaw",
+              "107-51",
+              "—"
+            ]
+          ],
+          "hl": 0,
+          "note": "Sources: [Biography.com](https://www.biography.com/athletes/eli-manning) (Manning), [Pro Football Reference](https://www.pro-football-reference.com/players/N/NamaJo00.htm) and [Jets X-Factor](https://jetsxfactor.com/joe-namath) (Namath), [Wikipedia](https://wikipedia.com/wiki/Most_wins_by_a_starting_quarterback_(NFL)) (Fouts, Bradshaw), [The Hill News](https://thehillnews.org/sports/samokpan/eli-manning-retires-from-the-nfl/) (Moon), Pro Football Reference ([Aikman](https://www.pro-football-reference.com/players/A/AikmTr00.htm), [Kelly](https://www.pro-football-reference.com/players/K/KellJi00.htm))."
+        }
+      },
+      "Namath went in with a losing record and more interceptions than touchdowns. Fouts and Moon are in at about .500 with no Super Bowl appearances. One analysis found Manning's [8-4 playoff record](https://www.profootballsidekick.com/eli-manning-hof-analysis) would rank ninth in winning percentage among the Hall of Fame quarterbacks it studied.",
+      "## What he did in January and February",
+      "Manning won two Super Bowls, both against Tom Brady's Patriots, and was MVP of both. He's one of [six players in NFL history](https://www.giants.com/news/eli-manning-advances-in-voting-for-pro-football-hall-of-fame-class-of-2027) with multiple Super Bowl MVP awards.",
+      "In those two title runs he threw [15 touchdowns and 2 interceptions](https://thehillnews.org/sports/samokpan/eli-manning-retires-from-the-nfl/), with a [99.5 passer rating](https://www.profootballsidekick.com/eli-manning-hof-analysis). The first one ended a 16-0 season for New England, [one of the biggest upsets in sports](https://en.wikipedia.org/wiki/Eli_Manning).",
+      "## Even Pro Football Reference's Hall of Fame score has him ahead of some",
+      "Pro Football Reference's QB Hall of Fame Monitor scores every quarterback's career on one scale. Manning's score is higher than several quarterbacks already in Canton.",
+      {
+        "table": {
+          "caption": "Pro Football Reference QB Hall of Fame Monitor scores",
+          "head": [
+            "QB",
+            "Score",
+            "In the Hall?"
+          ],
+          "rows": [
+            [
+              "Terry Bradshaw",
+              "95.69",
+              "Yes"
+            ],
+            [
+              "Dan Fouts",
+              "92.30",
+              "Yes"
+            ],
+            [
+              "Kurt Warner",
+              "88.78",
+              "Yes"
+            ],
+            [
+              "Eli Manning",
+              "86.01",
+              "No"
+            ],
+            [
+              "Bob Griese",
+              "73.00",
+              "Yes"
+            ],
+            [
+              "Warren Moon",
+              "71.30",
+              "Yes"
+            ],
+            [
+              "Jim Kelly",
+              "59.10",
+              "Yes"
+            ]
+          ],
+          "hl": 3,
+          "note": "Source: [Pro Football Reference QB Hall of Fame Monitor](https://pro-football-reference.com/hof/hofm_QB.htm)."
+        }
+      },
+      "## The rest of the résumé",
+      "**Durability.** He started [210 straight games](https://en.Wikipedia.com/wiki/Eli_Manning) from 2004 to 2017, the third-longest streak ever for a quarterback, and never missed a game because of injury.",
+      "**The Giants' record book.** He holds the franchise records for passing yards, touchdowns, completions and games started.",
+      "**Off the field.** He won the [Walter Payton Man of the Year award](https://www.statmuse.com/nfl/ask/eli-mannign).",
+      "## Why voters keep passing",
+      "The other side, for the record: Manning [never led the league in passing yards or touchdowns](https://africa.espn.com/nfl/story/_/id/27636356/should-eli-manning-make-hall-fame-nfl-experts-cast-their-votes), led it in interceptions three times, and made [four Pro Bowls](https://nfl.com/news/best-stats-from-eli-manning-s-career-0ap3000000885319) with no MVP awards. Voters who weigh peak seasons and All-Pro teams over Super Bowls tend to leave him off.",
+      "The new voting process is in its first year. Manning has years of eligibility left, and the case in the numbers above doesn't change."
+    ]
+  },
+  {
     "slug": "will-giants-win-nfc-east-odds-scenarios-2026",
     "team": "nyg",
     "kind": "explainer",
