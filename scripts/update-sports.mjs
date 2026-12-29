@@ -531,8 +531,11 @@ export function parseEpisodes(xml) {
 
 async function podcasts(teams, prev) {
   const old = prev.podcasts;
-  if (old?.updatedAt && Date.now() - Date.parse(old.updatedAt) < PODCAST_REFRESH_HOURS * 36e5) return old;
-  const config = JSON.parse(await readFile(path.join(DATA_DIR, 'podcasts.json'), 'utf8'));
+  const configText = await readFile(path.join(DATA_DIR, 'podcasts.json'), 'utf8');
+  const configKey = String(configText.length) + ':' + [...configText].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0);
+  // Refetch early when the show list changed.
+  if (old?.updatedAt && old.configKey === configKey && Date.now() - Date.parse(old.updatedAt) < PODCAST_REFRESH_HOURS * 36e5) return old;
+  const config = JSON.parse(configText);
   const cutoff = Date.now() - PODCAST_MAX_AGE_DAYS * 864e5;
   const episodes = [];
   const shows = [];
@@ -544,11 +547,18 @@ async function podcasts(teams, prev) {
       const res = await attempt(`${team.key} podcast lookup`, () => fetchJSON(`https://itunes.apple.com/lookup?id=${conf.ids.join(',')}&entity=podcast`), { results: [] });
       picked.push(...(res.results || []).filter((r) => r.feedUrl));
     }
-    if (conf.search && picked.length < SHOWS_PER_TEAM) {
+    const max = conf.max || SHOWS_PER_TEAM;
+    // Shows we always want, found by exact name.
+    for (const name of conf.names || []) {
+      const res = await attempt(`${team.key} podcast find ${name}`, () => fetchJSON(`https://itunes.apple.com/search?media=podcast&limit=10&term=${encodeURIComponent(name)}`), { results: [] });
+      const hit = (res.results || []).find((r) => r.feedUrl && (r.collectionName || '').toLowerCase().includes(name.toLowerCase()) && !picked.some((p) => p.collectionId === r.collectionId));
+      if (hit) picked.push(hit); else console.log(`  podcast not found: ${name}`);
+    }
+    if (conf.search && picked.length < max) {
       const res = await attempt(`${team.key} podcast search`, () => fetchJSON(`https://itunes.apple.com/search?media=podcast&limit=25&term=${encodeURIComponent(conf.search)}`), { results: [] });
       const nick = team.name.toLowerCase();
       for (const r of res.results || []) {
-        if (picked.length >= SHOWS_PER_TEAM) break;
+        if (picked.length >= max) break;
         if (!r.feedUrl || picked.some((p) => p.collectionId === r.collectionId)) continue;
         if (!(r.collectionName || '').toLowerCase().includes(nick)) continue;
         // Skip shows that have gone quiet.
@@ -556,7 +566,7 @@ async function podcasts(teams, prev) {
         picked.push(r);
       }
     }
-    for (const show of picked.slice(0, SHOWS_PER_TEAM)) {
+    for (const show of picked.slice(0, max)) {
       const eps = await attempt(`${team.key} podcast ${show.collectionName}`, async () => parseEpisodes(await fetchText(show.feedUrl, { timeout: 20000 })), []);
       const recent = eps.filter((e) => Date.parse(e.published) >= cutoff).sort((a, b) => b.published.localeCompare(a.published)).slice(0, EPISODES_PER_SHOW);
       if (!recent.length) continue;
@@ -568,7 +578,7 @@ async function podcasts(teams, prev) {
   // A failed run keeps the last good list rather than emptying the page.
   if (!episodes.length && old?.episodes?.length) return old;
   episodes.sort((a, b) => b.published.localeCompare(a.published));
-  return { updatedAt: new Date().toISOString(), shows, episodes };
+  return { updatedAt: new Date().toISOString(), configKey, shows, episodes };
 }
 
 // ───────── YouTube videos ─────────

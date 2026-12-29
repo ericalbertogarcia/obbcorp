@@ -1,14 +1,53 @@
 {
   "_about": "Podcasts shown on the site. For each team: Apple Podcasts show ids to always include, and a search used to fill up to 3 shows. Only shows whose name includes the team's nickname are taken from the search.",
-  "nyg": { "ids": [1457847008], "search": "New York Giants podcast" },
-  "nyj": { "ids": [1466085257, 1658872356], "search": "New York Jets podcast" },
-  "buf": { "search": "Buffalo Bills podcast" },
-  "nyy": { "ids": [1341153569, 1501456485], "search": "Talkin Yanks Yankees podcast" },
-  "nym": { "search": "New York Mets podcast" },
-  "nyk": { "search": "New York Knicks podcast" },
-  "bkn": { "search": "Brooklyn Nets podcast" },
-  "nyl": { "search": "New York Liberty podcast" },
-  "njd": { "search": "New Jersey Devils podcast" },
-  "nyr": { "search": "New York Rangers podcast" },
-  "nyi": { "search": "New York Islanders podcast" }
+  "nyg": {
+    "ids": [
+      1457847008,
+      1387339234
+    ],
+    "names": [
+      "Breaking Big Blue",
+      "Giants Nation Show"
+    ],
+    "max": 5,
+    "search": "New York Giants podcast"
+  },
+  "nyj": {
+    "ids": [
+      1466085257,
+      1658872356
+    ],
+    "search": "New York Jets podcast"
+  },
+  "buf": {
+    "search": "Buffalo Bills podcast"
+  },
+  "nyy": {
+    "ids": [
+      1341153569,
+      1501456485
+    ],
+    "search": "Talkin Yanks Yankees podcast"
+  },
+  "nym": {
+    "search": "New York Mets podcast"
+  },
+  "nyk": {
+    "search": "New York Knicks podcast"
+  },
+  "bkn": {
+    "search": "Brooklyn Nets podcast"
+  },
+  "nyl": {
+    "search": "New York Liberty podcast"
+  },
+  "njd": {
+    "search": "New Jersey Devils podcast"
+  },
+  "nyr": {
+    "search": "New York Rangers podcast"
+  },
+  "nyi": {
+    "search": "New York Islanders podcast"
+  }
 }
