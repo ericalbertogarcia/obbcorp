@@ -4,6 +4,7 @@
 // the team's own tab, and a short FAQ (also given to search engines as FAQPage data by the page builder).
 
 import { teamPath } from './seo.mjs';
+import { gradeBadge, GRADE_LEGEND, sourceGrade } from './sources.mjs';
 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? esc(u) : '#');
@@ -19,7 +20,7 @@ function itemsFor(news, key, filter) {
 function list(items, limit) {
   return `<ul class="hub-list">${items.slice(0, limit).map((n) => `<li>
     <a href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
-    <span class="hub-meta">${esc(n.source || '')} · <time datetime="${esc(n.published)}">${esc(fmt(n.published))}</time>${n.isInjury ? ' · <span class="badge inj">Injury</span>' : ''}${n.isMove ? ' · <span class="badge tx">Move</span>' : ''}</span>
+    <span class="hub-meta">${gradeBadge(n.source)} ${esc(n.source || '')} · <time datetime="${esc(n.published)}">${esc(fmt(n.published))}</time>${n.isInjury ? ' · <span class="badge inj">Injury</span>' : ''}${n.isMove ? ' · <span class="badge tx">Move</span>' : ''}</span>
   </li>`).join('')}</ul>`;
 }
 
@@ -49,13 +50,16 @@ export function rumorsHubHTML(news, teams, updatedAt) {
   const newest = [...all].sort((a, b) => b.published.localeCompare(a.published)).slice(0, 1);
   const points = [
     `${plural(all.length, 'trade and signing rumor')} across New York's 11 teams in the last two weeks.`,
+    all.length ? `${Math.round((all.filter((n) => ['A', 'B'].includes(sourceGrade(n.source))).length / all.length) * 100)}% of them come from national or local beat reporters; the rest are blogs and roundups relaying other reports.` : '',
     hot.length ? `Most talked about this week: ${hot.slice(0, 3).map(([t, c]) => `the <a href="${teamPath(t, 'rumors')}">${esc(t.name)}</a> (${c})`).join(', ')}.` : 'A quiet week on the rumor front for New York teams.',
     ...newest.map((n) => `Latest: <a href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a> (${esc(n.source || '')})`),
   ];
   const faq = rumorsHubFAQ(news, teams);
+  const pts = points.filter(Boolean);
   return `<div class="hub">
     <p class="hub-updated">Updated <time datetime="${esc(updatedAt || new Date().toISOString())}">${esc(fmt(updatedAt || new Date().toISOString()))}</time> ET</p>
-    <section class="panel hub-key"><h2>Key points</h2><ul>${points.map((p) => `<li>${p}</li>`).join('')}</ul></section>
+    <section class="panel hub-key"><h2>Key points</h2><ul>${pts.map((p) => `<li>${p}</li>`).join('')}</ul></section>
+    ${GRADE_LEGEND}
     <nav class="hub-jump" aria-label="Jump to a team">${per.map(([t, l]) => `<a href="#${esc(t.key)}" style="--c1:${esc(t.colors[0])}"><span class="sw"></span>${esc(t.name)} <b>${l.length}</b></a>`).join('')}</nav>
     ${per.map(([t, l]) => `<section class="panel hub-team" id="${esc(t.key)}" style="--c1:${esc(t.colors[0])}">
       <h2><a href="${teamPath(t, 'rumors')}">${esc(t.full)} trade rumors</a></h2>
@@ -121,6 +125,8 @@ export const TRUST = {
         <li><b>Betting tools:</b> the Betting Projector, TD Scorer Odds and Betting Calculator, built on published betting math and shown with their honest track record.</li>
         <li><b>Last Call:</b> a newsletter with the biggest rumors, news, scores and injuries.</li>
       </ul>
+      <h2 id="eric-g">Who's behind it</h2>
+      <p><b>Eric G.</b> is the founder and editor of NY Sports Bar and writes its Takes. He's a New York sports fan and a designer with 12 years of experience across multiple industries, and he designed and built the site.</p>
       <h2>Independent</h2>
       <p>We're not affiliated with any team, league, sportsbook or media company, and we don't take bets. Logos and team names belong to their owners.</p>
       <p>Read our <a href="/editorial-policy/">editorial policy</a> or <a href="/contact/">contact us</a>.</p>
@@ -133,6 +139,8 @@ export const TRUST = {
     body: `<div class="trust">
       <h2>Headlines and rumors</h2>
       <p>Headlines come from established outlets and reporters. We show the original headline, the outlet and the time, and every link goes to the original story. We never rewrite someone else's reporting as our own. Stories are labeled automatically as a rumor (talks, interest, targets), a move (signings, trades, roster changes) or an injury. A rumor label means it has not happened yet.</p>
+      <h2 id="grades">Source grades</h2>
+      <p>Every headline carries a source grade so you can weigh it. <b>A · National</b>: national insiders and major outlets with their own sourcing (ESPN, The Athletic, NFL Network and the like). <b>B · Local beat</b>: the New York papers, local TV and team-dedicated reporters. <b>C · Blog/roundup</b>: fan blogs and rumor roundups that mostly relay someone else's report, where the original report is worth finding. The grade describes the outlet, not the truth of one story.</p>
       <h2>Takes</h2>
       <p>Takes are our own opinion and analysis. Every piece is reviewed and approved by our editor before it's published, uses facts we can source, and is dated. When the facts change, we update the piece or stop featuring it.</p>
       <h2>Betting tools</h2>

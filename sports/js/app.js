@@ -6,6 +6,7 @@ import { projectorPageHTML } from './projector.mjs';
 import { calculatorPageHTML, initCalculator } from './calculator.mjs';
 import { touchdownsPageHTML } from './touchdowns.mjs';
 import { rumorsHubHTML, newsHubHTML, TRUST } from './hubs.mjs';
+import { gradeBadge } from './sources.mjs';
 import { videosFor, mixTeams, videoGridHTML, videosPageHTML, playVideo } from './videos.mjs';
 import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
@@ -486,7 +487,7 @@ function badges(keys) {
     .map((t) => `<span class="badge" style="${teamVars(t)}">${esc(t.name)}</span>`).join('');
 }
 
-const flags = (x) => `${x.isInjury ? '<span class="badge inj">Injury</span>' : ''}${x.isMove ? '<span class="badge tx">Move</span>' : ''}${x.isRumor ? '<span class="badge rumor">Rumor</span>' : ''}`;
+const flags = (x) => `${x.isInjury ? '<span class="badge inj">Injury</span>' : ''}${x.isMove ? '<span class="badge tx">Move</span>' : ''}${x.isRumor ? `<span class="badge rumor">Rumor</span>${gradeBadge(x.source)}` : ''}`;
 
 function storyHTML(n) {
   const img = n.image ? `<img class="thumb" src="${safeUrl(n.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.story').classList.add('noimg');this.remove()">` : '';

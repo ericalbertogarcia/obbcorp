@@ -16,7 +16,7 @@ import { projectorPageHTML } from '../sports/js/projector.mjs';
 import { videosPageHTML } from '../sports/js/videos.mjs';
 import { calculatorPageHTML } from '../sports/js/calculator.mjs';
 import { touchdownsPageHTML } from '../sports/js/touchdowns.mjs';
-import { rumorsHubHTML, newsHubHTML, rumorsHubFAQ, newsHubFAQ, TRUST } from '../sports/js/hubs.mjs';
+import { rumorsHubHTML, newsHubHTML, TRUST } from '../sports/js/hubs.mjs';
 import { injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from '../sports/js/takes.mjs';
 import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, MOVED, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
 import { betResults, resultsRecord } from '../sports/js/espn.mjs';
@@ -165,7 +165,7 @@ function head({ title, description, url, noindex, ld, type = 'website', publishe
   return `<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(url)}">
-${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<meta property="og:site_name" content="${SITE_NAME}">
+${noindex ? '<meta name="robots" content="noindex, follow">\n' : '<meta name="robots" content="max-image-preview:large">\n'}<meta property="og:site_name" content="${SITE_NAME}">
 <meta property="og:type" content="${type}">
 ${published ? `<meta property="article:published_time" content="${esc(published)}">\n<meta property="article:modified_time" content="${esc(modified || published)}">\n` : ''}
 <meta property="og:title" content="${esc(title)}">
@@ -193,9 +193,10 @@ function teamLd(t, tab) {
   ];
 }
 
+const ERIC = { '@context': 'https://schema.org', '@type': 'Person', '@id': `${SITE}/about/#eric-g`, name: 'Eric G.', url: `${SITE}/about/#eric-g`, jobTitle: 'Founder and editor', worksFor: { '@id': `${SITE}/#org` } };
 const HOME_LD = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, alternateName: ['NY Sports Bar: New York Sports News', 'nysportsbar.com'], url: `${SITE}/`, description: TAGLINE },
-  { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', name: SITE_NAME, url: `${SITE}/`, logo: `${SITE}/icons/icon-512.png`, email: 'hellonysportsbar@gmail.com',
+  { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', '@id': `${SITE}/#org`, name: SITE_NAME, alternateName: 'NY Sports Bar: New York Sports News', url: `${SITE}/`, logo: `${SITE}/icons/icon-512.png`, email: 'hellonysportsbar@gmail.com',
     description: 'Independent New York sports site: news, trade rumors, injuries, scores, takes and betting tools for all 11 New York teams.',
     publishingPrinciples: `${SITE}/editorial-policy/`, correctionsPolicy: `${SITE}/editorial-policy/`, areaServed: 'New York' },
 ];
@@ -283,12 +284,24 @@ async function main() {
     contact: () => TRUST.contact.body,
   }[k] || (() => ''))();
   // Extra structured data for the hubs: the visible FAQ and the list of team sections.
+  // (FAQ rich results ended in May 2026, so the FAQ stays visible but carries no FAQPage markup.)
   const faqLd = (faq) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   const hubLd = (s, tab) => ({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: s.h1, url: SITE + s.path, description: s.description, dateModified: feed.generatedAt,
     isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE}/` },
     mainEntity: { '@type': 'ItemList', itemListElement: teams.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: `${t.full} ${tab === 'rumors' ? 'rumors' : 'news'}`, url: SITE + teamPath(t, tab === 'rumors' ? 'rumors' : undefined) })) } });
-  const extraLd = { rumorsHub: () => [hubLd(SECTIONS.rumorsHub, 'rumors'), faqLd(rumorsHubFAQ(feed.news, teams))], newsHub: () => [hubLd(SECTIONS.newsHub), faqLd(newsHubFAQ(feed.news, teams))], about: () => HOME_LD.slice(1) };
-  const freshLastmod = { rumorsHub: newest((feed.news || []).filter((n) => n.isRumor), 'published'), newsHub: newest(feed.news, 'published') };
+  const app = (name, desc) => ({ '@context': 'https://schema.org', '@type': 'WebApplication', name, description: desc, applicationCategory: 'SportsApplication', operatingSystem: 'Any', url: SITE + (Object.values(SECTIONS).find((x) => x.h1 === name)?.path || '/'), offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, publisher: { '@id': `${SITE}/#org` } });
+  const extraLd = {
+    rumorsHub: () => [hubLd(SECTIONS.rumorsHub, 'rumors')],
+    newsHub: () => [hubLd(SECTIONS.newsHub)],
+    about: () => [{ '@context': 'https://schema.org', '@type': 'AboutPage', url: `${SITE}/about/`, name: SECTIONS.about.h1, mainEntity: { '@id': `${SITE}/#org` } }, HOME_LD[1], ERIC],
+    editorial: () => [{ '@context': 'https://schema.org', '@type': 'WebPage', url: `${SITE}/editorial-policy/`, name: 'Editorial Policy', publisher: { '@id': `${SITE}/#org` } }],
+    calculator: () => [app(SECTIONS.calculator.h1, SECTIONS.calculator.description)],
+    projector: () => [app(SECTIONS.projector.h1, SECTIONS.projector.description)],
+    touchdowns: () => [app(SECTIONS.touchdowns.h1, SECTIONS.touchdowns.description)],
+  };
+  // lastmod = when the page's main content last changed, never build time. Static pages carry none.
+  const freshLastmod = { rumorsHub: newest((feed.news || []).filter((n) => n.isRumor), 'published'), newsHub: newest(feed.news, 'published'),
+    projector: feed.projector?.updatedAt, touchdowns: feed.touchdowns?.updatedAt, videos: feed.videos?.items?.[0]?.published, podcasts: newest(feed.podcasts?.episodes || [], 'published') };
 
   for (const [k, s] of Object.entries(SECTIONS)) {
     const crumbs = `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › ${esc(s.h1)}</nav>`;
@@ -302,7 +315,7 @@ async function main() {
     });
     await mkdir(path.join(OUT, s.path), { recursive: true });
     await writeFile(path.join(OUT, s.path, 'index.html'), html);
-    pages.push({ loc: SITE + s.path, lastmod: freshLastmod[k] || feed.generatedAt });
+    pages.push({ loc: SITE + s.path, lastmod: freshLastmod[k] });
   }
 
   for (const t of teams) {
@@ -351,8 +364,8 @@ async function main() {
     const ld = [
       { '@context': 'https://schema.org', '@type': a.kind === 'numbers' ? 'Article' : 'OpinionNewsArticle', headline: a.title, description: meta.description,
         datePublished: a.published || a.updated, dateModified: a.updated, image: `${SITE}/og-image.png`,
-        author: a.kind === 'numbers' ? { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` } : { '@type': 'Person', name: a.author },
-        publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icons/icon-512.png` } },
+        author: a.kind === 'numbers' ? { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` } : a.author === 'Eric G.' ? { '@type': 'Person', '@id': ERIC['@id'], name: a.author, url: ERIC.url } : { '@type': 'Person', name: a.author },
+        publisher: { '@type': 'NewsMediaOrganization', '@id': `${SITE}/#org`, name: SITE_NAME, url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icons/icon-512.png` } },
         mainEntityOfPage: url, ...(t ? { about: { '@type': 'SportsTeam', name: t.full } } : {}) },
       crumbLd([{ name: 'New York Sports', item: `${SITE}/` }, { name: 'Takes', item: SITE + TAKES_PATH }, { name: a.title, item: url }]),
     ];
@@ -372,7 +385,14 @@ async function main() {
 ${pages.map((p) => `  <url><loc>${p.loc}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ''}</url>`).join('\n')}
 </urlset>
 `);
-  await writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  // Google News sitemap: only our own articles from the last two days.
+  const fresh = articles.filter((a) => Date.now() - Date.parse(a.published || a.updated) < 2 * 864e5);
+  await writeFile(path.join(OUT, 'news-sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+${fresh.map((a) => `  <url><loc>${SITE + articlePath(a)}</loc><news:news><news:publication><news:name>${SITE_NAME}</news:name><news:language>en</news:language></news:publication><news:publication_date>${esc(a.published || a.updated)}</news:publication_date><news:title>${esc(a.title)}</news:title></news:news></url>`).join('\n')}
+</urlset>
+`);
+  await writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/news-sitemap.xml\n`);
   console.log(`built ${pages.length} indexable pages (+ ${teams.length * (Object.keys(TAB_PATHS).length - INDEXED_TABS.length)} noindex) into dist/`);
 }
 
