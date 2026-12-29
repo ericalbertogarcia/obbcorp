@@ -998,3 +998,7 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
   .art-table th, .art-table td { padding: 7px 8px; }
   .art-table thead th { font-size: 11px; letter-spacing: 0; }
 }
+@media (max-width: 480px) {
+  .art-table th, .art-table td { white-space: normal; }
+  .art-table tbody th { min-width: 96px; }
+}

@@ -1,5 +1,150 @@
 [
   {
+    "slug": "will-giants-win-nfc-east-odds-scenarios-2026",
+    "team": "nyg",
+    "kind": "explainer",
+    "published": "2026-12-29",
+    "updated": "2026-12-29",
+    "author": "Eric G.",
+    "title": "Will the Giants win the NFC East? The numbers for and against",
+    "description": "The Giants lead Washington by one game with two to play, but the Commanders own the tiebreaker. Every probability, betting price and scenario for the NFC East race, for both teams.",
+    "body": [
+      "The Giants are 8-6-1 and lead the 7-7-1 Commanders by one game with two weeks left. They haven't won the NFC East since 2011. Here's every number that matters, for both teams.",
+      "## How the Giants clinch this week",
+      "The Giants win the division in Week 17 if they [beat Dallas and Washington loses or ties at Jacksonville, or if they tie Dallas and Washington loses](https://www.nfl.com/news/playoff-clinching-scenarios-for-week-17-of-2026-nfl-season). Washington plays first, Saturday at 4:30 p.m. on NBC. The Giants play at Dallas on Sunday at 1 p.m. on FOX.",
+      "If it doesn't happen this week, it comes down to Week 18: the Giants host the Eagles, and Washington hosts the Cowboys.",
+      "## The odds, everywhere",
+      {
+        "table": {
+          "caption": "Chance to win the NFC East",
+          "head": [
+            "Source",
+            "NYG",
+            "WAS"
+          ],
+          "rows": [
+            [
+              "[Pro Football Network](https://www.profootballnetwork.com/nfc-east-playoff-scenarios-week-16-2026-mnf/)",
+              "83.4%",
+              "16.6%"
+            ],
+            [
+              "[The Athletic](https://clutchpoints.com/nfl/new-york-giants/giants-playoff-odds-new-york-grip-nfc-east-loosens-commanders-win-mnf-loss) (playoffs)",
+              "82%",
+              "—"
+            ],
+            [
+              "NY Sports Bar math (see below)",
+              "82%",
+              "18%"
+            ],
+            [
+              "[PlayoffPicture.org](https://playoffpicture.org/nfl/teams/new-york-giants/)",
+              "81%",
+              "19%"
+            ],
+            [
+              "[BetMGM](https://sports.yahoo.com/nfl/betting/article/nfl-week-17-betting-5-biggest-storylines-including-brock-purdys-dwindling-nfl-mvp-odds-151712077.html), vig removed",
+              "79.8%",
+              "20.2%"
+            ],
+            [
+              "[A to Z Sports](https://atozsports.com/nfl-playoff-predictor/nfc-east/)",
+              "77%",
+              "23%"
+            ]
+          ],
+          "note": "BetMGM lists the Giants at -500 and the Commanders at +375. Those prices imply 83.3% and 21.1%, which add up to more than 100% because of the sportsbook's cut. Removing it gives 79.8% and 20.2%. Odds as of Dec. 28-29."
+        }
+      },
+      "Every model lands in the same range: roughly 4 in 5 for the Giants, 1 in 5 for Washington. Dallas and Philadelphia are eliminated.",
+      "## The game-by-game odds",
+      {
+        "table": {
+          "caption": "Win chances for the last two games",
+          "head": [
+            "Game",
+            "Win chance"
+          ],
+          "rows": [
+            [
+              "Giants at Cowboys (Wk 17)",
+              "45%"
+            ],
+            [
+              "Giants vs. Eagles (Wk 18)",
+              "68%"
+            ],
+            [
+              "Commanders at Jaguars (Wk 17)",
+              "24%"
+            ],
+            [
+              "Commanders vs. Cowboys (Wk 18)",
+              "54%"
+            ]
+          ],
+          "note": "From [PlayoffPicture.org](https://playoffpicture.org/nfl/teams/new-york-giants/) ([Commanders page](https://playoffpicture.org/nfl/teams/washington-commanders/)). For Washington at Jacksonville, Caesars has the Commanders at [+325, with the Jaguars favored by 7.5](https://legionreport.com/?p=57161), which works out to about 23% with the vig removed."
+        }
+      },
+      "## Why Washington needs to finish ahead or even",
+      "Washington owns the tiebreaker. It [beat the Giants 24-21 in Week 10](/takes/giants-tie-kicks-zvada-sauls/), and the October game ended in a tie. So if the two teams finish with the same record, the Commanders win the division. That means Washington has to win at least one more game than the Giants over the last two weeks.",
+      "Using the game-by-game odds above, and leaving out the small chance of another tie, here's how it breaks down:",
+      {
+        "table": {
+          "caption": "Giants' final two games and what Washington needs",
+          "head": [
+            "Giants go",
+            "Chance",
+            "WAS needs",
+            "NYG title"
+          ],
+          "rows": [
+            [
+              "2-0",
+              "30.6%",
+              "Can't catch up",
+              "100%"
+            ],
+            [
+              "1-1",
+              "51.8%",
+              "Win both: 13.0%",
+              "87.0%"
+            ],
+            [
+              "0-2",
+              "17.6%",
+              "Win one: 65.0%",
+              "35.0%"
+            ],
+            [
+              "Overall",
+              "",
+              "",
+              "81.8%"
+            ]
+          ],
+          "hl": 3,
+          "note": "NY Sports Bar calculation from PlayoffPicture.org's game win chances, treating each game as independent and ignoring ties. The chance the Giants clinch this week (win at Dallas and Washington loses) is 45% × 76% = about 34%. Pro Football Network's model puts it at [42%](https://www.profootballnetwork.com/giants-playoff-scenarios-week-16-2026/)."
+        }
+      },
+      "## The numbers for the Giants",
+      "**They control it.** Win both games and the division is theirs, no matter what Washington does. PFN's final-record table [has them winning the NFC East every time they win out](https://www.profootballnetwork.com/giants-playoff-scenarios-week-16-2026/).",
+      "**Washington has the harder Week 17.** The Commanders are at 11-4 Jacksonville, where prediction markets give the Jaguars a [79% chance](https://defirate.com/odds/nfl/washington-vs-jacksonville-01-02-2027/). A Jaguars win on Saturday lifts the Giants' division odds to [90%](https://playoffpicture.org/nfl/teams/new-york-giants/). A Washington win drops them to 53%.",
+      "**The finale is at home against a 4-11 team.** Philadelphia is eliminated, and the Giants get a [68% win chance](https://playoffpicture.org/nfl/teams/new-york-giants/) in Week 18.",
+      "## The numbers against them",
+      "**The Giants are underdogs in Dallas.** They're [3-point underdogs](https://sports.yahoo.com/nfl/betting/article/nfl-week-17-betting-5-biggest-storylines-including-brock-purdys-dwindling-nfl-mvp-odds-151712077.html) to a 5-10 Cowboys team, with a 45% win chance.",
+      "**They're on their third starting quarterback.** J.J. McCarthy [fractured his throwing thumb](https://www.espn.com/nfl/story/_/id/50910489/sources-giants-qb-jj-mccarthy-fractured-thumb) in Detroit, so Jameis Winston starts. Here's [every backup option](/takes/giants-backup-qb-options-mccarthy-thumb/).",
+      "**Two bad days already cost them.** Washington's upset in Minnesota and the loss in Detroit dropped the Giants' playoff odds from [98% with a win to 83.4%](https://www.profootballnetwork.com/giants-playoff-scenarios-week-16-2026/).",
+      "**It's division or nothing.** The Giants' playoff odds and division odds are [the same number](https://playoffpicture.org/nfl/teams/new-york-giants/). With Minnesota and Seattle at 10-5 holding the wild-card spots, there's no backup route in.",
+      "## The Commanders' path",
+      "Washington's division odds are about 1 in 5. Its best route is to win at Jacksonville on Saturday, which by our math happens about 24% of the time, and then beat Dallas at home. Two wins would put the Commanders at 9-7-1 and force the Giants to win out.",
+      "If Washington loses in Jacksonville, its chances drop to about 7% in PlayoffPicture.org's model. From there it needs a win over Dallas and two Giants losses.",
+      "We'll update the odds after Saturday's game. Our [Betting Projector](/betting-projector/) has the Giants-Cowboys line, and [TD Scorer Odds](/touchdown-odds/) has every Giants player's chance to score on Sunday."
+    ]
+  },
+  {
     "slug": "giants-backup-qb-options-mccarthy-thumb",
     "team": "nyg",
     "kind": "explainer",
