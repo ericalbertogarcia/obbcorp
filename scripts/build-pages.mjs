@@ -156,7 +156,7 @@ function footerLinks(teams) {
   return `<h2>New York teams</h2><ul>${teams.map((t) => `<li><a href="${teamPath(t)}">${esc(t.full)}</a>
     <a href="${teamPath(t, 'rumors')}">Rumors</a> <a href="${teamPath(t, 'injuries')}">Injuries</a> <a href="${teamPath(t, 'roster')}">Roster</a>
     <a href="${teamPath(t, 'moves')}">Transactions</a> <a href="${teamPath(t, 'results')}">Results</a></li>`).join('')}
-    <li><a href="${TAKES_PATH}">Takes: opinion and analysis</a></li>
+    <li><a href="${TAKES_PATH}">Articles: analysis and opinion</a></li>
     ${Object.values(SECTIONS).map((s) => `<li><a href="${s.path}">${esc(s.h1)}</a></li>`).join('')}</ul>`;
 }
 
@@ -198,7 +198,7 @@ const ERIC = { '@context': 'https://schema.org', '@type': 'Person', '@id': `${SI
 const HOME_LD = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, alternateName: ['NY Sports Bar: New York Sports News', 'nysportsbar.com'], url: `${SITE}/`, description: TAGLINE },
   { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', '@id': `${SITE}/#org`, name: SITE_NAME, alternateName: 'NY Sports Bar: New York Sports News', url: `${SITE}/`, logo: `${SITE}/icons/icon-512.png`, email: 'hellonysportsbar@gmail.com',
-    description: 'Independent New York sports site: news, trade rumors, injuries, scores, takes and betting tools for all 11 New York teams.',
+    description: 'Independent New York sports site: news, trade rumors, injuries, scores, articles and betting tools for all 11 New York teams.',
     publishingPrinciples: `${SITE}/editorial-policy/`, correctionsPolicy: `${SITE}/editorial-policy/`, areaServed: 'New York' },
 ];
 
@@ -351,8 +351,8 @@ async function main() {
   const pieceDay = (a) => `${a.updated}T12:00:00Z`;
   await mkdir(path.join(OUT, TAKES_PATH), { recursive: true });
   await writeFile(path.join(OUT, TAKES_PATH, 'index.html'), fill(template, {
-    headHtml: head({ ...TAKES_META, url: SITE + TAKES_PATH, ld: [crumbLd([{ name: 'New York Sports', item: `${SITE}/` }, { name: 'Takes', item: SITE + TAKES_PATH }])] }),
-    top: `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › Takes</nav><h1>${esc(TAKES_META.h1)}</h1><p>${esc(TAKES_META.description)}</p>`,
+    headHtml: head({ ...TAKES_META, url: SITE + TAKES_PATH, ld: [crumbLd([{ name: 'New York Sports', item: `${SITE}/` }, { name: 'Articles', item: SITE + TAKES_PATH }])] }),
+    top: `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › Articles</nav><h1>${esc(TAKES_META.h1)}</h1><p>${esc(TAKES_META.description)}</p>`,
     body: takesIndexHTML(articles, teams),
     links,
     version,
@@ -368,12 +368,12 @@ async function main() {
         author: a.kind === 'numbers' ? { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` } : a.author === 'Eric G.' ? { '@type': 'Person', '@id': ERIC['@id'], name: a.author, url: ERIC.url } : { '@type': 'Person', name: a.author },
         publisher: { '@type': 'NewsMediaOrganization', '@id': `${SITE}/#org`, name: SITE_NAME, url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icons/icon-512.png` } },
         mainEntityOfPage: url, ...(t ? { about: { '@type': 'SportsTeam', name: t.full } } : {}) },
-      crumbLd([{ name: 'New York Sports', item: `${SITE}/` }, { name: 'Takes', item: SITE + TAKES_PATH }, { name: a.title, item: url }]),
+      crumbLd([{ name: 'New York Sports', item: `${SITE}/` }, { name: 'Articles', item: SITE + TAKES_PATH }, { name: a.title, item: url }]),
     ];
     await mkdir(path.join(OUT, articlePath(a)), { recursive: true });
     await writeFile(path.join(OUT, articlePath(a), 'index.html'), fill(template, {
       headHtml: head({ ...meta, url, ld, type: 'article', published: a.published || a.updated, modified: a.updated }),
-      top: `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › <a href="${TAKES_PATH}">Takes</a></nav><h1 class="art-h1">${esc(a.title)}</h1>`,
+      top: `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › <a href="${TAKES_PATH}">Articles</a></nav><h1 class="art-h1">${esc(a.title)}</h1>`,
       body: articlePageHTML(a, articles, teams, teamPath),
       links,
       version,

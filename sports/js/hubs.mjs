@@ -67,7 +67,7 @@ export function rumorsHubHTML(news, teams, updatedAt) {
       <p class="hub-more"><a href="${teamPath(t, 'rumors')}">All ${esc(t.name)} rumors</a> · <a href="${teamPath(t, 'moves')}">${esc(t.name)} transactions</a> · <a href="${teamPath(t, 'injuries')}">${esc(t.name)} injuries</a></p>
     </section>`).join('')}
     <section class="panel hub-faq"><h2>Questions fans ask</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
-    <p class="hub-also">Also on NY Sports Bar: <a href="/new-york-sports-news/">New York sports news</a> · <a href="/betting-projector/">Betting Projector</a> · <a href="/touchdown-odds/">TD Scorer Odds</a> · <a href="/takes/">Takes</a></p>
+    <p class="hub-also">Also on NY Sports Bar: <a href="/new-york-sports-news/">New York sports news</a> · <a href="/betting-projector/">Betting Projector</a> · <a href="/touchdown-odds/">TD Scorer Odds</a> · <a href="/takes/">Articles</a></p>
   </div>`;
 }
 
@@ -76,7 +76,7 @@ export function newsHubFAQ(news, teams) {
   return [
     ['Where can I find all New York sports news in one place?', 'Right here. NY Sports Bar collects the latest Giants, Jets, Bills, Yankees, Mets, Knicks, Nets, Liberty, Rangers, Islanders and Devils news from beat reporters, ESPN and the New York papers, with links to every original story.'],
     ['How often is New York sports news updated here?', 'Every 10 minutes around New York games, every 30 minutes on game days and at least hourly otherwise.'],
-    ['Do you write your own stories?', 'Headlines link to the outlets that reported them. Our own opinion and analysis pieces live in Takes, and our game projections are in the Betting Projector.'],
+    ['Do you write your own stories?', 'Headlines link to the outlets that reported them. Our own opinion and analysis pieces live in Articles, and our game projections are in the Betting Projector.'],
     ['Where do I find injury news for New York teams?', 'Each team has an injury report page with the latest status for every player, linked below under each team.'],
   ];
 }
@@ -114,19 +114,19 @@ export const TRUST = {
   about: {
     path: '/about/', label: 'About', h1: 'About NY Sports Bar',
     title: 'About NY Sports Bar: New York Sports News, Rumors & Betting Tools',
-    description: 'NY Sports Bar is an independent New York sports site covering all 11 local teams: news, trade rumors, injuries, scores, our own takes and data-driven betting tools.',
+    description: 'NY Sports Bar is an independent New York sports site covering all 11 local teams: news, trade rumors, injuries, scores, our own articles and data-driven betting tools.',
     body: `<div class="trust">
       <p>NY Sports Bar is an independent site for New York sports fans, built and run in New York. It covers all 11 local pro teams, the Giants, Jets, Bills, Yankees, Mets, Knicks, Nets, Liberty, Rangers, Islanders and Devils, in one place.</p>
       <h2>What we do</h2>
       <ul>
         <li><b>News and rumors, all in one place.</b> We collect headlines from beat reporters, national insiders, the New York papers, team blogs and ESPN, label rumors, injuries and roster moves, and link every story to the outlet that reported it.</li>
         <li><b>Live scores, injuries, rosters and results</b> for every team, refreshed every few minutes around games.</li>
-        <li><b>Takes:</b> our own opinion and analysis, written and approved by our editor.</li>
+        <li><b>Articles:</b> our own reporting, analysis and opinion, written and approved by our editor.</li>
         <li><b>Betting tools:</b> the Betting Projector, TD Scorer Odds and Betting Calculator, built on published betting math and shown with their honest track record.</li>
         <li><b>Last Call:</b> a newsletter with the biggest rumors, news, scores and injuries.</li>
       </ul>
       <h2 id="eric-g">Who's behind it</h2>
-      <p><b>Eric G.</b> is the founder and editor of NY Sports Bar and writes its Takes. He's a New York sports fan and a designer with 12 years of experience across multiple industries, and he designed and built the site.</p>
+      <p><b>Eric G.</b> is the founder and editor of NY Sports Bar and writes its articles. He's a New York sports fan and a designer with 12 years of experience across multiple industries, and he designed and built the site.</p>
       <h2>Independent</h2>
       <p>We're not affiliated with any team, league, sportsbook or media company, and we don't take bets. Logos and team names belong to their owners.</p>
       <p>Read our <a href="/editorial-policy/">editorial policy</a> or <a href="/contact/">contact us</a>.</p>
@@ -135,14 +135,14 @@ export const TRUST = {
   editorial: {
     path: '/editorial-policy/', label: 'Editorial policy', h1: 'Editorial Policy',
     title: 'Editorial Policy | NY Sports Bar',
-    description: 'How NY Sports Bar collects and labels news and rumors, writes its takes, builds its betting projections and handles corrections.',
+    description: 'How NY Sports Bar collects and labels news and rumors, writes its articles, builds its betting projections and handles corrections.',
     body: `<div class="trust">
       <h2>Headlines and rumors</h2>
       <p>Headlines come from established outlets and reporters. We show the original headline, the outlet and the time, and every link goes to the original story. We never rewrite someone else's reporting as our own. Stories are labeled automatically as a rumor (talks, interest, targets), a move (signings, trades, roster changes) or an injury. A rumor label means it has not happened yet.</p>
       <h2 id="grades">Source grades</h2>
       <p>Every headline carries a source grade so you can weigh it. <b>A · National</b>: national insiders and major outlets with their own sourcing (ESPN, The Athletic, NFL Network and the like). <b>B · Local beat</b>: the New York papers, local TV and team-dedicated reporters. <b>C · Blog/roundup</b>: fan blogs and rumor roundups that mostly relay someone else's report, where the original report is worth finding. The grade describes the outlet, not the truth of one story.</p>
-      <h2>Takes</h2>
-      <p>Takes are our own opinion and analysis. Every piece is reviewed and approved by our editor before it's published, uses facts we can source, and is dated. When the facts change, we update the piece or stop featuring it.</p>
+      <h2>Articles</h2>
+      <p>Articles are our own reporting, analysis and opinion. Every piece is reviewed and approved by our editor before it's published, uses facts we can source, and is dated. When the facts change, we update the piece or stop featuring it.</p>
       <h2>Betting tools</h2>
       <p>Our projections come from published methods: team ratings from this season's results, blended with the betting market; expected touchdowns from play-by-play field position; vig removed with standard formulas. We show each model's track record, wins and losses alike. Nothing here is betting advice. You must be 21+ and physically in New York to bet there. Gambling problem? Call 1-877-8-HOPENY or text HOPENY (467369).</p>
       <h2>Videos and podcasts</h2>

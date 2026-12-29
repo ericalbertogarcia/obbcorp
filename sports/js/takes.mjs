@@ -28,9 +28,9 @@ export function injuryNotesHTML(notes, teamName) {
 export const TAKES_PATH = '/takes/';
 export const articlePath = (a) => `${TAKES_PATH}${a.slug}/`;
 export const TAKES_META = {
-  title: 'Takes: New York Sports Opinion & Analysis | NY Sports Bar',
-  h1: 'Takes',
-  description: 'Opinion and by-the-numbers analysis on the Giants, Jets, Bills, Yankees, Mets, Knicks, Nets, Liberty, Devils, Rangers and Islanders, with every fact linked to its source.',
+  title: 'Articles: New York Sports Analysis & Opinion | NY Sports Bar',
+  h1: 'Articles',
+  description: 'Articles, opinion and by-the-numbers analysis on the Giants, Jets, Bills, Yankees, Mets, Knicks, Nets, Liberty, Devils, Rangers and Islanders, with every fact linked to its source.',
 };
 export function articleMeta(a, team) {
   return { title: `${a.title} | NY Sports Bar`, h1: a.title, description: a.description || `${team ? team.full : 'New York sports'}: ${a.title}` };
@@ -63,7 +63,7 @@ const bodyItem = (p) => (typeof p === 'object' && p?.table ? tableHTML(p.table) 
 // Short version for a team's rumors page, pointing to the full piece.
 export function teaserHTML(a, team) {
   if (!a) return '';
-  const all = team ? `<a href="${TAKES_PATH}#${esc(team.key)}">All ${esc(team.name)} takes</a>` : '';
+  const all = team ? `<a href="${TAKES_PATH}#${esc(team.key)}">All ${esc(team.name)} articles</a>` : '';
   return `<article class="panel take">
     <div class="section-title"><span>${a.kind === 'numbers' ? 'By the numbers' : 'Where it stands'}</span>${a.kind === 'numbers' ? '' : `<span class="count">${kindLabel(a)}</span>`}</div>
     <h2><a href="${articlePath(a)}">${esc(a.title)}</a></h2>
@@ -100,9 +100,9 @@ export function articlePageHTML(a, articles, teams, teamPathFn) {
   const other = more.filter((x) => x.team !== a.team).slice(0, 4);
   const teamLinks = t ? `<p class="take-more">More on the ${esc(t.name)}: <a href="${teamPathFn(t, 'rumors')}">rumors</a> · <a href="${teamPathFn(t, 'injuries')}">injuries</a> · <a href="${teamPathFn(t)}">latest news</a></p>` : '';
   return `<div class="layout"><div class="stack">${takeHTML(a, { onPage: true })}${teamLinks}</div>
-    <aside class="stack">${same.length ? `<section class="panel"><div class="section-title"><span>More ${esc(t?.name || '')} takes</span></div>${articleListHTML(same, byKey)}</section>` : ''}
+    <aside class="stack">${same.length ? `<section class="panel"><div class="section-title"><span>More ${esc(t?.name || '')} articles</span></div>${articleListHTML(same, byKey)}</section>` : ''}
     ${other.length ? `<section class="panel"><div class="section-title"><span>Around New York</span></div>${articleListHTML(other, byKey)}</section>` : ''}
-    <p><a href="${TAKES_PATH}">All takes</a></p></aside></div>`;
+    <p><a href="${TAKES_PATH}">All articles</a></p></aside></div>`;
 }
 
 // onPage: the piece is the page itself, so its title is already the page's H1.

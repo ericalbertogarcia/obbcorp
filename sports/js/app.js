@@ -423,7 +423,7 @@ const findArticle = (slug) => (state.articles || []).find((a) => a.slug === slug
 function renderTakes(slug) {
   if (!slug) return takesIndexHTML(state.articles || [], state.teams);
   const a = findArticle(slug);
-  if (!a) return `<div class="panel empty">That piece isn't here anymore. <a href="${TAKES_PATH}">See all takes</a>.</div>`;
+  if (!a) return `<div class="panel empty">That piece isn't here anymore. <a href="${TAKES_PATH}">See all articles</a>.</div>`;
   return articlePageHTML(a, state.articles, state.teams, teamPath);
 }
 
@@ -434,8 +434,8 @@ const watchSwitch = (cur) => `<nav class="seg" aria-label="Watch or listen">${[[
 function renderNav() {
   const { key, section } = route();
   // Teams drop-down, All NY and the teams, then Videos, Podcasts, Betting Projector and Betting Calculator
-  // (orange), and a "More" drop-down with Takes.
-  const more = [['touchdowns', SECTIONS.touchdowns], ['rumorsHub', SECTIONS.rumorsHub], ['newsHub', SECTIONS.newsHub], ['takes', { path: TAKES_PATH, label: 'Takes' }]];
+  // (orange), and a "More" drop-down with Articles.
+  const more = [['touchdowns', SECTIONS.touchdowns], ['rumorsHub', SECTIONS.rumorsHub], ['newsHub', SECTIONS.newsHub], ['takes', { path: TAKES_PATH, label: 'Articles' }]];
   const moreActive = more.some(([k]) => k === section);
   const dd = (id, label, active) => `<button class="chip sec nav-dd ${active ? 'active' : ''}" type="button" id="${id}" data-pop="${id}-pop" aria-haspopup="true" aria-expanded="false">${label}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   $('#team-nav').innerHTML = [
@@ -685,7 +685,7 @@ function renderHomeV2() {
       <aside class="hm-side">
         ${latestTakeHTML()}
         <a class="hm-lc" href="#last-call"><b>Last Call</b><span>The week in New York sports, in your inbox. Free.</span><span class="hm-lc-btn">Sign up</span></a>
-        <a class="hm-all-takes" href="${TAKES_PATH}">All takes</a>
+        <a class="hm-all-takes" href="${TAKES_PATH}">All articles</a>
       </aside>
     </section>
     <section class="hm-block">
@@ -1053,7 +1053,7 @@ function renderSeoHead(key, tab, section) {
   const meta = pageMeta(key, tab, section);
   const a = section === 'takes' ? findArticle(route().article) : null;
   if (section === 'takes') {
-    const crumb = `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › ${a ? `<a href="${TAKES_PATH}">Takes</a>` : 'Takes'}</nav>`;
+    const crumb = `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › ${a ? `<a href="${TAKES_PATH}">Articles</a>` : 'Articles'}</nav>`;
     $('#seo-head').innerHTML = a ? `${crumb}<h1 class="art-h1">${esc(meta.h1)}</h1>` : `${crumb}<h1>${esc(meta.h1)}</h1><p>${esc(meta.description)}</p>`;
     return;
   }
@@ -1131,7 +1131,7 @@ function renderMenu() {
     `<a class="menu-link ${key || section ? '' : 'active'}" href="/">All New York</a>`,
   ].join('');
   const after = [
-    `<a class="menu-link ${section === 'takes' ? 'active' : ''}" href="${TAKES_PATH}">Takes</a>`,
+    `<a class="menu-link ${section === 'takes' ? 'active' : ''}" href="${TAKES_PATH}">Articles</a>`,
     ...Object.entries(SECTIONS).map(([k, s]) => `<a class="menu-link ${section === k ? 'active' : ''} ${k === 'projector' || k === 'calculator' ? 'bet' : ''}" href="${s.path}">${esc(s.label)}</a>`),
   ].join('');
   const groups = LEAGUE_ORDER.map((lg) => {
@@ -1201,7 +1201,7 @@ function searchSite(q) {
     const hit = rest.length ? rest.every((w) => h.includes(w)) && (!teams.length || teams.some((t) => t.key === a.team)) : teams.some((t) => t.key === a.team);
     if (hit) pages.push({ t: state.byKey[a.team], href: articlePath(a), label: a.title, sub: a.kind === 'numbers' ? 'By the numbers' : a.kind === 'explainer' ? 'Article' : 'Take' });
   }
-  if (toks.some((tok) => ['takes', 'take', 'opinion', 'analysis'].includes(tok))) pages.push({ href: TAKES_PATH, label: 'All takes', sub: 'Opinion and analysis' });
+  if (toks.some((tok) => ['takes', 'take', 'articles', 'article', 'opinion', 'analysis'].includes(tok))) pages.push({ href: TAKES_PATH, label: 'All articles', sub: 'Articles, opinion and analysis' });
   for (const [k, words] of Object.entries(SECTION_WORDS)) {
     if (toks.some((tok) => words.includes(tok))) pages.push({ href: SECTIONS[k].path, label: SECTIONS[k].label, sub: 'New York section' });
   }
