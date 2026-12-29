@@ -17,6 +17,18 @@ export const SECTIONS = {
     h1: 'Betting Projector',
     description: 'Our model projects every upcoming Giants, Jets, Bills, Knicks, Nets, Rangers, Islanders and Devils game and compares it with the Vegas spread, total and moneyline, plus season futures odds.',
   },
+  rumorsHub: {
+    path: '/new-york-sports-rumors/', label: 'NY Sports Rumors',
+    title: 'New York Sports Rumors Today: Giants, Jets, Knicks & More | NY Sports Bar',
+    h1: 'New York Sports Rumors',
+    description: 'Every New York sports trade and signing rumor in one place, updated all day: Giants, Jets, Bills, Yankees, Mets, Knicks, Nets, Liberty, Rangers, Islanders and Devils, with links to every original report.',
+  },
+  newsHub: {
+    path: '/new-york-sports-news/', label: 'NY Sports News',
+    title: 'New York Sports News Today: Giants, Jets, Knicks, Yankees & More | NY Sports Bar',
+    h1: 'New York Sports News',
+    description: 'The latest New York sports news for all 11 teams in one place, updated all day: headlines, injuries, roster moves and today\'s games for the Giants, Jets, Bills, Yankees, Mets, Knicks, Nets, Liberty, Rangers, Islanders and Devils.',
+  },
   touchdowns: {
     path: '/touchdown-odds/', label: 'TD Scorer Odds',
     title: 'Anytime Touchdown Odds & xTD: Giants, Jets & Bills TD Scorer Projections | NY Sports Bar',
@@ -41,6 +53,9 @@ export const SECTIONS = {
     h1: 'New York Sports Podcasts',
     description: 'The newest episodes from the best Giants, Jets, Bills, Yankees, Mets, Knicks, Nets, Liberty, Devils, Rangers and Islanders podcasts, in one place. Press play right here.',
   },
+  about: { path: '/about/', label: 'About', h1: 'About NY Sports Bar', title: 'About NY Sports Bar: New York Sports News, Rumors & Betting Tools', description: 'NY Sports Bar is an independent New York sports site covering all 11 local teams: news, trade rumors, injuries, scores, our own takes and data-driven betting tools.' },
+  editorial: { path: '/editorial-policy/', label: 'Editorial policy', h1: 'Editorial Policy', title: 'Editorial Policy | NY Sports Bar', description: 'How NY Sports Bar collects and labels news and rumors, writes its takes, builds its betting projections and handles corrections.' },
+  contact: { path: '/contact/', label: 'Contact', h1: 'Contact NY Sports Bar', title: 'Contact NY Sports Bar', description: 'Get in touch with NY Sports Bar: tips, corrections, creator requests and partnerships.' },
 };
 
 // Old section addresses → where they live now (futures odds moved into the Betting Projector; fantasy is off for the season).
@@ -81,9 +96,9 @@ export function teamMeta(t, tab = 'news', year = new Date().getFullYear()) {
       `The latest ${f} news, updated every few minutes: breaking headlines, beat reporter updates, trade rumors, injuries, live scores and betting odds.`],
     results: [`${f} Scores, Results & Betting Record`, `${f} Results`,
       `Recent ${f} scores and results with box scores, plus their record against the spread and over/under results for every game.`],
-    rumors: [`${f} Rumors & Trade News`, `${f} Rumors`,
+    rumors: [`${f} Rumors Today: Trades, Signings & News`, `${f} Rumors`,
       `Latest ${f} trade rumors, free agent targets and signing buzz from ${t.name} beat reporters and national insiders, updated every few minutes.`],
-    injuries: [`${f} Injury Report & Updates`, `${f} Injury Report`,
+    injuries: [`${f} Injury Report Today: Who's Out & Latest Updates`, `${f} Injury Report`,
       `${f} injury report and injury news: who's out, who's questionable and in-game injury updates from ${t.name} beat reporters.`],
     roster: [`${f} Roster ${year}`, `${f} Roster`,
       `The current ${f} roster with jersey numbers, positions and injury status, plus the latest ${t.name} roster moves.`],

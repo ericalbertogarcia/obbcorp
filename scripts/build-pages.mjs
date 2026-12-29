@@ -16,6 +16,7 @@ import { projectorPageHTML } from '../sports/js/projector.mjs';
 import { videosPageHTML } from '../sports/js/videos.mjs';
 import { calculatorPageHTML } from '../sports/js/calculator.mjs';
 import { touchdownsPageHTML } from '../sports/js/touchdowns.mjs';
+import { rumorsHubHTML, newsHubHTML, rumorsHubFAQ, newsHubFAQ, TRUST } from '../sports/js/hubs.mjs';
 import { injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from '../sports/js/takes.mjs';
 import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, MOVED, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
 import { betResults, resultsRecord } from '../sports/js/espn.mjs';
@@ -193,8 +194,10 @@ function teamLd(t, tab) {
 }
 
 const HOME_LD = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${SITE}/`, description: TAGLINE },
-  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: `${SITE}/`, logo: `${SITE}/icons/icon-512.png` },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, alternateName: ['NY Sports Bar: New York Sports News', 'nysportsbar.com'], url: `${SITE}/`, description: TAGLINE },
+  { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', name: SITE_NAME, url: `${SITE}/`, logo: `${SITE}/icons/icon-512.png`, email: 'hellonysportsbar@gmail.com',
+    description: 'Independent New York sports site: news, trade rumors, injuries, scores, takes and betting tools for all 11 New York teams.',
+    publishingPrinciples: `${SITE}/editorial-policy/`, correctionsPolicy: `${SITE}/editorial-policy/`, areaServed: 'New York' },
 ];
 
 // ───────────────────────── build ─────────────────────────
@@ -267,19 +270,39 @@ async function main() {
   // GitHub Pages serves 404.html for unknown paths; the app then routes by URL like any page.
   await writeFile(path.join(OUT, '404.html'), homeHtml.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"'));
 
+  const sectionBody = (k) => ({
+    projector: () => projectorPageHTML(feed.projector, teams, futuresBody(teams, feed)),
+    videos: () => videosPageHTML(feed.videos, teams),
+    calculator: () => calculatorPageHTML(),
+    touchdowns: () => touchdownsPageHTML(feed.touchdowns, teams),
+    podcasts: () => podcastsPageHTML(feed.podcasts, teams),
+    rumorsHub: () => rumorsHubHTML(feed.news, teams, feed.generatedAt),
+    newsHub: () => newsHubHTML(feed.news, teams, feed.generatedAt, feed.teams),
+    about: () => TRUST.about.body,
+    editorial: () => TRUST.editorial.body,
+    contact: () => TRUST.contact.body,
+  }[k] || (() => ''))();
+  // Extra structured data for the hubs: the visible FAQ and the list of team sections.
+  const faqLd = (faq) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  const hubLd = (s, tab) => ({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: s.h1, url: SITE + s.path, description: s.description, dateModified: feed.generatedAt,
+    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE}/` },
+    mainEntity: { '@type': 'ItemList', itemListElement: teams.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: `${t.full} ${tab === 'rumors' ? 'rumors' : 'news'}`, url: SITE + teamPath(t, tab === 'rumors' ? 'rumors' : undefined) })) } });
+  const extraLd = { rumorsHub: () => [hubLd(SECTIONS.rumorsHub, 'rumors'), faqLd(rumorsHubFAQ(feed.news, teams))], newsHub: () => [hubLd(SECTIONS.newsHub), faqLd(newsHubFAQ(feed.news, teams))], about: () => HOME_LD.slice(1) };
+  const freshLastmod = { rumorsHub: newest((feed.news || []).filter((n) => n.isRumor), 'published'), newsHub: newest(feed.news, 'published') };
+
   for (const [k, s] of Object.entries(SECTIONS)) {
     const crumbs = `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › ${esc(s.h1)}</nav>`;
     const html = fill(template, {
       headHtml: head({ ...s, url: SITE + s.path, ld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-        itemListElement: [{ '@type': 'ListItem', position: 1, name: 'New York Sports', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: s.h1, item: SITE + s.path }] }] }),
+        itemListElement: [{ '@type': 'ListItem', position: 1, name: 'New York Sports', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: s.h1, item: SITE + s.path }] }, ...(extraLd[k]?.() || [])], modified: freshLastmod[k] }),
       top: `${crumbs}<h1>${esc(s.h1)}</h1><p>${esc(s.description)}</p>`,
-      body: k === 'projector' ? projectorPageHTML(feed.projector, teams, futuresBody(teams, feed)) : k === 'videos' ? videosPageHTML(feed.videos, teams) : k === 'calculator' ? calculatorPageHTML() : k === 'touchdowns' ? touchdownsPageHTML(feed.touchdowns, teams) : podcastsPageHTML(feed.podcasts, teams),
+      body: sectionBody(k),
       links,
       version,
     });
     await mkdir(path.join(OUT, s.path), { recursive: true });
     await writeFile(path.join(OUT, s.path, 'index.html'), html);
-    pages.push({ loc: SITE + s.path });
+    pages.push({ loc: SITE + s.path, lastmod: freshLastmod[k] || feed.generatedAt });
   }
 
   for (const t of teams) {

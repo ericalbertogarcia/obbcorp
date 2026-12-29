@@ -85,7 +85,9 @@ function attr(xml, name, attribute) {
 const truncate = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
 const normTitle = (t) => t.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
-const isoOrNull = (d) => { const t = Date.parse(d); return Number.isNaN(t) ? null : new Date(t).toISOString(); };
+// Dates more than a day ahead are feed mistakes (one showed up as June 2027); treat them as "now" so they
+// can't sit at the top forever or show a future date.
+const isoOrNull = (d) => { const t = Date.parse(d); if (Number.isNaN(t)) return null; return new Date(t > Date.now() + 864e5 ? Date.now() : t).toISOString(); };
 
 // ───────────────────────── RSS / Atom ─────────────────────────
 

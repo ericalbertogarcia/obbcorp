@@ -5,6 +5,7 @@ import { episodesFor, episodeListHTML, podcastsPageHTML } from './podcasts.mjs';
 import { projectorPageHTML } from './projector.mjs';
 import { calculatorPageHTML, initCalculator } from './calculator.mjs';
 import { touchdownsPageHTML } from './touchdowns.mjs';
+import { rumorsHubHTML, newsHubHTML, TRUST } from './hubs.mjs';
 import { videosFor, mixTeams, videoGridHTML, videosPageHTML, playVideo } from './videos.mjs';
 import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
@@ -433,8 +434,8 @@ function renderNav() {
   const { key, section } = route();
   // Teams drop-down, All NY and the teams, then Videos, Podcasts, Betting Projector and Betting Calculator
   // (orange), and a "More" drop-down with Takes.
-  const more = [['touchdowns', SECTIONS.touchdowns], ['takes', { path: TAKES_PATH, label: 'Takes' }]];
-  const moreActive = section === 'takes' || section === 'touchdowns';
+  const more = [['touchdowns', SECTIONS.touchdowns], ['rumorsHub', SECTIONS.rumorsHub], ['newsHub', SECTIONS.newsHub], ['takes', { path: TAKES_PATH, label: 'Takes' }]];
+  const moreActive = more.some(([k]) => k === section);
   const dd = (id, label, active) => `<button class="chip sec nav-dd ${active ? 'active' : ''}" type="button" id="${id}" data-pop="${id}-pop" aria-haspopup="true" aria-expanded="false">${label}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   $('#team-nav').innerHTML = [
     dd('nav-teams', 'Teams', !!key),
@@ -687,7 +688,7 @@ function renderHomeV2() {
       </aside>
     </section>
     <section class="hm-block">
-      <div class="section-title"><span>Trade rumors</span><span class="count">Trades · signings · last 2 weeks</span></div>
+      <div class="section-title"><span>Trade rumors</span><a class="count" href="/new-york-sports-rumors/">All New York rumors</a></div>
       <div class="hm-rumors">${rumorListHTML(rumorItems(''), { compact: true, limit: 6 })}</div>
     </section>
     <div class="layout hm-main">
@@ -1107,7 +1108,7 @@ function render() {
     if ($('#app').dataset.page !== 'calculator') { $('#app').innerHTML = betSwitch('calculator') + calculatorPageHTML(); $('#app').dataset.page = 'calculator'; initCalculator(); }
   } else {
   $('#app').dataset.page = section || key || 'home';
-  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? watchSwitch('podcasts') + podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'videos' ? watchSwitch('videos') + videosPageHTML(state.feed.videos, state.teams) : section === 'touchdowns' ? betSwitch('touchdowns') + touchdownsPageHTML(state.feed.touchdowns, state.teams) : section === 'projector' ? betSwitch('projector') + projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
+  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? watchSwitch('podcasts') + podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'videos' ? watchSwitch('videos') + videosPageHTML(state.feed.videos, state.teams) : section === 'touchdowns' ? betSwitch('touchdowns') + touchdownsPageHTML(state.feed.touchdowns, state.teams) : section === 'rumorsHub' ? rumorsHubHTML(state.feed.news, state.teams, state.feed.generatedAt) : section === 'newsHub' ? newsHubHTML(state.feed.news, state.teams, state.feed.generatedAt, state.feed.teams) : TRUST[section] ? TRUST[section].body : section === 'projector' ? betSwitch('projector') + projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
   }
   if (focused) { const s = $('#search'); s.focus(); s.setSelectionRange(caret, caret); }
   const gen = state.feed.generatedAt;
@@ -1168,7 +1169,7 @@ const TAB_WORDS = {
   results: ['results', 'scores', 'score', 'schedule', 'record'],
   moves: ['transactions', 'transaction', 'moves', 'signings', 'signed', 'waived', 'released'],
 };
-const SECTION_WORDS = { projector: ['futures', 'odds', 'betting', 'bets', 'spread', 'spreads', 'projector', 'projection', 'projections', 'picks', 'lines', 'calculator'], podcasts: ['podcast', 'podcasts', 'pod', 'pods'], videos: ['video', 'videos', 'highlights', 'highlight', 'youtube', 'watch'], touchdowns: ['td', 'tds', 'touchdown', 'touchdowns', 'anytime', 'xtd', 'scorer', 'scorers', 'redzone', 'red zone'] };
+const SECTION_WORDS = { projector: ['futures', 'odds', 'betting', 'bets', 'spread', 'spreads', 'projector', 'projection', 'projections', 'picks', 'lines', 'calculator'], podcasts: ['podcast', 'podcasts', 'pod', 'pods'], videos: ['video', 'videos', 'highlights', 'highlight', 'youtube', 'watch'], rumorsHub: ['rumor', 'rumors', 'trade', 'trades', 'rumours'], newsHub: ['news', 'headlines', 'latest'], about: ['about'], contact: ['contact', 'email'], editorial: ['editorial', 'policy', 'corrections'], touchdowns: ['td', 'tds', 'touchdown', 'touchdowns', 'anytime', 'xtd', 'scorer', 'scorers', 'redzone', 'red zone'] };
 const tokens = (q) => q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
 
 function searchSite(q) {
