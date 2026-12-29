@@ -148,8 +148,12 @@ export async function touchdowns(teams, teamOut, stored, { fetchJSON, attempt })
     mine.forEach(([gid, g], gi) => {
       for (const e of g.events) {
         if (e[0] !== abbr) continue;
-        const [, id, kind, ytg, yds, td, caught] = e;
-        const name = g.players[id]?.[0] || id;
+        const [, rawId, kind, ytg, yds, td, caught] = e;
+        const name = g.players[rawId]?.[0] || rawId;
+        // One player can show up under his ESPN id in some games and under his play-by-play name in others;
+        // tie both to the roster entry so his numbers aren't split.
+        const rr = roster.get(String(rawId)) || rosterByName.get(normName(name)) || (String(rawId).startsWith('n:') ? rosterByName.get(String(rawId).split(':')[2]) : null);
+        const id = rr ? String(rr.id) : rawId;
         const p = (P[id] ||= { id, name, games: new Set(), car: 0, tgt: 0, rec: 0, ryd: 0, recyd: 0, rtd: 0, rectd: 0, xr: 0, xt: 0, rz: 0, i10: 0, i5: 0, exp: 0, byGame: {} });
         p.games.add(gid);
         const x = xOf(e);
