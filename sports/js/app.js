@@ -669,7 +669,7 @@ function latestTakeHTML() {
   const first = a.kind === 'numbers' ? a.intro : (a.body || []).find((p) => typeof p === 'string' && !p.startsWith('## ')) || '';
   const plain = first.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*/g, '');
   return `<a class="hm-take" href="${articlePath(a)}" ${t ? `style="${teamVars(t)}"` : ''}>
-    <div class="hm-kicker"><span class="sw"></span>${t ? esc(t.name) : 'New York'} · ${a.kind === 'numbers' ? 'By the numbers' : a.kind === 'explainer' ? 'Explainer' : 'Take'}</div>
+    <div class="hm-kicker"><span class="sw"></span>${t ? esc(t.name) : 'New York'} · ${a.kind === 'numbers' ? 'By the numbers' : a.kind === 'explainer' ? 'Article' : 'Take'}</div>
     <h3>${esc(a.title)}</h3>
     <p>${esc(plain.length > 150 ? `${plain.slice(0, 147).trimEnd()}…` : plain)}</p>
     <span class="hm-by">${esc(a.author)} · Read it</span>
@@ -1199,7 +1199,7 @@ function searchSite(q) {
   for (const a of state.articles || []) {
     const h = tokens(`${a.title} ${a.description || ''}`).join(' ');
     const hit = rest.length ? rest.every((w) => h.includes(w)) && (!teams.length || teams.some((t) => t.key === a.team)) : teams.some((t) => t.key === a.team);
-    if (hit) pages.push({ t: state.byKey[a.team], href: articlePath(a), label: a.title, sub: a.kind === 'numbers' ? 'By the numbers' : a.kind === 'explainer' ? 'Explainer' : 'Take' });
+    if (hit) pages.push({ t: state.byKey[a.team], href: articlePath(a), label: a.title, sub: a.kind === 'numbers' ? 'By the numbers' : a.kind === 'explainer' ? 'Article' : 'Take' });
   }
   if (toks.some((tok) => ['takes', 'take', 'opinion', 'analysis'].includes(tok))) pages.push({ href: TAKES_PATH, label: 'All takes', sub: 'Opinion and analysis' });
   for (const [k, words] of Object.entries(SECTION_WORDS)) {

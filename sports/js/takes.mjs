@@ -47,7 +47,7 @@ export function latestFor(articles, teamKey) {
 }
 
 // Opinion pieces (no kind), "numbers" pieces, and "explainer" pieces: signed, informational, no verdict.
-export const kindLabel = (a) => (a.kind === 'numbers' ? 'By the numbers' : a.kind === 'explainer' ? 'Explainer' : 'Opinion');
+export const kindLabel = (a) => (a.kind === 'numbers' ? 'By the numbers' : a.kind === 'explainer' ? 'Article' : 'Opinion');
 
 const firstText = (a) => (a.kind === 'numbers' ? a.intro : (a.body || []).find((p) => typeof p === 'string' && !p.startsWith('## ')) || '');
 
