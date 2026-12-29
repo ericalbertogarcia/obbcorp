@@ -5,7 +5,7 @@ import { episodesFor, episodeListHTML, podcastsPageHTML } from './podcasts.mjs';
 import { projectorPageHTML } from './projector.mjs';
 import { calculatorPageHTML, initCalculator } from './calculator.mjs';
 import { touchdownsPageHTML } from './touchdowns.mjs';
-import { rumorsHubHTML, newsHubHTML, TRUST } from './hubs.mjs';
+import { rumorsHubHTML, newsHubHTML, TRUST, teamRumorsKey, teamRumorsFAQ, teamInjuryKey, teamInjuryFAQ, teamFaqHTML } from './hubs.mjs';
 import { gradeBadge } from './sources.mjs';
 import { videosFor, mixTeams, videoGridHTML, videosPageHTML, playVideo } from './videos.mjs';
 import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from './takes.mjs';
@@ -1007,11 +1007,12 @@ function renderTeam(key, tab) {
   const body = {
     game: () => gameTabHTML(key),
     insiders: () => `<div class="layout"><section>${insidersPanel(key, 60)}</section><aside class="stack"><div class="panel"><div class="section-title"><span>Who we follow</span></div>${reporterDirectory(key)}</div></aside></div>`,
-    injuries: () => injuriesTabHTML(key),
+    injuries: () => teamInjuryKey(state.feed.teams?.[key], state.feed.news, t) + injuriesTabHTML(key) + teamFaqHTML(teamInjuryFAQ(state.feed.teams?.[key], t)),
     rumors: () => {
       const take = teaserHTML(latestFor(state.articles, key), t);
       const list = rumorListHTML(rumorItems(key));
-      return take ? `<div class="layout"><div class="stack">${take}${fanVote(key)}</div><aside class="panel"><div class="section-title"><span>Latest rumors</span></div>${list}</aside></div>` : `<div class="panel">${list}</div>`;
+      const key0 = teamRumorsKey(state.feed.news, t), faq = teamFaqHTML(teamRumorsFAQ(state.feed.news, t));
+      return key0 + (take ? `<div class="layout"><div class="stack">${take}${fanVote(key)}</div><aside class="panel"><div class="section-title"><span>Latest rumors</span></div>${list}</aside></div>` : `<div class="panel">${list}</div>`) + faq;
     },
     results: () => resultsTabHTML(key),
     moves: () => `<div class="panel">${movesHTML(moves)}</div>`,

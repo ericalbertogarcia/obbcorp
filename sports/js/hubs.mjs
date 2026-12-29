@@ -161,3 +161,54 @@ export const TRUST = {
     </div>`,
   },
 };
+
+// ── Team Rumors / Injuries pages: key points and FAQ from the live data ──
+const keyBox = (points) => `<section class="panel hub-key team-key"><h2>Key points</h2><ul>${points.filter(Boolean).map((p) => `<li>${p}</li>`).join('')}</ul></section>`;
+const faqBox = (faq) => `<section class="panel hub-faq"><h2>Questions fans ask</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>`;
+
+export function teamRumorsKey(news, t) {
+  const since = Date.now() - 14 * DAY, week = Date.now() - 7 * DAY;
+  const list = itemsFor(news, t.key, (n) => n.isRumor && Date.parse(n.published) > since);
+  const thisWeek = list.filter((n) => Date.parse(n.published) > week).length;
+  const reported = list.filter((n) => ['A', 'B'].includes(sourceGrade(n.source))).length;
+  const outlets = [...new Set(list.map((n) => n.source).filter(Boolean))];
+  const newest = list[0];
+  return keyBox([
+    list.length ? `${plural(list.length, `${t.name} trade or signing rumor`)} in the last two weeks, ${thisWeek} of them this week.` : `No new ${esc(t.name)} trade or signing rumors in the last two weeks.`,
+    list.length ? `${reported} of ${list.length} come from national or local beat reporters${outlets.length ? `, across ${plural(outlets.length, 'outlet')}` : ''}.` : '',
+    newest ? `Newest: <a href="${safeUrl(newest.url)}" target="_blank" rel="noopener">${esc(newest.title)}</a> (${esc(newest.source || '')}, ${esc(fmt(newest.published))})` : '',
+    `All New York teams: <a href="/new-york-sports-rumors/">New York sports rumors</a>.`,
+  ]);
+}
+export function teamRumorsFAQ(news, t) {
+  const list = itemsFor(news, t.key, (n) => n.isRumor && Date.parse(n.published) > Date.now() - 14 * DAY);
+  return [
+    [`What are the latest ${t.full} rumors?`, list.length ? `The newest is "${list[0].title}" from ${list[0].source || 'a linked outlet'}. This page lists every ${t.name} trade and signing rumor from the last two weeks, newest first, with a link to each original report.` : `It's quiet right now: no new ${t.name} trade or signing rumors in the last two weeks. New reports appear here as soon as they're published.`],
+    [`How reliable are these ${t.name} rumors?`, `Each one carries a source grade: A for national insiders and major outlets, B for New York beat reporters, C for blogs and roundups relaying someone else's report. A rumor is not a done deal until the team announces it.`],
+    [`Where do I see ${t.name} moves that actually happened?`, `Signings, trades and roster changes that are official are on the ${t.name} transactions page.`],
+    ['How often is this page updated?', 'Every 10 minutes around games, every 30 minutes on game days and at least hourly otherwise.'],
+  ];
+}
+
+export function teamInjuryKey(info, news, t) {
+  const hurt = (info?.roster || []).filter((p) => p.status && !/^active$/i.test(p.status));
+  const out = hurt.filter((p) => /out|injured reserve|\bIR\b|IL|suspend|PUP|NFI/i.test(p.status));
+  const q = hurt.filter((p) => /questionable|doubtful|day-to-day|probable/i.test(p.status));
+  const recent = itemsFor(news, t.key, (n) => n.isInjury && Date.parse(n.published) > Date.now() - 7 * DAY);
+  const ng = info?.nextGame;
+  return keyBox([
+    hurt.length ? `${plural(hurt.length, 'player')} on the ${esc(t.name)} injury report: ${out.length} out or on a list, ${q.length} questionable or day-to-day.` : `No ${esc(t.name)} players are listed with an injury designation right now.`,
+    out.length ? `Out: ${out.slice(0, 6).map((p) => `${esc(p.name)} (${esc(p.pos)})`).join(', ')}${out.length > 6 ? ` and ${out.length - 6} more` : ''}.` : '',
+    ng && ng.state === 'pre' ? `Next game: ${ng.home ? 'vs' : '@'} ${esc(ng.opponent)}, ${esc(fmt(ng.date))} ET.` : '',
+    `${plural(recent.length, `${t.name} injury story`)} in the last seven days.`,
+  ]);
+}
+export function teamInjuryFAQ(info, t) {
+  const hurt = (info?.roster || []).filter((p) => p.status && !/^active$/i.test(p.status));
+  return [
+    [`Who is injured on the ${t.full}?`, hurt.length ? `${hurt.slice(0, 8).map((p) => `${p.name} (${p.pos}, ${p.status})`).join('; ')}${hurt.length > 8 ? `; plus ${hurt.length - 8} more listed below` : ''}.` : `No ${t.name} players currently carry an injury designation.`],
+    [`Where does the ${t.name} injury report come from?`, `Player statuses come from the official league injury and roster listings, refreshed every few minutes around games, with the latest injury news from beat reporters linked below.`],
+    ['What do the injury designations mean?', 'Out means the player will not play. Doubtful is unlikely, questionable is uncertain, and day-to-day is a short-term issue. Injured reserve and injured list designations keep a player out for a set minimum time.'],
+  ];
+}
+export const teamFaqHTML = faqBox;

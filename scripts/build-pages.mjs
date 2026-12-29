@@ -16,7 +16,8 @@ import { projectorPageHTML } from '../sports/js/projector.mjs';
 import { videosPageHTML } from '../sports/js/videos.mjs';
 import { calculatorPageHTML } from '../sports/js/calculator.mjs';
 import { touchdownsPageHTML } from '../sports/js/touchdowns.mjs';
-import { rumorsHubHTML, newsHubHTML, TRUST } from '../sports/js/hubs.mjs';
+import { rumorsHubHTML, newsHubHTML, TRUST, teamRumorsKey, teamRumorsFAQ, teamInjuryKey, teamInjuryFAQ, teamFaqHTML } from '../sports/js/hubs.mjs';
+import { gradeBadge } from '../sports/js/sources.mjs';
 import { injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from '../sports/js/takes.mjs';
 import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, MOVED, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
 import { betResults, resultsRecord } from '../sports/js/espn.mjs';
@@ -40,11 +41,11 @@ const SPORT = { football: 'American football', baseball: 'Baseball', basketball:
 
 // ───────────────────────── page sections ─────────────────────────
 
-function storyList(items, limit = 20) {
+function storyList(items, limit = 20, grades = false) {
   if (!items.length) return '<p>No stories yet — check back shortly.</p>';
   return `<ul class="seo-list">${items.slice(0, limit).map((n) => `<li>
     <a href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
-    <span class="meta">${esc(n.source)} · <time datetime="${esc(n.published)}">${esc(fmtDate(n.published))}</time></span>
+    <span class="meta">${grades ? gradeBadge(n.source) + ' ' : ''}${esc(n.source)} · <time datetime="${esc(n.published)}">${esc(fmtDate(n.published))}</time></span>
   </li>`).join('')}</ul>`;
 }
 
@@ -95,13 +96,13 @@ function teamBody(t, tab, feed, articles = [], notes = {}) {
           <td>${bet?.spread ? `${abbr} ${signed(bet.spread.line)}: ${bet.spread.result}` : '—'}</td><td>${bet?.total ? `${bet.total.result} ${bet.total.line}` : '—'}</td></tr>`;
       }).join('')}</tbody></table>` : '<p>No finished games yet this season.</p>';
   } else if (tab === 'rumors') {
-    body = `${teaserHTML(latestFor(articles, t.key), t)}<h2>${esc(t.name)} trade and signing rumors</h2>${storyList(news.filter((n) => n.isRumor), 30)}<p>Rumors are unconfirmed reports from the outlets linked.</p>`;
+    body = `${teamRumorsKey(feed.news, t)}${teaserHTML(latestFor(articles, t.key), t)}<h2>${esc(t.name)} trade and signing rumors</h2>${storyList(news.filter((n) => n.isRumor), 30, true)}<p>Rumors are unconfirmed reports from the outlets linked. <a href="/editorial-policy/#grades">How we grade sources</a>.</p>${teamFaqHTML(teamRumorsFAQ(feed.news, t))}`;
   } else if (tab === 'injuries') {
     const hurt = (info.roster || []).filter((p) => p.status && !/^active$/i.test(p.status));
-    body = `${injuryNotesHTML(notes[t.key], t.name)}<h2>${esc(t.name)} injury report</h2>${hurt.length
+    body = `${teamInjuryKey(info, feed.news, t)}${injuryNotesHTML(notes[t.key], t.name)}<h2>${esc(t.name)} injury report</h2>${hurt.length
       ? `<ul class="seo-list">${hurt.map((p) => `<li>${esc(p.name)} (${esc(p.pos)}) — ${esc(p.status)}</li>`).join('')}</ul>`
       : '<p>No players currently listed with an injury designation.</p>'}
-      <h2>${esc(t.name)} injury news</h2>${storyList(news.filter((n) => n.isInjury), 20)}`;
+      <h2>${esc(t.name)} injury news</h2>${storyList(news.filter((n) => n.isInjury), 20)}${teamFaqHTML(teamInjuryFAQ(info, t))}`;
   } else if (tab === 'roster') {
     const roster = info.roster || [];
     body = `<h2>${esc(t.full)} roster</h2>${roster.length

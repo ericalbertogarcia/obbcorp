@@ -963,3 +963,4 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 .grade.gA { color: #4fd1a5; } .grade.gB { color: #7fb4ff; } .grade.gC { color: #b0b0b0; }
 .grade-legend { font-size: 12.5px; color: var(--muted); line-height: 1.8; margin: 10px 0 0; }
 .grade-legend .grade { margin: 0 2px; }
+.team-key { margin-bottom: 14px; } .hub-faq { margin-top: 14px; }
