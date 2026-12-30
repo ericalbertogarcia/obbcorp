@@ -106,7 +106,7 @@ export function calculatorPageHTML() {
         <p class="calc-note">"Chance all legs hit" treats each leg as a fair coin at its price, after taking out a standard 4.5% margin per leg, and assumes the legs don't affect each other. With every leg at -110, the book's cut grows from 4.5% on one bet to about 9% on 2 legs, 13% on 3 and 24% on 6.</p>
       </section>
     </div>
-    <p class="muted pj-fine">For information and entertainment only. Not betting advice, and we don't take bets. You must be 21+ and physically in New York to bet there. Gambling problem? Call 1-877-8-HOPENY or text HOPENY (467369). Self-exclusion: <a href="https://gaming.ny.gov/voluntary-self-exclusion" rel="noopener" target="_blank">NYS Gaming Commission</a>.</p>
+    <p class="muted pj-fine">For information and entertainment only. Not betting advice, and we don't take bets. You must be 21+ and physically in New York or New Jersey to bet there. Gambling problem? In New York, call 1-877-8-HOPENY or text HOPENY (467369). In New Jersey, call 1-800-GAMBLER. Self-exclusion: <a href="https://gaming.ny.gov/voluntary-self-exclusion" rel="noopener" target="_blank">NYS Gaming Commission</a>.</p>
   </div>`;
 }
 

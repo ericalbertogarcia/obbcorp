@@ -151,7 +151,7 @@ function futuresBody(teams, feed) {
     ${champ.length ? `<p>Current championship odds: ${esc(champ.join('; '))}.</p>` : ''}
     ${leagues.map(([league, v]) => `<section><h2>${esc(league)} futures (${esc(v.season)} season)</h2>
       <ul class="seo-list">${v.markets.flatMap((m) => m.ny.map((r) => `<li>${esc(m.name)}: <a href="${byKey[r.teamKey] ? teamPath(byKey[r.teamKey]) : '/'}">${esc(r.name)}</a> ${esc(r.odds)} <span class="meta">${pct(r.prob)} implied · ranked ${r.rank} of ${m.size} · ${esc(m.provider)}</span></li>`)).join('')}</ul></section>`).join('') || '<p>Futures odds are loading.</p>'}
-    <p>Betting odds are for information only. 21+. Gambling problem? Call 1-877-8-HOPENY or text HOPENY (467369).</p></article>`;
+    <p>Betting odds are for information only. 21+ and physically in NY or NJ to bet. Gambling problem? NY: call 1-877-8-HOPENY or text HOPENY (467369). NJ: call 1-800-GAMBLER.</p></article>`;
 }
 
 function footerLinks(teams, college = []) {

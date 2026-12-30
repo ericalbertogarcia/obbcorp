@@ -69,6 +69,6 @@ export function touchdownsPageHTML(td, teams) {
       <p><b>The odds.</b> We expect TDs in the next game from xTD per game (weighted toward the last four games), with a little weight on actual TDs, then scale for how many points Vegas expects the team to score. The chance of at least one TD comes from a Poisson model. Fair odds have no sportsbook cut, so books will usually offer worse. Players listed as out are left off.</p>
       <p><b>What it can't see.</b> Snap counts, goal-line packages, game plans and injuries that happen after the line is set. Check the injury report before you bet.</p>
     </section>
-    <p class="muted pj-fine">For information and entertainment only. Not betting advice, and we don't take bets. You must be 21+ and physically in New York to bet there. Gambling problem? Call 1-877-8-HOPENY or text HOPENY (467369).</p>
+    <p class="muted pj-fine">For information and entertainment only. Not betting advice, and we don't take bets. You must be 21+ and physically in New York or New Jersey to bet there. Gambling problem? In New York, call 1-877-8-HOPENY or text HOPENY (467369). In New Jersey, call 1-800-GAMBLER. Self-exclusion: <a href="https://gaming.ny.gov/voluntary-self-exclusion" rel="noopener" target="_blank">NYS Gaming Commission</a>.</p>
   </div>`;
 }

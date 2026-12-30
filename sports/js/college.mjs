@@ -168,7 +168,7 @@ export function collegeTeamHTML(t, teams, data) {
       ${lineHTML(n) ? `<p class="col-sub">Line: ${lineHTML(n)}</p>` : ''}</section>` : ''}
     ${lastLine ? `<section class="panel"><div class="section-title"><span>Last ${last.length} games</span></div><p class="col-last">${lastLine}</p></section>` : ''}
     <section class="panel"><div class="section-title"><h2>${esc(t.short)} schedule and results 2026-27</h2><span class="count">${r.games.length} games</span></div>
-      ${scheduleHTML(r.games, ids)}<p class="col-sub">Times are Eastern. Lines, when shown, are this team's point spread and the game total from ESPN's sportsbook feed.</p></section>
+      ${scheduleHTML(r.games, ids)}<p class="col-sub">Times are Eastern. Lines, when shown, are this team's point spread and the game total from ESPN's sportsbook feed.</p><p class="col-sub">Lines are for information only, not betting advice. 21+ and physically in NY or NJ to bet. Gambling problem? NY: 1-877-8-HOPENY or text HOPENY (467369). NJ: 1-800-GAMBLER.</p></section>
   </div><aside class="stack">
     ${r.news?.length ? `<section class="panel"><div class="section-title"><span>${esc(t.short)} news</span></div>${newsHTML(r.news)}</section>` : ''}
     ${opps.length ? `<section class="panel"><div class="section-title"><span>Tri-state opponents this season</span></div><p class="col-links">${opps.map((x) => `<a href="${collegePath(x)}">${esc(x.short)}<span class="sr-only"> basketball</span></a>`).join(' · ')}</p></section>` : ''}
