@@ -58,7 +58,52 @@ const tableHTML = ({ caption = '', head = [], rows = [], hl, note = '' }) => `<f
         <tbody>${rows.map((r, ri) => `<tr${ri === hl ? ' class="hl"' : ''}>${r.map((c, i) => (i ? `<td class="num">${inline(String(c))}</td>` : `<th scope="row">${inline(String(c))}</th>`)).join('')}</tr>`).join('')}</tbody>
       </table></div>${note ? `<figcaption>${inline(note)}</figcaption>` : ''}
     </figure>`;
-const bodyItem = (p) => (typeof p === 'object' && p?.table ? tableHTML(p.table) : p.startsWith('## ') ? `<h3>${esc(p.slice(3))}</h3>` : `<p>${inline(p)}</p>`);
+const isList = (p) => p.split('\n').every((l) => l.startsWith('- '));
+const bodyItem = (p) => (typeof p === 'object' && p?.table ? tableHTML(p.table)
+  : p.startsWith('## ') ? `<h3>${esc(p.slice(3))}</h3>`
+  : isList(p) ? `<ul class="art-list">${p.split('\n').map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`
+  : `<p>${inline(p)}</p>`);
+
+// Every outside link in a piece, listed once at the end under its publication's name, for credibility.
+const PUBS = { 'espn.com': 'ESPN', 'nfl.com': 'NFL.com', 'nba.com': 'NBA.com', 'nbcsports.com': 'NBC Sports', 'cbssports.com': 'CBS Sports', 'si.com': 'Sports Illustrated',
+  'sports.yahoo.com': 'Yahoo Sports', 'yahoo.com': 'Yahoo Sports', 'foxsports.com': 'FOX Sports', 'foxnews.com': 'Fox News', 'nypost.com': 'New York Post', 'nydailynews.com': 'New York Daily News',
+  'newsday.com': 'Newsday', 'nytimes.com': 'The New York Times', 'theathletic.com': 'The Athletic', 'sny.tv': 'SNY', 'bigblueview.com': 'Big Blue View', 'ganggreennation.com': 'Gang Green Nation',
+  'newyorkjets.com': 'NewYorkJets.com', 'giants.com': 'Giants.com', 'steelers.com': 'Steelers.com', 'pro-football-reference.com': 'Pro Football Reference', 'basketball-reference.com': 'Basketball Reference',
+  'spotrac.com': 'Spotrac', 'overthecap.com': 'Over The Cap', 'profootballrumors.com': 'Pro Football Rumors', 'hoopsrumors.com': 'Hoops Rumors', 'bleacherreport.com': 'Bleacher Report',
+  'tsn.ca': 'TSN', 'thescore.com': 'theScore', 'abc7ny.com': 'ABC7 New York', 'clutchpoints.com': 'ClutchPoints', 'profootballnetwork.com': 'Pro Football Network', 'larrybrownsports.com': 'Larry Brown Sports',
+  'heavy.com': 'Heavy', 'statpro.io': 'StatPro', 'leaguestation.com': 'LeagueStation', 'sticktothemodel.com': 'Stick to the Model', 'atozsports.com': 'A to Z Sports', 'msn.com': 'MSN',
+  'en.wikipedia.org': 'Wikipedia', 'wikipedia.com': 'Wikipedia', 'pro-football-reference': 'Pro Football Reference', 'profootballhof.com': 'Pro Football Hall of Fame', 'biography.com': 'Biography.com',
+  'thehillnews.org': 'The Hill News', 'profootballsidekick.com': 'Pro Football Sidekick', 'jetsxfactor.com': 'Jets X-Factor', 'nflmockdraftdatabase.com': 'NFL Mock Draft Database',
+  'playoffpicture.org': 'PlayoffPicture.org', 'nbcnewyork.com': 'NBC New York', 'wane.com': 'WANE', 'rotowire.com': 'RotoWire', 'theaf1.com': 'Arena Football One', 'statscrew.com': 'Stats Crew',
+  'legionreport.com': 'Legion Report', 'defirate.com': 'DeFi Rate', 'tldrdailynews.com': 'TLDR Daily News', 'patspulpit.com': "Pat's Pulpit", 'athlonsports.com': 'Athlon Sports' };
+const pubOf = (url) => { let h = ''; try { h = new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } return PUBS[h] || PUBS[h.split('.').slice(-2).join('.')] || h; };
+// Most sports sites put the headline in the address ("/jets-players-rave-about-cade-klubnik"); use it as the title.
+const titleOf = (url) => {
+  let path = '';
+  try { path = new URL(url).pathname; } catch { return ''; }
+  const seg = path.split('/').filter(Boolean).reverse().find((x) => (x.match(/[a-z]+/gi) || []).length >= 3 && /-/.test(x)) || '';
+  const words = seg.replace(/\.(html?|aspx?)$/i, '').split('-').filter((w) => w && !/^\d{4,}$/.test(w) && !/^[a-z0-9]{8,}$/i.test(w) || /^[a-z]+$/i.test(w));
+  const clean = words.filter((w) => !/^(s1|ar|onsi|n1|amp)$/i.test(w) && !/^\d{6,}$/.test(w) && !/^[a-z0-9]*\d[a-z0-9]*$/i.test(w) || /^\d{1,4}$/.test(w));
+  if (clean.length < 3) return '';
+  const small = new Set(['a', 'an', 'and', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'vs', 'with']);
+  const fix = { qb: 'QB', rb: 'RB', wr: 'WR', te: 'TE', nfl: 'NFL', nba: 'NBA', nfc: 'NFC', afc: 'AFC', ot: 'OT', td: 'TD', mcl: 'MCL', ats: 'ATS', ufl: 'UFL', mvp: 'MVP', mnf: 'MNF', espn: 'ESPN', uconn: 'UConn' };
+  return clean.join(' ').replace(/\.amp$/i, '').replace(/ (t|s|re|ll|d|ve) /g, "'$1 ").split(' ')
+    .map((w, i) => fix[w.toLowerCase()] || (i && small.has(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+};
+export function sourcesOf(take) {
+  const texts = [];
+  for (const p of take.body || []) {
+    if (typeof p === 'string') texts.push(p);
+    else if (p?.table) texts.push(p.table.note || '', p.table.caption || '', ...(p.table.rows || []).flat().map(String));
+  }
+  const seen = new Map();
+  for (const t of texts) for (const m of t.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)) if (!seen.has(m[2])) seen.set(m[2], m[1].replace(/\*\*/g, ''));
+  return [...seen].map(([url, label]) => ({ url, label: titleOf(url) || label, pub: pubOf(url) }));
+}
+const sourcesHTML = (take) => {
+  const list = sourcesOf(take);
+  return list.length ? `<section class="art-sources"><h3>Sources</h3><ol>${list.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.pub)}</a>: ${esc(x.label)}</li>`).join('')}</ol></section>` : '';
+};
 
 // Short version for a team's rumors page, pointing to the full piece.
 export function teaserHTML(a, team) {
@@ -122,6 +167,7 @@ export function takeHTML(take, { onPage = false } = {}) {
     ${onPage ? '' : `<h2>${esc(take.title)}</h2>`}
     <p class="take-by">By <b>${esc(take.author)}</b> · <time datetime="${esc(take.updated)}">${esc(date)}</time></p>
     ${take.body.map(bodyItem).join('\n    ')}
+    ${onPage ? sourcesHTML(take) : ''}
     <p class="take-note">${take.kind === 'explainer' ? `Reported by ${esc(take.author)}` : `Opinion by ${esc(take.author)}`}, with AI help on research and drafting. Facts link to their sources.</p>
   </article>`;
 }

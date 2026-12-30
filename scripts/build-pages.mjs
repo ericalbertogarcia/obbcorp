@@ -376,7 +376,7 @@ async function main() {
     const ld = [
       { '@context': 'https://schema.org', '@type': a.kind === 'numbers' ? 'Article' : a.kind === 'explainer' ? 'NewsArticle' : 'OpinionNewsArticle', headline: a.title, description: meta.description,
         datePublished: a.published || a.updated, dateModified: a.updated, image: `${SITE}/og-image.png`,
-        author: a.kind === 'numbers' ? { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` } : a.author === 'Eric G.' ? { '@type': 'Person', '@id': ERIC['@id'], name: a.author, url: ERIC.url } : { '@type': 'Person', name: a.author },
+        author: a.kind === 'numbers' ? { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` } : a.author === 'NYSB Staff' ? { '@type': 'Organization', name: 'NYSB Staff', url: `${SITE}/about/`, parentOrganization: { '@id': `${SITE}/#org` } } : a.author === 'Eric G.' ? { '@type': 'Person', '@id': ERIC['@id'], name: a.author, url: ERIC.url } : { '@type': 'Person', name: a.author },
         publisher: { '@type': 'NewsMediaOrganization', '@id': `${SITE}/#org`, name: SITE_NAME, url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icons/icon-512.png` } },
         mainEntityOfPage: url, ...(t ? { about: { '@type': 'SportsTeam', name: t.full } } : {}) },
       crumbLd([{ name: 'New York Sports', item: `${SITE}/` }, { name: 'Articles', item: SITE + TAKES_PATH }, { name: a.title, item: url }]),

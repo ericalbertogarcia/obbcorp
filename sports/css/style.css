@@ -1140,3 +1140,12 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 .fav-btn.on { background: #f2f2f2; color: #111; border-color: #f2f2f2; }
 .fav-btn svg { flex: none; }
 @media (max-width: 600px) { .fav-btn { margin-left: 0; } }
+/* Article tables: let text cells wrap on every screen size; lists and the sources block */
+.art-table td { white-space: normal; }
+.art-list { margin: 0 0 14px; padding-left: 22px; line-height: 1.55; }
+.art-list li { margin: 4px 0; }
+.art-sources { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line, #2a2f3a); }
+.art-sources h3 { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 8px; }
+.art-sources ol { margin: 0; padding-left: 22px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.art-sources li { margin: 3px 0; }
+.art-sources a { color: var(--text); font-weight: 600; }
