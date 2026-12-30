@@ -1,5 +1,141 @@
 [
   {
+    "slug": "giants-defense-vs-lions-by-the-numbers-week-16",
+    "team": "nyg",
+    "kind": "explainer",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "author": "NYSB Staff",
+    "title": "How the Giants defense held the Lions to 17: the numbers behind a near-upset in Detroit",
+    "description": "Detroit came in scoring 28.6 points a game. Without its top three cornerbacks, the Giants defense switched to zone, forced two fumbles and allowed three second-half points. Here's the data.",
+    "cite": {
+      "https://www.espn.com/nfl/story/_/id/50905519/2026-nfl-week-16-detroit-lions-new-york-giants": {
+        "title": "Lions Hold Off the Giants as Detroit's Defense Fuels Fourth Straight Win",
+        "pub": "ESPN"
+      },
+      "https://www.nbcnewyork.com/news/sports/nfl/lions-giants-score-goff-gibbs-mccarthy/6589422/": {
+        "title": "Winners, Losers as Lions Outlast Giants 17-10 on Monday Night Football",
+        "author": "Singh, Sanjesh",
+        "pub": "NBC New York"
+      },
+      "https://bleacherreport.com/articles/25550077-lions-beat-giants-amid-mccarthy-gibbs-injuries-box-score-stats-highlights-goff-top-players": {
+        "title": "Lions Beat Giants Amid McCarthy, Gibbs Injuries, Box Score Stats, Highlights for Goff, Top Players",
+        "pub": "Bleacher Report"
+      },
+      "https://www.foxsports.com/live-blog/nfl/giants-vs-lions-live-updates-score": {
+        "title": "Giants vs. Lions Highlights: Jahmyr Gibbs Scores Twice, Defense Holds Late",
+        "pub": "FOX Sports"
+      },
+      "https://abcnews.com/Sports/wireStory/gibbs-scores-2-tds-helps-lions-hold-17-139227880": {
+        "title": "Gibbs Scores 2 TDs, Helps Lions Hold On for 17-10 Win over Giants to Set Up Matchup with Bears",
+        "author": "Associated Press",
+        "pub": "ABC News"
+      },
+      "https://www.si.com/nfl/giants/onsi/giants-lions-offense-preview-jahmyr-gibbs-week-16-01masksfn6g3": {
+        "title": "How the Giants Can Slow Jahmyr Gibbs and the Lions on Monday Night",
+        "pub": "Sports Illustrated"
+      },
+      "https://www.nfl.com/news/giants-lions-on-monday-night-football-what-we-learned-from-detroit-s-17-10-win": {
+        "title": "Giants-Lions on 'Monday Night Football': What We Learned from Detroit's 17-10 Win",
+        "pub": "NFL.com"
+      }
+    },
+    "body": [
+      "The Giants lost 17-10 in Detroit on Monday night. The Lions came in averaging [28.6 points per game, fifth in the NFL](https://www.si.com/nfl/giants/onsi/giants-lions-offense-preview-jahmyr-gibbs-week-16-01masksfn6g3), and led 14-0 at halftime. After that, they managed one field goal. NFL.com's recap credited a [valiant effort by the Giants defense](https://www.nfl.com/news/giants-lions-on-monday-night-football-what-we-learned-from-detroit-s-17-10-win) for giving New York a chance at a late upset.",
+      "## Lions season averages vs. Monday night",
+      {
+        "table": {
+          "caption": "Detroit's offense: 2026 season average vs. Dec. 28 at Ford Field",
+          "head": [
+            "Stat",
+            "Season (entering Week 16)",
+            "vs. Giants"
+          ],
+          "rows": [
+            [
+              "Points",
+              "28.6 per game (5th)",
+              "17"
+            ],
+            [
+              "Second-half points",
+              "—",
+              "3"
+            ],
+            [
+              "Jahmyr Gibbs yards per carry",
+              "5.1 (1,470 yds, 286 car.)",
+              "3.8 (94 yds, 25 car.)"
+            ],
+            [
+              "Jared Goff completion rate",
+              "68.6%",
+              "75.0% (24 of 32)"
+            ],
+            [
+              "Jared Goff yards per attempt",
+              "8.2",
+              "8.6 (275 yds)"
+            ],
+            [
+              "Fumbles lost",
+              "—",
+              "2"
+            ]
+          ],
+          "hl": [
+            0,
+            1,
+            2
+          ],
+          "note": "Season figures from [Sports Illustrated](https://www.si.com/nfl/giants/onsi/giants-lions-offense-preview-jahmyr-gibbs-week-16-01masksfn6g3). Game figures from [Bleacher Report](https://bleacherreport.com/articles/25550077-lions-beat-giants-amid-mccarthy-gibbs-injuries-box-score-stats-highlights-goff-top-players) and [ESPN](https://www.espn.com/nfl/story/_/id/50905519/2026-nfl-week-16-detroit-lions-new-york-giants). Game yards-per-carry and completion rate are calculated from those box-score lines."
+        }
+      },
+      "The table shows two sides. The Giants kept the NFL's leading rusher in front of them and took the ball away twice. Goff, though, was still efficient through the air, completing three of every four throws, above his season rate.",
+      "## Zone, all night, without the top corners",
+      "The Giants played without starting cornerbacks [Paulson Adebo and Deonte Banks](https://www.nbcnewyork.com/news/sports/nfl/lions-giants-score-goff-gibbs-mccarthy/6589422/), and ESPN reported that defensive coordinator Dennard Wilson was [missing his top three cornerbacks](https://www.espn.com/nfl/story/_/id/50905519/2026-nfl-week-16-detroit-lions-new-york-giants). His answer was to change the defense's identity for one night.",
+      {
+        "table": {
+          "caption": "Giants pass coverage: season vs. Monday night",
+          "head": [
+            "",
+            "Season",
+            "vs. Lions"
+          ],
+          "rows": [
+            [
+              "Man coverage rate",
+              "54.7% (3rd-highest in NFL)",
+              "6% (2 of 32 Goff passes)"
+            ],
+            [
+              "Zone coverage rate",
+              "45.1% (30th)",
+              "94%"
+            ],
+            [
+              "First-half pass plays in zone",
+              "—",
+              "17 of 17"
+            ]
+          ],
+          "hl": [
+            0
+          ],
+          "note": "NFL Next Gen Stats via [ESPN](https://www.espn.com/nfl/story/_/id/50905519/2026-nfl-week-16-detroit-lions-new-york-giants). Monday's percentages are calculated from ESPN's counts."
+        }
+      },
+      "A team that plays man more often than all but two others in the league played almost none of it. Zone keeps defenders' eyes on the quarterback and the ball, which helps against a back like Gibbs who can score from anywhere. The trade-off shows up in Goff's completion rate, because zone gives up the shorter throws underneath.",
+      "## Every Giants point came off a takeaway",
+      "Detroit was driving to stretch its lead late in the third quarter when [Gibbs fumbled near midfield](https://abcnews.com/Sports/wireStory/gibbs-scores-2-tds-helps-lions-hold-17-139227880). Fox Sports credited [Kayvon Thibodeaux with the strip](https://www.foxsports.com/live-blog/nfl/giants-vs-lions-live-updates-score), and J.J. McCarthy hit Isaiah Likely for a 40-yard touchdown on the ensuing drive. The Lions' second fumble of the game [set up a Giants field goal](https://bleacherreport.com/articles/25550077-lions-beat-giants-amid-mccarthy-gibbs-injuries-box-score-stats-highlights-goff-top-players), Ben Sauls' 44-yarder that made it 14-10.",
+      "That's 10 points off two takeaways, the Giants' entire scoring output. The offense did not score on any other possession.",
+      "## The pass rush",
+      "Arvell Reese, Abdul Carter and safety Jevon Holland each recorded a sack, according to [NBC New York](https://www.nbcnewyork.com/news/sports/nfl/lions-giants-score-goff-gibbs-mccarthy/6589422/), which also credited Carter with a forced fumble and singled out safety Ar'Darius Washington's game. Detroit had allowed 27 sacks in its first 14 games, which [ranked ninth in the league](https://www.si.com/nfl/giants/onsi/giants-lions-offense-preview-jahmyr-gibbs-week-16-01masksfn6g3).",
+      "## What it means for the Giants",
+      "The Giants are 8-6-1 and still lead the NFC East. ESPN Analytics put their division chances at [86%, down from 90%](https://www.espn.com/nfl/story/_/id/50905519/2026-nfl-week-16-detroit-lions-new-york-giants) after the loss. They visit Dallas on Sunday with Jameis Winston at quarterback."
+    ]
+  },
+  {
     "slug": "cam-skattebo-john-harbaugh-timeline-giants",
     "team": "nyg",
     "kind": "explainer",
