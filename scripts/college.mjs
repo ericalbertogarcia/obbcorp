@@ -43,6 +43,11 @@ function recordOf(t, type) {
   const it = items.find((x) => test.test(x.type || '') || test.test(x.description || '') || test.test(x.name || '')) || (type === 'total' ? items[0] : null);
   return it?.summary || '';
 }
+// ESPN's team endpoint only carries the overall record for college teams, so home and away come from the schedule.
+function splitRecord(games, pick) {
+  const done = games.filter((g) => g.state === 'post' && g.winner != null && pick(g));
+  return done.length ? `${done.filter((g) => g.winner).length}-${done.filter((g) => !g.winner).length}` : '';
+}
 // Headlines about the women's team come through the same searches; this section is men's basketball.
 const WOMENS = /\bwomen'?s\b|\bwbb\b|\blady\b/i;
 
@@ -69,11 +74,10 @@ export async function college(teams, prev, { fetchJSON, fetchText, parseFeed, at
         if (items.length) news = items.slice(0, NEWS_PER_TEAM).map((n) => ({ title: n.title, url: n.url, source: n.source || '', published: n.published || '' }));
       }
     }
-    if (team.tier === 1 && t) console.log(`college record items ${team.short}: ${JSON.stringify((t.record?.items || []).map((x) => [x.type, x.description, x.summary]))}`);
     return [team.slug, {
       record: t ? recordOf(t, 'total') : prevRow.record || '',
-      home: t ? recordOf(t, 'home') : prevRow.home || '',
-      road: t ? recordOf(t, 'road') : prevRow.road || '',
+      home: (t && recordOf(t, 'home')) || splitRecord(games, (g) => g.home && !g.neutral),
+      road: (t && recordOf(t, 'road')) || splitRecord(games, (g) => !g.home && !g.neutral),
       standing: t?.standingSummary ?? prevRow.standing ?? '',
       rank: t ? (t.rank && t.rank <= 25 ? t.rank : null) : prevRow.rank ?? null,
       logo: t?.logos?.[0]?.href || prevRow.logo || '',
