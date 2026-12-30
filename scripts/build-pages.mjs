@@ -21,6 +21,7 @@ import { gradeBadge } from '../sports/js/sources.mjs';
 import { injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from '../sports/js/takes.mjs';
 import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, MOVED, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
 import { betResults, resultsRecord } from '../sports/js/espn.mjs';
+import { navHTML } from '../sports/js/nav.mjs';
 import { COLLEGE_PATH, COLLEGE_META, collegePath, collegeTeamMeta, collegeHubHTML, collegeTeamHTML, collegeTeamLd, STATES } from '../sports/js/college.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -153,12 +154,14 @@ function futuresBody(teams, feed) {
     <p>Betting odds are for information only. 21+. Gambling problem? Call 1-877-8-HOPENY or text HOPENY (467369).</p></article>`;
 }
 
-function footerLinks(teams) {
+function footerLinks(teams, college = []) {
+  const COLLEGE_FOOTER = college.filter((t) => t.tier === 1).map((t) => `<li><a href="/college-basketball/${t.slug}/">${esc(t.name)} basketball: schedule, scores and news</a></li>`).join('');
   return `<h2>New York teams</h2><ul>${teams.map((t) => `<li><a href="${teamPath(t)}">${esc(t.full)}</a>
     <a href="${teamPath(t, 'rumors')}">Rumors</a> <a href="${teamPath(t, 'injuries')}">Injuries</a> <a href="${teamPath(t, 'roster')}">Roster</a>
     <a href="${teamPath(t, 'moves')}">Transactions</a> <a href="${teamPath(t, 'results')}">Results</a></li>`).join('')}
     <li><a href="${TAKES_PATH}">Articles: analysis and opinion</a></li>
     <li><a href="/college-basketball/">Tri-State College Basketball: NY, NJ and CT teams</a></li>
+    ${COLLEGE_FOOTER}
     ${Object.values(SECTIONS).map((s) => `<li><a href="${s.path}">${esc(s.h1)}</a></li>`).join('')}</ul>`;
 }
 
@@ -255,12 +258,18 @@ function teamLastmod(t, tab, feed, articles = []) {
 }
 
 async function main() {
-  const template = await readFile(path.join(SRC, 'index.html'), 'utf8');
+  let template;
   const teams = JSON.parse(await readFile(path.join(SRC, 'data', 'teams.json'), 'utf8'));
+  // Every page ships with the desktop menu's links in its HTML (the app adds the open/close behavior and active states).
+  const collegeTeamsForNav = JSON.parse(await readFile(path.join(SRC, 'data', 'college-teams.json'), 'utf8'));
+  const menu = navHTML({ teams, collegeTeams: collegeTeamsForNav });
+  template = (await readFile(path.join(SRC, 'index.html'), 'utf8'))
+    .replace('<div class="nav-lead" id="nav-lead"></div>', `<div class="nav-lead" id="nav-lead">${menu.lead}</div>`)
+    .replace('<nav class="nav-side" id="nav-side" aria-label="Sections"></nav>', `<nav class="nav-side" id="nav-side" aria-label="Sections">${menu.side}</nav>`);
   const feed = JSON.parse(await readFile(path.join(SRC, 'data', 'feed.json'), 'utf8'));
   const articles = JSON.parse(await readFile(path.join(SRC, 'data', 'articles.json'), 'utf8'));
   const notes = JSON.parse(await readFile(path.join(SRC, 'data', 'injury-notes.json'), 'utf8'));
-  const links = footerLinks(teams);
+  const links = footerLinks(teams, collegeTeamsForNav);
 
   await rm(OUT, { recursive: true, force: true });
   await cp(SRC, OUT, { recursive: true });

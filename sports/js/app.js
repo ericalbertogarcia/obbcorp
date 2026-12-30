@@ -11,6 +11,7 @@ import { videosFor, mixTeams, videoGridHTML, videosPageHTML, playVideo } from '.
 import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
 import { COLLEGE_PATH, COLLEGE_META, collegePath, collegeTeamMeta, collegeHubHTML, collegeTeamHTML } from './college.mjs';
+import { navHTML } from './nav.mjs';
 import { teamPath, parsePath, teamMeta, homeMeta, SECTIONS, MOVED } from './seo.mjs';
 
 const FEED_REFRESH_MS = 5 * 60 * 1000;
@@ -451,41 +452,28 @@ const betSwitch = (cur) => `<nav class="seg seg-bet" aria-label="Betting tools">
 const watchSwitch = (cur) => `<nav class="seg" aria-label="Watch or listen">${[['videos', 'Videos'], ['podcasts', 'Podcasts']].map(([k, l]) => `<a href="${SECTIONS[k].path}" ${cur === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
 
 function renderNav() {
-  const { key, section } = route();
-  // Teams drop-down, All NY and the teams, then Videos, Podcasts, Betting Projector and Betting Calculator
-  // (orange), and a "More" drop-down with Articles.
-  const more = [['touchdowns', SECTIONS.touchdowns], ['college', { path: COLLEGE_PATH, label: 'College Basketball' }], ['rumorsHub', SECTIONS.rumorsHub], ['newsHub', SECTIONS.newsHub], ['takes', { path: TAKES_PATH, label: 'Articles' }]];
-  const moreActive = more.some(([k]) => k === section);
-  const dd = (id, label, active) => `<button class="chip sec nav-dd ${active ? 'active' : ''}" type="button" id="${id}" data-pop="${id}-pop" aria-haspopup="true" aria-expanded="false" aria-controls="${id}-pop">${label}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
-  // Desktop row: the Teams menu (every sport, pro and college) on the left in orange; the team chips scroll in the
-  // middle; the sections and tools are pinned on the right so they can never be pushed off-screen.
+  const { key, tab, section } = route();
+  // Desktop row (shared with the prerender in sports/js/nav.mjs): league drop-downs, then sections and tools.
+  const nav = navHTML({ teams: state.teams, collegeTeams: state.collegeTeams, key, tab, section, collegeSlug: section === 'college' ? route().article : null, isLive });
+  const openId = document.querySelector('.nav-pop:not([hidden])')?.id;
+  $('#nav-lead').innerHTML = nav.lead;
+  $('#nav-side').innerHTML = nav.side;
+  if (openId) { const p = document.getElementById(openId); const b = document.querySelector(`[data-pop="${openId}"]`); if (p && b) { p.hidden = false; b.setAttribute('aria-expanded', 'true'); } }
+  // Phone row: team chips only.
   const cur = (on) => (on ? ' aria-current="page"' : '');
-  $('#nav-lead').innerHTML = dd('nav-teams', 'Teams', !!key || section === 'college').replace('chip sec nav-dd', 'chip sec nav-dd nav-teams-btn');
   $('#team-nav').innerHTML = [
     `<a class="chip ${key || section ? '' : 'active'}" data-key="all" href="/"${cur(!key && !section)}><span class="sw"></span>All NY</a>`,
-    ...state.teams.map((t) => `<a class="chip ${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"${cur(key === t.key)}><span class="sw"></span>${esc(t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`),
+    ...favFirst(state.teams).map((t) => `<a class="chip ${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"${cur(key === t.key)}><span class="sw"></span>${esc(t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`),
   ].join('');
-  $('#nav-side').innerHTML = [
-    ...['videos', 'podcasts'].map((k) => `<a class="chip sec ${section === k ? 'active' : ''}" href="${SECTIONS[k].path}"${cur(section === k)}>${esc(SECTIONS[k].label)}</a>`),
-    `<a class="chip sec bet ${section === 'projector' ? 'active' : ''}" href="${SECTIONS.projector.path}"${cur(section === 'projector')}>${esc(SECTIONS.projector.label)}</a>`,
-    `<a class="chip sec bet ${section === 'calculator' ? 'active' : ''}" href="${SECTIONS.calculator.path}"${cur(section === 'calculator')}>${esc(SECTIONS.calculator.label)}</a>`,
-    dd('nav-more', 'More', moreActive),
-  ].join('');
-  const popEl = (id) => { let p = $(`#${id}`); if (!p) { p = document.createElement('div'); p.id = id; p.className = 'nav-pop'; p.hidden = true; document.body.append(p); } return p; };
-  popEl('nav-more-pop').innerHTML = more.map(([k, s]) => `<a class="${section === k ? 'active' : ''} ${k === 'touchdowns' ? 'bet' : ''}" href="${s.path}"${cur(section === k)}>${esc(s.label)}</a>`).join('');
   // Phone bottom bar: mark the current tab, and fill the Teams sheet.
   const barCur = section === 'projector' || section === 'touchdowns' ? 'projector' : section === 'calculator' ? 'calculator' : section === 'videos' || section === 'podcasts' ? 'watch' : key || section === 'college' ? 'teams' : !section ? 'home' : '';
   document.querySelectorAll('#tabbar [data-bar]').forEach((el) => { if (el.dataset.bar === barCur) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
   const sheet = $('#teams-sheet-body');
-  if (sheet) sheet.innerHTML = `<a class="sheet-all ${key || section ? '' : 'active'}" href="/">All New York</a>` + collegeMenu('sheet-group', 'np-league', section) + LEAGUE_ORDER.map((lg) => {
+  const fav = favKey() && state.byKey[favKey()];
+  const favGroup = fav ? `<div class="sheet-group"><div class="np-league">MY TEAM</div><a class="${key === fav.key ? 'active' : ''}" style="${teamVars(fav)}" href="${teamPath(fav)}"><span class="sw"></span>${esc(fav.full || fav.name)}</a></div>` : '';
+  if (sheet) sheet.innerHTML = `<a class="sheet-all ${key || section ? '' : 'active'}" href="/">All New York</a>` + favGroup + collegeMenu('sheet-group', 'np-league', section) + LEAGUE_ORDER.map((lg) => {
     const ts = state.teams.filter((t) => t.league === lg);
     return ts.length ? `<div class="sheet-group"><div class="np-league">${lg}</div>${ts.map((t) => `<a class="${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.full || t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`).join('')}</div>` : '';
-  }).join('');
-  const teamsPop = popEl('nav-teams-pop');
-  teamsPop.classList.add('nav-pop-teams');
-  teamsPop.innerHTML = collegeMenu('np-group np-college', 'np-league', section) + LEAGUE_ORDER.map((lg) => {
-    const ts = state.teams.filter((t) => t.league === lg);
-    return ts.length ? `<div class="np-group"><div class="np-league">${lg}</div>${ts.map((t) => `<a class="${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.full || t.name)}</a>`).join('')}</div>` : '';
   }).join('');
 }
 
@@ -497,8 +485,16 @@ function collegeMenu(groupClass, labelClass, section) {
   return `<div class="${groupClass}"><div class="${labelClass}">COLLEGE BASKETBALL</div>${big.map((t) => `<a style="--c1:#8a8a8a;--c2:#8a8a8a" class="${cur === t.slug ? 'active' : ''}" href="${collegePath(t)}"><span class="sw"></span>${esc(t.name)}</a>`).join('')}<a style="--c1:#8a8a8a;--c2:#8a8a8a" class="${section === 'college' && !cur ? 'active' : ''}" href="${COLLEGE_PATH}"><span class="sw"></span>All 37 NY, NJ and CT teams</a></div>`;
 }
 
+// "My team": saved only in this browser. It goes first in the score row, the phone team row and the Teams sheet.
+const favKey = () => { const k = store.get('favTeam'); return k && state.byKey[k] ? k : null; };
+const favFirst = (teams) => { const f = favKey(); return f ? [state.byKey[f], ...teams.filter((t) => t.key !== f)] : teams; };
+function favButton(key) {
+  const on = favKey() === key;
+  return `<button class="fav-btn ${on ? 'on' : ''}" type="button" data-fav="${esc(key)}" aria-pressed="${on}"><svg viewBox="0 0 24 24" width="16" height="16" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>${on ? 'My team' : 'Make this my team'}</button>`;
+}
+
 function renderTicker() {
-  $('#ticker').innerHTML = state.teams.map((t) => {
+  $('#ticker').innerHTML = favFirst(state.teams).map((t) => {
     const g = currentGame(t.key);
     const rec = teamInfo(t.key).record;
     if (!g) return `<a class="tick" style="${teamVars(t)}" href="${teamPath(t)}"><b>${esc(t.name)}</b><span class="state">${esc(rec || 'No game scheduled')}</span></a>`;
@@ -1056,6 +1052,7 @@ function renderTeam(key, tab) {
       <div class="team-hero-top">${logoHTML(t, info)}
         <div><div class="league">${esc(t.league)}</div><h1>${esc(t.full)}</h1>
         <div class="standing">${esc([info.record, info.standing].filter(Boolean).join(' · '))}</div></div>
+        ${favButton(key)}
       </div>
       <div class="games">${gameCard(next?.state === 'in' ? 'Live now' : 'Next game', next, t)}${gameCard('Last game', last, null, last?.state === 'post' ? teamPath(t, 'game') : '')}</div>
     </section>
@@ -1327,6 +1324,8 @@ document.addEventListener('click', (e) => {
   const box = e.target.closest('[data-result]');
   if (box) { state.openResult = state.openResult === box.dataset.result ? null : box.dataset.result; render(); return; }
   if (e.target.closest('#refresh')) refreshAll();
+  const favB = e.target.closest('[data-fav]');
+  if (favB) { const k = favB.dataset.fav; store.set('favTeam', favKey() === k ? '' : k); render(); return; }
   const ddBtn = e.target.closest('.nav-dd');
   const openPop = document.querySelector('.nav-pop:not([hidden])');
   if (openPop && !e.target.closest('.nav-pop')) { closeMore(); if (ddBtn && openPop.id === ddBtn.dataset.pop) return; }
@@ -1336,7 +1335,7 @@ document.addEventListener('click', (e) => {
     pop.hidden = false; ddBtn.setAttribute('aria-expanded', 'true'); window.__moreOpenedAt = Date.now();
     const r = ddBtn.getBoundingClientRect();
     pop.style.top = `${r.bottom + 6}px`;
-    const left = ddBtn.id === 'nav-teams' ? r.left : r.right - pop.offsetWidth;
+    const left = ddBtn.id !== 'nav-more' ? r.left : r.right - pop.offsetWidth;
     pop.style.left = `${Math.max(8, Math.min(left, innerWidth - pop.offsetWidth - 8))}px`;
     return;
   }
@@ -1451,5 +1450,23 @@ init();
 // Close the "More" drop-down on Escape, scroll or resize.
 const closeMore = (e) => { if (e?.type === 'scroll' && Date.now() - (window.__moreOpenedAt || 0) < 600) return; document.querySelectorAll('.nav-pop:not([hidden])').forEach((p) => { p.hidden = true; }); document.querySelectorAll('.nav-dd[aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false')); };
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMore(); });
+// Desktop menus also open on hover after a short pause (and close a moment after the pointer leaves), like ESPN's.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  let hoverT = 0;
+  document.addEventListener('mouseover', (e) => {
+    const item = e.target.closest('.navrow .dd-item');
+    if (!item) return;
+    clearTimeout(hoverT);
+    const btn = item.querySelector('.nav-dd');
+    if (btn.getAttribute('aria-expanded') === 'true') return;
+    hoverT = setTimeout(() => { if (item.matches(':hover') && btn.getAttribute('aria-expanded') !== 'true') btn.click(); }, 150);
+  });
+  document.addEventListener('mouseout', (e) => {
+    const item = e.target.closest('.navrow .dd-item');
+    if (!item || item.contains(e.relatedTarget)) return;
+    clearTimeout(hoverT);
+    hoverT = setTimeout(() => { if (!document.querySelector('.navrow .dd-item:hover')) closeMore(); }, 300);
+  });
+}
 addEventListener('resize', closeMore);
 document.querySelector('.scroller.nv')?.addEventListener('scroll', closeMore, true);

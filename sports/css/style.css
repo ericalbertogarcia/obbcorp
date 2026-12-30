@@ -1084,3 +1084,59 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 }
 /* "All NY" when active: white, so the only orange fill in the row is the Teams menu */
 .chip.active[data-key="all"] { background: #f2f2f2; border-color: #f2f2f2; color: #111; }
+
+/* ── League-first nav (desktop, like ESPN): All NY · NFL ▾ · MLB ▾ · NBA ▾ · WNBA ▾ · NHL ▾ · College Hoops ▾ ── */
+@media (min-width: 768px) {
+  .navrow .scroller.nv { display: none; }            /* the team chips stay on phones only */
+  .navrow { flex-wrap: wrap; row-gap: 8px; }
+  .nav-lead { flex: 1 1 auto; flex-wrap: wrap; }
+}
+.chip.lg-chip, .chip.lg-dd { color: #f2f2f2; font-weight: 700; }
+.chip.lg-dd { border-color: transparent; background: transparent; }
+.chip.lg-dd:hover, .chip.lg-dd[aria-expanded="true"] { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.35); }
+.chip.lg-dd.active, .chip.lg-chip.active { background: #f2f2f2; border-color: #f2f2f2; color: #111; }
+.chip.lg-chip:not(.active) { border-color: transparent; }
+.chip.lg-chip:not(.active):hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.35); }
+.nav-pop-league { min-width: 300px; max-width: 360px; padding: 8px; gap: 2px; }
+.nav-pop-league .np-league { padding: 4px 10px 6px; }
+.np-team { padding: 4px 4px 6px; border-top: 1px solid var(--line); }
+.np-team:first-of-type { border-top: 0; }
+.nav-pop .np-team-name { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15px; padding: 8px 10px 4px; }
+.np-team-name .sw { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--c1) 50%, var(--c2) 50%); flex: none; }
+.nav-pop .np-team-name.active { background: transparent; color: var(--text); box-shadow: inset 3px 0 0 var(--c1); }
+.np-team-links { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 4px 0 25px; }
+.nav-pop .np-team-links a { font-size: 13px; padding: 5px 8px; color: var(--muted); }
+.nav-pop .np-team-links a:hover, .nav-pop .np-team-links a[aria-current] { color: var(--text); background: rgba(255,255,255,.07); }
+.np-more { padding: 8px 10px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); line-height: 1.7; }
+.np-more a { display: inline; padding: 0; font-size: 13px; color: var(--text); }
+.nav-pop .np-all { margin-top: 4px; font-weight: 700; color: var(--text); border-top: 1px solid var(--line); border-radius: 0 0 7px 7px; }
+@media (min-width: 768px) {
+  .nav-lead { flex: 0 1 auto; gap: 2px; }
+  .nav-side { margin-left: auto; }
+}
+@media (min-width: 1000px) {
+  .nav-lead .chip { padding: 6px 9px; font-size: 14px; letter-spacing: .3px; }
+  .nav-side { gap: 4px; padding-left: 8px; }
+  .nav-side .chip { padding: 6px 8px; font-size: 13.5px; letter-spacing: .2px; }
+}
+/* Menu panels now sit next to their buttons in the HTML */
+.dd-item { position: relative; display: inline-flex; }
+.np-hubs { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 8px 10px 4px; border-top: 1px solid var(--line); }
+.nav-pop .np-hubs a { padding: 4px 0; font-size: 12.5px; color: var(--muted); }
+.nav-pop .np-hubs a:hover { color: var(--text); background: transparent; text-decoration: underline; }
+@media (min-width: 768px) and (max-width: 1279px) { .nav-long { display: none; } }
+@media (max-width: 767px) { .nav-pop-league { display: none !important; } }
+.nav-label { display: inline; white-space: nowrap; }
+.nav-label .nav-long { display: inline; }
+@media (min-width: 768px) and (max-width: 1279px) { .nav-label .nav-long { display: none; } }
+/* The older ".bet span" rule (for small labels elsewhere) must not shrink the menu's tool labels */
+.chip.bet .nav-label, .chip.bet .nav-label span { font-size: inherit; letter-spacing: inherit; color: inherit; text-transform: inherit; }
+@media (min-width: 768px) and (max-width: 1399px) { .nav-label .nav-long-b { display: none; } }
+@media (min-width: 768px) { .nav-label .nav-long-b { display: none; } }
+.nav-pop-league { min-width: 400px; max-width: 420px; }
+/* "Make this my team" */
+.fav-btn { margin-left: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); background: rgba(0,0,0,.25); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.fav-btn:hover { background: rgba(0,0,0,.4); border-color: #fff; }
+.fav-btn.on { background: #f2f2f2; color: #111; border-color: #f2f2f2; }
+.fav-btn svg { flex: none; }
+@media (max-width: 600px) { .fav-btn { margin-left: 0; } }

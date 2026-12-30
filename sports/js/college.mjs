@@ -148,6 +148,8 @@ export function collegeTeamHTML(t, teams, data) {
   const last = lastGames(r, 5);
   const mates = teams.filter((x) => x.conference === t.conference && x.slug !== t.slug);
   const sameState = teams.filter((x) => x.state === t.state && x.slug !== t.slug);
+  // Other tri-state teams on this season's schedule: the natural next click, and internal links for each page.
+  const opps = [...new Map(r.games.filter((g) => g.oppId && ids.get(Number(g.oppId))).map((g) => [g.oppId, ids.get(Number(g.oppId))])).values()].filter((x) => x.slug !== t.slug);
   const facts = [
     r.record && `<li><b>${esc(r.record)}</b><span>Record</span></li>`,
     r.rank && `<li><b>No. ${r.rank}</b><span>${esc(data.ap?.name || 'Top 25')}</span></li>`,
@@ -169,6 +171,7 @@ export function collegeTeamHTML(t, teams, data) {
       ${scheduleHTML(r.games, ids)}<p class="col-sub">Times are Eastern. Lines, when shown, are this team's point spread and the game total from ESPN's sportsbook feed.</p></section>
   </div><aside class="stack">
     ${r.news?.length ? `<section class="panel"><div class="section-title"><span>${esc(t.short)} news</span></div>${newsHTML(r.news)}</section>` : ''}
+    ${opps.length ? `<section class="panel"><div class="section-title"><span>Tri-state opponents this season</span></div><p class="col-links">${opps.map((x) => `<a href="${collegePath(x)}">${esc(x.short)}<span class="sr-only"> basketball</span></a>`).join(' · ')}</p></section>` : ''}
     ${mates.length ? `<section class="panel"><div class="section-title"><span>More ${esc(t.conference)} teams near you</span></div><div class="col-grid one">${mates.map((x) => teamCard(x, data.teams[x.slug])).join('')}</div></section>` : ''}
     <section class="panel"><div class="section-title"><span>Other ${esc(STATES[t.state] || '')} teams</span></div><p class="col-links">${sameState.map((x) => `<a href="${collegePath(x)}">${esc(x.short)}</a>`).join(' · ')}</p>
       <p><a href="${COLLEGE_PATH}">All tri-state college basketball</a></p></section>
