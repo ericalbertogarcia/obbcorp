@@ -8,7 +8,7 @@ import { touchdownsPageHTML } from './touchdowns.mjs';
 import { rumorsHubHTML, newsHubHTML, TRUST, teamRumorsKey, teamRumorsFAQ, teamInjuryKey, teamInjuryFAQ, teamFaqHTML } from './hubs.mjs';
 import { gradeBadge } from './sources.mjs';
 import { videosFor, mixTeams, videoGridHTML, videosPageHTML, playVideo } from './videos.mjs';
-import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from './takes.mjs';
+import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH, articleListHTML } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
 import { COLLEGE_PATH, COLLEGE_META, collegePath, collegeTeamMeta, collegeHubHTML, collegeTeamHTML } from './college.mjs';
 import { navHTML } from './nav.mjs';
@@ -1042,11 +1042,15 @@ function renderTeam(key, tab) {
       return key0 + (take ? `<div class="layout"><div class="stack">${take}${fanVote(key)}</div><aside class="panel"><div class="section-title"><span>Latest rumors</span></div>${list}</aside></div>` : `<div class="panel">${list}</div>`) + faq;
     },
     results: () => resultsTabHTML(key),
+    articles: () => {
+      const list = (state.articles || []).filter((a) => a.team === key).sort((x, y) => (y.updated || '').localeCompare(x.updated || ''));
+      return `<div class="panel"><div class="section-title"><span>${esc(t.name)} articles</span><a class="count" href="${TAKES_PATH}">All articles</a></div>${list.length ? articleListHTML(list, state.byKey) : `<p class="muted">No ${esc(t.name)} articles yet. <a href="${TAKES_PATH}">Read the latest from every team</a>.</p>`}</div>`;
+    },
     moves: () => `<div class="panel">${movesHTML(moves)}</div>`,
     roster: () => rosterHTML(key),
   }[tab]?.() ?? newsSection(key);
   const gameLabel = live?.state === 'in' ? '<span class="live-pip"></span>Live' : live?.state === 'post' ? 'Game recap' : 'Game';
-  const tabs = { game: gameLabel, results: 'Results', insiders: 'Insiders', news: 'News', rumors: 'Trade Rumors', injuries: 'Injuries', moves: `Roster Moves (${moves.length})`, roster: 'Roster' };
+  const tabs = { game: gameLabel, results: 'Results', news: 'News', articles: 'Articles', insiders: 'Insiders', rumors: 'Trade Rumors', injuries: 'Injuries', moves: `Roster Moves (${moves.length})`, roster: 'Roster' };
   return `<div style="${teamVars(t)}">
     <section class="team-hero">
       <div class="team-hero-top">${logoHTML(t, info)}
@@ -1155,7 +1159,7 @@ function render() {
 
 // ───────────────────────── menu and site search ─────────────────────────
 
-const MENU_TABS = [['news', 'News'], ['rumors', 'Trade rumors'], ['injuries', 'Injuries'], ['roster', 'Roster'], ['results', 'Results'], ['moves', 'Transactions']];
+const MENU_TABS = [['news', 'News'], ['articles', 'Articles'], ['rumors', 'Trade rumors'], ['injuries', 'Injuries'], ['roster', 'Roster'], ['results', 'Results'], ['moves', 'Transactions']];
 
 function renderMenu() {
   const nav = $('#menu-nav');

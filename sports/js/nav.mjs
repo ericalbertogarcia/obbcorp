@@ -11,7 +11,7 @@ import { COLLEGE_PATH, collegePath } from './college.mjs';
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const LEAGUE_ORDER = ['NFL', 'MLB', 'NBA', 'WNBA', 'NHL'];
 // Same names and order as the tabs on each team page.
-const QUICK = [['results', 'Results'], ['news', 'News'], ['rumors', 'Trade Rumors'], ['injuries', 'Injuries'], ['roster', 'Roster']];
+const QUICK = [['results', 'Results'], ['news', 'News'], ['articles', 'Articles'], ['rumors', 'Trade Rumors'], ['injuries', 'Injuries'], ['roster', 'Roster']];
 const chev = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const cur = (on) => (on ? ' aria-current="page"' : '');
 const colors = (t) => (t?.colors ? `--c1:${t.colors[0]};--c2:${t.colors[1]}` : '--c1:#8a8a8a;--c2:#8a8a8a');

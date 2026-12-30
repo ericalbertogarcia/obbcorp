@@ -119,6 +119,9 @@ function teamBody(t, tab, feed, articles = [], notes = {}) {
       ? `<ul class="seo-list">${moves.slice(0, 30).map((m) => `<li>${esc(m.description)} <span class="meta">${esc(m.type)} · <time datetime="${esc(m.date)}">${esc(fmtDate(m.date))}</time></span></li>`).join('')}</ul>`
       : '<p>No official transactions in the last few weeks.</p>'}
       <h2>Reported ${esc(t.name)} moves</h2>${storyList(reported, 20)}`;
+  } else if (tab === 'articles') {
+    const list = articles.filter((a) => a.team === t.key).sort((x, y) => (y.updated || '').localeCompare(x.updated || ''));
+    body = `<h2>${esc(t.name)} articles</h2>${list.length ? `<ul class="seo-list">${list.map((a) => `<li><a href="/takes/${esc(a.slug)}/">${esc(a.title)}</a> <span class="meta">${esc(a.author)} · <time datetime="${esc(a.updated)}">${esc(fmtDate(a.updated))}</time></span></li>`).join('')}</ul>` : `<p>No ${esc(t.name)} articles yet. <a href="/takes/">See all NYSB articles</a>.</p>`}`;
   } else if (tab === 'insiders') {
     const posts = (feed.insiders || []).filter((p) => p.teams?.includes(t.key)).slice(0, 25);
     body = posts.length
@@ -252,6 +255,7 @@ function teamLastmod(t, tab, feed, articles = []) {
   if (tab === 'news') return newest(news, 'published');
   if (tab === 'rumors') return newest([...news.filter((n) => n.isRumor), ...(tease ? [{ published: `${tease.updated}T12:00:00Z` }] : [])], 'published');
   if (tab === 'results') return newest(feed.teams?.[t.key]?.results, 'date');
+  if (tab === 'articles') return newest(articles.filter((a) => a.team === t.key).map((a) => ({ published: `${a.updated}T12:00:00Z` })), 'published');
   if (tab === 'roster') return newest(moves, 'date');
   if (tab === 'moves') return [newest(moves, 'date'), newest(news.filter((n) => n.isMove), 'published')].sort().pop();
   return '';
@@ -333,7 +337,7 @@ async function main() {
   for (const t of teams) {
     for (const tab of Object.keys(TAB_PATHS)) {
       const p = teamPath(t, tab);
-      const noindex = !INDEXED_TABS.includes(tab);
+      const noindex = !INDEXED_TABS.includes(tab) && !(tab === 'articles' && articles.some((a) => a.team === t.key));
       const html = fill(template, {
         headHtml: head({ ...teamMeta(t, tab), url: SITE + p, noindex, ld: teamLd(t, tab) }),
         ...teamBody(t, tab, feed, articles, notes),

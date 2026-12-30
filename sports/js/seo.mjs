@@ -5,7 +5,7 @@ export const SITE_NAME = 'NY Sports Bar';
 export const TAGLINE = 'New York sports, all in one place';
 
 // Tab id (as used in the app) → URL segment. Segments match what fans search for.
-export const TAB_PATHS = { news: '', results: 'results', rumors: 'rumors', injuries: 'injuries', roster: 'roster', moves: 'transactions', game: 'live', insiders: 'insiders' };
+export const TAB_PATHS = { news: '', results: 'results', rumors: 'rumors', injuries: 'injuries', roster: 'roster', moves: 'transactions', game: 'live', insiders: 'insiders', articles: 'articles' };
 // Live and insider views change minute to minute and add little for search; they're noindexed.
 export const INDEXED_TABS = ['news', 'results', 'rumors', 'injuries', 'roster', 'moves'];
 
@@ -108,6 +108,8 @@ export function teamMeta(t, tab = 'news', year = new Date().getFullYear()) {
       `Every ${f} transaction: signings, trades, releases, call-ups and injured list moves, tracked as they happen.`],
     game: [`${f} Live Score & Play-by-Play`, `${f} Live`,
       `Live ${f} score, play-by-play, scoring plays, in-game injury updates and betting lines.`],
+    articles: [`${f} Articles, Analysis & Opinion`, `${f} Articles`,
+      `NYSB articles on the ${f}: analysis, by-the-numbers breakdowns and opinion, with every fact linked to its source.`],
     insiders: [`${f} Beat Reporters & Insider Updates`, `${f} Insiders`,
       `Posts from the ${f} beat reporters and national insiders we follow, in one feed.`],
   }[tab] || [];
