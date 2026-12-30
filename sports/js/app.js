@@ -456,8 +456,9 @@ function renderNav() {
   // Desktop row (shared with the prerender in sports/js/nav.mjs): league drop-downs, then sections and tools.
   const nav = navHTML({ teams: state.teams, collegeTeams: state.collegeTeams, key, tab, section, collegeSlug: section === 'college' ? route().article : null, isLive });
   const openId = document.querySelector('.nav-pop:not([hidden])')?.id;
-  $('#nav-lead').innerHTML = nav.lead;
-  $('#nav-side').innerHTML = nav.side;
+  // Only redraw when something changed, so a refresh never swaps out a menu the reader is tapping or scrolling.
+  if ($('#nav-lead').dataset.html !== nav.lead) { $('#nav-lead').innerHTML = nav.lead; $('#nav-lead').dataset.html = nav.lead; }
+  if ($('#nav-side').dataset.html !== nav.side) { $('#nav-side').innerHTML = nav.side; $('#nav-side').dataset.html = nav.side; }
   if (openId) { const p = document.getElementById(openId); const b = document.querySelector(`[data-pop="${openId}"]`); if (p && b) { p.hidden = false; b.setAttribute('aria-expanded', 'true'); } }
   // Phone row: team chips only.
   const cur = (on) => (on ? ' aria-current="page"' : '');
@@ -1381,6 +1382,7 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="/"]');
   if (!a || a.target || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
+  if (a.closest('.nav-pop')) closeMore(); // a menu link was tapped: close the menu so the new page shows
   navigate(a.getAttribute('href'));
 });
 
@@ -1472,5 +1474,6 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     hoverT = setTimeout(() => { if (!document.querySelector('.navrow .dd-item:hover')) closeMore(); }, 300);
   });
 }
-addEventListener('resize', closeMore);
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; closeMore(); } });
 document.querySelector('.scroller.nv')?.addEventListener('scroll', closeMore, true);
