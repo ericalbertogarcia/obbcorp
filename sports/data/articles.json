@@ -1,5 +1,132 @@
 [
   {
+    "slug": "aaron-rodgers-giants-rumors-pros-cons",
+    "team": "nyg",
+    "kind": "explainer",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "author": "NYSB Staff",
+    "title": "Aaron Rodgers to the Giants? The case for and against, with the numbers since he left Green Bay",
+    "description": "The Giants have considered Aaron Rodgers after J.J. McCarthy's thumb fracture. Here's what's been reported, what Rodgers has done since 2023, and the arguments on both sides.",
+    "cite": {
+      "https://www.espn.com/nfl/story/_/id/50919778/source-aaron-rodgers-qbs-considered-giants": {
+        "title": "Sources: Aaron Rodgers Among Contingency QBs Considered by Injury-Plagued Giants",
+        "pub": "ESPN"
+      },
+      "https://www.nbcsports.com/fantasy/football/player-news/2026-12-30/rodgers-nyg-have-had-preliminary-contact": {
+        "title": "Rodgers, NYG Have Had 'Preliminary Contact'",
+        "pub": "NBC Sports"
+      },
+      "https://bleacherreport.com/articles/25537648-aaron-rodgers-released-steelers-after-explosive-comments-about-mike-mccarthy-benching": {
+        "title": "Aaron Rodgers Released by Steelers After Explosive Comments About Mike McCarthy, Benching",
+        "author": "Sam, Doric",
+        "pub": "Bleacher Report"
+      },
+      "https://www.steelers.com/news/steelers-release-rodgers": {
+        "title": "Steelers Release Rodgers",
+        "pub": "Steelers.com"
+      },
+      "https://statz.ai/nfl/news/steelers-cut-rodgers-with-the-offense-22nd-in-scoring": {
+        "title": "Steelers Cut Rodgers with the Offense 22nd in Scoring",
+        "pub": "Statz"
+      },
+      "https://www.tsn.ca/nfl/article/rodgers-to-retire-after-2026-season-his-22nd-nfl-campaign/": {
+        "title": "Rodgers Says He Will Retire After 2026 Season, His 22nd NFL Campaign",
+        "pub": "TSN"
+      },
+      "https://www.thescore.com/news/3543512": {
+        "title": "Steelers' Rodgers Will Retire After 2026 Season: 'This Is It'",
+        "pub": "theScore"
+      },
+      "https://www.nbcchicago.com/news/sports/nfl/aaron-rodgers-retirement-steelers-2026-last-season/": {
+        "title": "'This Is It': Steelers QB Aaron Rodgers Says He Will Retire After 2026 Season",
+        "pub": "NBC Chicago"
+      },
+      "https://newyorkjets.com/news/3-takeaways-2024-jets-season-aaron-rodgers-jamien-sherwood-will-mcdonald": {
+        "title": "3 Takeaways From the 2024 Season",
+        "pub": "NewYorkJets.com"
+      },
+      "https://www.espn.com/nfl/story/_/id/43259483": {
+        "title": "Will Aaron Rodgers' Legacy Be Tainted by the Jets' Failure?",
+        "pub": "ESPN"
+      },
+      "https://africa.espn.com/nfl/player/_/id/8439/aaron-rodgers": {
+        "title": "Aaron Rodgers Stats",
+        "pub": "ESPN"
+      },
+      "https://www.foxsports.com/stories/nfl/giants-aaron-rodgers-news-new-york-quarterbacks": {
+        "title": "Are the Giants Actually Interested in Signing Aaron Rodgers?",
+        "pub": "FOX Sports"
+      },
+      "https://www.profootballrumors.com/2026/12/giants-have-considered-aaron-rodgers-signing-unlikely": {
+        "title": "Giants Have 'Considered' Aaron Rodgers; Signing Unlikely",
+        "pub": "Pro Football Rumors"
+      },
+      "https://www.flashscoreusa.com/news/american-football-nfl-aaron-rodgers-reportedly-released-by-steelers/j7YR4de2/": {
+        "title": "Full Details of Aaron Rodgers' Release from Steelers: 'I'm Not Going Back to Pittsburgh'",
+        "pub": "Flashscore"
+      }
+    },
+    "body": [
+      "With J.J. McCarthy out at least a few weeks with a fractured throwing thumb, the Giants have [considered Aaron Rodgers as a contingency](https://www.espn.com/nfl/story/_/id/50919778/source-aaron-rodgers-qbs-considered-giants), ESPN's Jordan Raanan reported Wednesday. The Athletic's Ian O'Connor reported the two sides have had [preliminary contact](https://www.nbcsports.com/fantasy/football/player-news/2026-12-30/rodgers-nyg-have-had-preliminary-contact). As of Wednesday, sources told ESPN a deal [doesn't appear likely](https://www.espn.com/nfl/story/_/id/50919778/source-aaron-rodgers-qbs-considered-giants). Here's what's on the table and what the record says.",
+      "## Where the Giants stand at quarterback",
+      "- Jameis Winston starts Sunday at Dallas, and John Harbaugh said there is a [\"possibility\" the team signs a veteran](https://www.espn.com/nfl/story/_/id/50919778/source-aaron-rodgers-qbs-considered-giants).\n- The only other quarterback in the building is Jake Haener, on the practice squad.\n- Jaxson Dart has been out since Week 2 with a knee injury and [could return if the Giants reach the playoffs](https://www.espn.com/nfl/story/_/id/50919778/source-aaron-rodgers-qbs-considered-giants).\n- Harbaugh said the team would prefer a third quarterback for the rest of the regular season.",
+      "That last point matters: the Giants aren't necessarily looking for a new starter. They're looking for a third body at the position, and possibly a bridge until McCarthy or Dart is healthy.",
+      "## Rodgers since leaving Green Bay",
+      {
+        "table": {
+          "caption": "Aaron Rodgers, 2023–2026",
+          "head": [
+            "Season",
+            "Record",
+            "Yds",
+            "TD-INT",
+            "Result"
+          ],
+          "rows": [
+            [
+              "2023 Jets",
+              "4 snaps",
+              "—",
+              "—",
+              "Torn Achilles"
+            ],
+            [
+              "2024 Jets",
+              "5-12",
+              "3,897",
+              "28-11",
+              "Missed playoffs"
+            ],
+            [
+              "2025 Steelers",
+              "10-6",
+              "3,322",
+              "24-7",
+              "Division title"
+            ],
+            [
+              "2026 Steelers",
+              "6-4",
+              "2,241",
+              "16-6",
+              "Benched, released"
+            ]
+          ],
+          "hl": [],
+          "note": "Sources: [ESPN](https://www.espn.com/nfl/story/_/id/43259483), [ESPN stats](https://africa.espn.com/nfl/player/_/id/8439/aaron-rodgers), [NewYorkJets.com](https://newyorkjets.com/news/3-takeaways-2024-jets-season-aaron-rodgers-jamien-sherwood-will-mcdonald), [TSN](https://www.tsn.ca/nfl/article/rodgers-to-retire-after-2026-season-his-22nd-nfl-campaign/), [theScore](https://www.thescore.com/news/3543512), [NBC](https://www.nbcchicago.com/news/sports/nfl/aaron-rodgers-retirement-steelers-2026-last-season/), [Steelers.com](https://www.steelers.com/news/steelers-release-rodgers), [Bleacher Report](https://bleacherreport.com/articles/25537648-aaron-rodgers-released-steelers-after-explosive-comments-about-mike-mccarthy-benching). theScore lists his 2025 yardage as 3,332."
+        }
+      },
+      "The record is mixed rather than one-sided. New York was a bust in the standings: Rodgers' [5-12 mark as the Jets' starter](https://www.espn.com/nfl/story/_/id/43259483) was a lower winning percentage than Zach Wilson's, even though his 3,897 yards and 28 touchdowns in 2024 [ranked third in franchise history](https://newyorkjets.com/news/3-takeaways-2024-jets-season-aaron-rodgers-jamien-sherwood-will-mcdonald). Pittsburgh's first year went better: the Steelers [finished 10-7 and made the playoffs](https://www.nbcchicago.com/news/sports/nfl/aaron-rodgers-retirement-steelers-2026-last-season/), but lost in the wild-card round. Since leaving Green Bay, Rodgers has no playoff wins.",
+      "## The case for signing him",
+      "- **He's available now.** Rodgers [cleared waivers](https://www.profootballrumors.com/2026/12/giants-have-considered-aaron-rodgers-signing-unlikely) and is a free agent, so it costs no draft pick or trade.\n- **He protects the ball.** He threw [16 touchdowns and six interceptions](https://bleacherreport.com/articles/25537648-aaron-rodgers-released-steelers-after-explosive-comments-about-mike-mccarthy-benching) in 10 starts this season, and 24 and seven in 2025.\n- **He won games recently.** Pittsburgh was 6-4 in his 2026 starts and opened [6-2](https://bleacherreport.com/articles/25537648-aaron-rodgers-released-steelers-after-explosive-comments-about-mike-mccarthy-benching) before back-to-back losses. A year ago he won a division.\n- **He knows the market and the stadium.** He played two seasons at MetLife with the Jets and wouldn't have to relocate.\n- **The ask is short.** The Giants need two regular-season games and possibly a playoff run, not a long-term starter.",
+      "## The case against",
+      "- **Age and form.** Rodgers turned 43 this month. Pittsburgh benched him after [two straight losses](https://bleacherreport.com/articles/25537648-aaron-rodgers-released-steelers-after-explosive-comments-about-mike-mccarthy-benching), with its offense [22nd in scoring](https://statz.ai/nfl/news/steelers-cut-rodgers-with-the-offense-22nd-in-scoring).\n- **How Pittsburgh ended.** He was released hours after criticizing coach Mike McCarthy on The Pat McAfee Show, saying he'd told McCarthy the team [should release him](https://www.flashscoreusa.com/news/american-football-nfl-aaron-rodgers-reportedly-released-by-steelers/j7YR4de2/) if the play-calling didn't change. That's a hard introduction to a new locker room in the middle of a division race.\n- **No suitors.** Sources said at the time of his release that he had [no suitors](https://www.espn.com/nfl/story/_/id/50919778/source-aaron-rodgers-qbs-considered-giants) barring an injury to a contender. Rodgers also [hasn't said publicly](https://www.espn.com/nfl/story/_/id/50919778/source-aaron-rodgers-qbs-considered-giants) whether he wants to keep playing.\n- **Learning curve.** Signing in the last week of December means learning Matt Nagy's offense with two games left.\n- **Winston is already the plan.** Harbaugh has named Winston the starter for Dallas, and Fox Sports characterized the Giants' interest in Rodgers as [tepid](https://www.foxsports.com/stories/nfl/giants-aaron-rodgers-news-new-york-quarterbacks).",
+      "## What happens next",
+      "The Giants clinch the NFC East with a win in Dallas and a Washington loss or tie. Whether they add a quarterback before Sunday, and whether it's Rodgers, is the question to watch this week. We'll update this page if anything changes."
+    ]
+  },
+  {
     "slug": "giants-defense-vs-lions-by-the-numbers-week-16",
     "team": "nyg",
     "kind": "explainer",
