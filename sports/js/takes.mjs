@@ -98,7 +98,8 @@ export function sourcesOf(take) {
   }
   const seen = new Map();
   for (const t of texts) for (const m of t.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)) if (!seen.has(m[2])) seen.set(m[2], m[1].replace(/\*\*/g, ''));
-  return [...seen].map(([url, label]) => ({ url, label: titleOf(url) || label, pub: pubOf(url) }));
+  const cite = take.cite || {};
+  return [...seen].map(([url, label]) => ({ url, label: cite[url]?.title || titleOf(url) || label, pub: cite[url]?.pub || pubOf(url), author: cite[url]?.author || '' }));
 }
 // MLA-style Works Cited: "Title." Publication, URL. Accessed date. Alphabetical by title, hanging indent.
 // (We don't store each source's author or publish date, so entries start with the title, as MLA allows.)
@@ -106,9 +107,10 @@ const MONTHS = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', '
 const mlaDate = (day) => { const d = new Date(`${day}T12:00:00Z`); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 const bareUrl = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const sourcesHTML = (take) => {
-  const list = sourcesOf(take).sort((a, b) => a.label.replace(/^\W+/, '').localeCompare(b.label.replace(/^\W+/, '')));
+  const key = (x) => (x.author || x.label).replace(/^\W+/, '');
+  const list = sourcesOf(take).sort((a, b) => key(a).localeCompare(key(b)));
   const seen = take.updated || take.published;
-  return list.length ? `<section class="art-sources"><h3>Works Cited</h3><ul>${list.map((x) => `<li>\u201c${esc(x.label.replace(/[.\s]+$/, ''))}.\u201d <i>${esc(x.pub)}</i>, <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(bareUrl(x.url))}</a>. Accessed ${esc(mlaDate(seen))}.</li>`).join('')}</ul></section>` : '';
+  return list.length ? `<section class="art-sources"><h3>Works Cited</h3><ul>${list.map((x) => `<li>${x.author ? `${esc(x.author.replace(/\.$/, ''))}. ` : ''}\u201c${esc(x.label.replace(/[.\s]+$/, ''))}.\u201d <i>${esc(x.pub)}</i>, <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(bareUrl(x.url))}</a>. Accessed ${esc(mlaDate(seen))}.</li>`).join('')}</ul></section>` : '';
 };
 
 // Short version for a team's rumors page, pointing to the full piece.
