@@ -100,9 +100,15 @@ export function sourcesOf(take) {
   for (const t of texts) for (const m of t.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)) if (!seen.has(m[2])) seen.set(m[2], m[1].replace(/\*\*/g, ''));
   return [...seen].map(([url, label]) => ({ url, label: titleOf(url) || label, pub: pubOf(url) }));
 }
+// MLA-style Works Cited: "Title." Publication, URL. Accessed date. Alphabetical by title, hanging indent.
+// (We don't store each source's author or publish date, so entries start with the title, as MLA allows.)
+const MONTHS = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+const mlaDate = (day) => { const d = new Date(`${day}T12:00:00Z`); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const bareUrl = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const sourcesHTML = (take) => {
-  const list = sourcesOf(take);
-  return list.length ? `<section class="art-sources"><h3>Sources</h3><ol>${list.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.pub)}</a>: ${esc(x.label)}</li>`).join('')}</ol></section>` : '';
+  const list = sourcesOf(take).sort((a, b) => a.label.replace(/^\W+/, '').localeCompare(b.label.replace(/^\W+/, '')));
+  const seen = take.updated || take.published;
+  return list.length ? `<section class="art-sources"><h3>Works Cited</h3><ul>${list.map((x) => `<li>\u201c${esc(x.label.replace(/[.\s]+$/, ''))}.\u201d <i>${esc(x.pub)}</i>, <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(bareUrl(x.url))}</a>. Accessed ${esc(mlaDate(seen))}.</li>`).join('')}</ul></section>` : '';
 };
 
 // Short version for a team's rumors page, pointing to the full piece.
