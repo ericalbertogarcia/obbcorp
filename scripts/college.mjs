@@ -36,15 +36,21 @@ function scheduleGames(sched, team) {
   }).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// ESPN names these record types inconsistently ("total"/"overall", "home"/"homerecord", "road"/"away"/"awayrecord").
 function recordOf(t, type) {
-  const it = (t.record?.items || []).find((x) => x.type === type);
+  const items = t.record?.items || [];
+  const test = { total: /^(total|overall)$/i, home: /home/i, road: /road|away/i }[type];
+  const it = items.find((x) => test.test(x.type || '') || test.test(x.description || '') || test.test(x.name || '')) || (type === 'total' ? items[0] : null);
   return it?.summary || '';
 }
+// Headlines about the women's team come through the same searches; this section is men's basketball.
+const WOMENS = /\bwomen'?s\b|\bwbb\b|\blady\b/i;
 
 export async function college(teams, prev, { fetchJSON, fetchText, parseFeed, attempt }) {
   const season = seasonYear();
   const old = prev?.teams || {};
-  const newsDue = !prev?.newsAt || Date.now() - Date.parse(prev.newsAt) > NEWS_REFRESH_HOURS * 36e5;
+  const newsDue = !prev?.newsAt || Date.now() - Date.parse(prev.newsAt) > NEWS_REFRESH_HOURS * 36e5
+    || Object.values(old).some((r) => (r.news || []).some((n) => WOMENS.test(n.title)));
 
   const rows = await inChunks(teams, 8, async (team) => {
     const [info, sched] = await Promise.all([
@@ -59,7 +65,7 @@ export async function college(teams, prev, { fetchJSON, fetchText, parseFeed, at
       const q = encodeURIComponent(`"${team.short}" basketball`);
       const xml = await attempt(`college ${team.short} news`, () => fetchText(`https://news.google.com/rss/search?q=${q}+when:7d&hl=en-US&gl=US&ceid=US:en`));
       if (xml) {
-        const items = parseFeed(xml, 'Google News').filter((n) => n.title && n.url);
+        const items = parseFeed(xml, 'Google News').filter((n) => n.title && n.url && !WOMENS.test(n.title));
         if (items.length) news = items.slice(0, NEWS_PER_TEAM).map((n) => ({ title: n.title, url: n.url, source: n.source || '', published: n.published || '' }));
       }
     }
@@ -78,16 +84,20 @@ export async function college(teams, prev, { fetchJSON, fetchText, parseFeed, at
   });
 
   const ranks = await attempt('college rankings', () => fetchJSON(`${BASE}/rankings`));
-  const poll = (ranks?.rankings || []).find((r) => /AP/i.test(r.name || r.shortName || '')) || ranks?.rankings?.[0];
+  const all = ranks?.rankings || [];
+  const poll = all.find((r) => r.type === 'ap') || all.find((r) => /\bAP\b|associated press/i.test(`${r.name || ''} ${r.shortName || ''}`)) || null;
   const ap = poll ? {
     name: poll.name || 'AP Top 25',
     date: poll.headline || poll.date || '',
     teams: (poll.ranks || []).slice(0, 25).map((r) => ({ rank: r.current, prev: r.previous || null, id: Number(r.team?.id), name: r.team?.location || r.team?.name || '', record: r.recordSummary || '', logo: r.team?.logos?.[0]?.href || r.team?.logo || '' })),
   } : prev?.ap || null;
 
+  // Ranks come from the AP poll itself (ESPN's team endpoint doesn't always carry one).
+  const apRank = new Map((ap?.teams || []).map((r) => [r.id, r.rank]));
+  for (const [slug, r] of rows) { const t = teams.find((x) => x.slug === slug); r.rank = apRank.get(Number(t.espnId)) || null; }
   const got = rows.filter(([, r]) => r.games.length).length;
   return {
     data: { at: new Date().toISOString(), newsAt: newsDue ? new Date().toISOString() : prev?.newsAt || null, season, teams: Object.fromEntries(rows), ap },
-    log: `college: ${got}/${teams.length} teams with schedules, AP poll ${ap ? ap.teams.length : 0} teams, news ${newsDue ? 'refreshed' : 'kept'}`,
+    log: `college: ${got}/${teams.length} teams with schedules, poll "${ap?.name || 'none'}" ${ap ? ap.teams.length : 0} teams (types: ${all.map((r) => r.type || r.shortName).join(',')}), ranked local: ${rows.filter(([, r]) => r.rank).map(([k, r]) => `${k} ${r.rank}`).join(', ')}, home/road sample: ${rows[0]?.[1].home}/${rows[0]?.[1].road}, news ${newsDue ? 'refreshed' : 'kept'}`,
   };
 }
