@@ -1052,3 +1052,35 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
   .col-head{gap:12px;}
   .col-head img{width:48px;height:48px;}
 }
+
+/* ── Nav row (Dec 29 review): Teams menu | scrolling team chips | pinned sections ── */
+.navrow { display: flex; align-items: center; gap: 6px; max-width: 1280px; margin: 0 auto 12px; padding: 0 16px; }
+.navrow .scroller.nv { flex: 1 1 auto; min-width: 0; max-width: none; margin: 0; }
+.navrow .team-nav { padding: 0 2px; }
+.nav-lead, .nav-side { display: flex; align-items: center; gap: 5px; flex: none; }
+.nav-side { padding-left: 6px; border-left: 1px solid var(--line); }
+/* Section chips: solid outline instead of the faint dashed one, so they read as clickable */
+.chip.sec { border-style: solid; border-color: rgba(255,255,255,.28); color: #f2f2f2; }
+.chip.sec:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.55); }
+.chip.sec.bet { border-color: rgba(255,122,26,.6); }
+.chip.sec.bet:hover { background: rgba(255,122,26,.12); border-color: var(--bet); }
+/* Teams: the one filled orange button, near-black text (6.6:1). The betting tools stay orange text on dark, so the two read differently. */
+.chip.nav-dd.nav-teams-btn { background: var(--bet); border: 1px solid var(--bet); color: #111; font-weight: 700; padding-left: 14px; padding-right: 12px; }
+.chip.nav-dd.nav-teams-btn:hover, .chip.nav-dd.nav-teams-btn[aria-expanded="true"] { background: #ff8f40; border-color: #ff8f40; color: #111; }
+.chip.nav-dd.nav-teams-btn.active { background: var(--bet); color: #111; box-shadow: 0 0 0 2px rgba(255,255,255,.65); }
+.chip.nav-dd.nav-teams-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Teams pop-up: college block across the top, in two columns so long names don't wrap */
+.nav-pop-teams { width: min(620px, calc(100vw - 16px)); }
+.nav-pop-teams .np-college { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.nav-pop-teams .np-college .np-league { grid-column: 1 / -1; }
+.nav-pop-teams .np-college .sw { background: #8a8a8a; }
+@media (min-width: 1000px) {
+  .nav-side .chip, .nav-lead .chip { padding: 6px 9px; font-size: 14px; letter-spacing: .2px; }
+}
+@media (max-width: 767px) {
+  .nav-lead, .nav-side { display: none; }
+  .navrow { padding: 0; }
+  .navrow .team-nav { padding: 0 16px; }
+}
+/* "All NY" when active: white, so the only orange fill in the row is the Teams menu */
+.chip.active[data-key="all"] { background: #f2f2f2; border-color: #f2f2f2; color: #111; }

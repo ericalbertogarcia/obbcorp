@@ -456,33 +456,37 @@ function renderNav() {
   // (orange), and a "More" drop-down with Articles.
   const more = [['touchdowns', SECTIONS.touchdowns], ['college', { path: COLLEGE_PATH, label: 'College Basketball' }], ['rumorsHub', SECTIONS.rumorsHub], ['newsHub', SECTIONS.newsHub], ['takes', { path: TAKES_PATH, label: 'Articles' }]];
   const moreActive = more.some(([k]) => k === section);
-  const dd = (id, label, active) => `<button class="chip sec nav-dd ${active ? 'active' : ''}" type="button" id="${id}" data-pop="${id}-pop" aria-haspopup="true" aria-expanded="false">${label}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  const dd = (id, label, active) => `<button class="chip sec nav-dd ${active ? 'active' : ''}" type="button" id="${id}" data-pop="${id}-pop" aria-haspopup="true" aria-expanded="false" aria-controls="${id}-pop">${label}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  // Desktop row: the Teams menu (every sport, pro and college) on the left in orange; the team chips scroll in the
+  // middle; the sections and tools are pinned on the right so they can never be pushed off-screen.
+  const cur = (on) => (on ? ' aria-current="page"' : '');
+  $('#nav-lead').innerHTML = dd('nav-teams', 'Teams', !!key || section === 'college').replace('chip sec nav-dd', 'chip sec nav-dd nav-teams-btn');
   $('#team-nav').innerHTML = [
-    dd('nav-teams', 'Teams', !!key || section === 'college'),
-    `<a class="chip ${key || section ? '' : 'active'}" data-key="all" href="/"><span class="sw"></span>All NY</a>`,
-    ...state.teams.map((t) => `<a class="chip ${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`),
-    `<span class="nav-div" aria-hidden="true"></span>`,
-    ...['videos', 'podcasts'].map((k) => `<a class="chip sec ${section === k ? 'active' : ''}" href="${SECTIONS[k].path}">${esc(SECTIONS[k].label)}</a>`),
-    `<a class="chip sec bet ${section === 'projector' ? 'active' : ''}" href="${SECTIONS.projector.path}">${esc(SECTIONS.projector.label)}</a>`,
-    `<a class="chip sec bet ${section === 'calculator' ? 'active' : ''}" href="${SECTIONS.calculator.path}">${esc(SECTIONS.calculator.label)}</a>`,
+    `<a class="chip ${key || section ? '' : 'active'}" data-key="all" href="/"${cur(!key && !section)}><span class="sw"></span>All NY</a>`,
+    ...state.teams.map((t) => `<a class="chip ${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"${cur(key === t.key)}><span class="sw"></span>${esc(t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`),
+  ].join('');
+  $('#nav-side').innerHTML = [
+    ...['videos', 'podcasts'].map((k) => `<a class="chip sec ${section === k ? 'active' : ''}" href="${SECTIONS[k].path}"${cur(section === k)}>${esc(SECTIONS[k].label)}</a>`),
+    `<a class="chip sec bet ${section === 'projector' ? 'active' : ''}" href="${SECTIONS.projector.path}"${cur(section === 'projector')}>${esc(SECTIONS.projector.label)}</a>`,
+    `<a class="chip sec bet ${section === 'calculator' ? 'active' : ''}" href="${SECTIONS.calculator.path}"${cur(section === 'calculator')}>${esc(SECTIONS.calculator.label)}</a>`,
     dd('nav-more', 'More', moreActive),
   ].join('');
   const popEl = (id) => { let p = $(`#${id}`); if (!p) { p = document.createElement('div'); p.id = id; p.className = 'nav-pop'; p.hidden = true; document.body.append(p); } return p; };
-  popEl('nav-more-pop').innerHTML = more.map(([k, s]) => `<a class="${section === k ? 'active' : ''} ${k === 'touchdowns' ? 'bet' : ''}" href="${s.path}">${esc(s.label)}</a>`).join('');
+  popEl('nav-more-pop').innerHTML = more.map(([k, s]) => `<a class="${section === k ? 'active' : ''} ${k === 'touchdowns' ? 'bet' : ''}" href="${s.path}"${cur(section === k)}>${esc(s.label)}</a>`).join('');
   // Phone bottom bar: mark the current tab, and fill the Teams sheet.
-  const cur = section === 'projector' || section === 'touchdowns' ? 'projector' : section === 'calculator' ? 'calculator' : section === 'videos' || section === 'podcasts' ? 'watch' : key || section === 'college' ? 'teams' : !section ? 'home' : '';
-  document.querySelectorAll('#tabbar [data-bar]').forEach((el) => { if (el.dataset.bar === cur) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
+  const barCur = section === 'projector' || section === 'touchdowns' ? 'projector' : section === 'calculator' ? 'calculator' : section === 'videos' || section === 'podcasts' ? 'watch' : key || section === 'college' ? 'teams' : !section ? 'home' : '';
+  document.querySelectorAll('#tabbar [data-bar]').forEach((el) => { if (el.dataset.bar === barCur) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
   const sheet = $('#teams-sheet-body');
-  if (sheet) sheet.innerHTML = `<a class="sheet-all ${key || section ? '' : 'active'}" href="/">All New York</a>` + LEAGUE_ORDER.map((lg) => {
+  if (sheet) sheet.innerHTML = `<a class="sheet-all ${key || section ? '' : 'active'}" href="/">All New York</a>` + collegeMenu('sheet-group', 'np-league', section) + LEAGUE_ORDER.map((lg) => {
     const ts = state.teams.filter((t) => t.league === lg);
     return ts.length ? `<div class="sheet-group"><div class="np-league">${lg}</div>${ts.map((t) => `<a class="${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.full || t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`).join('')}</div>` : '';
-  }).join('') + collegeMenu('sheet-group', 'np-league', section);
+  }).join('');
   const teamsPop = popEl('nav-teams-pop');
   teamsPop.classList.add('nav-pop-teams');
-  teamsPop.innerHTML = LEAGUE_ORDER.map((lg) => {
+  teamsPop.innerHTML = collegeMenu('np-group np-college', 'np-league', section) + LEAGUE_ORDER.map((lg) => {
     const ts = state.teams.filter((t) => t.league === lg);
     return ts.length ? `<div class="np-group"><div class="np-league">${lg}</div>${ts.map((t) => `<a class="${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.full || t.name)}</a>`).join('')}</div>` : '';
-  }).join('') + collegeMenu('np-group', 'np-league', section);
+  }).join('');
 }
 
 // The college basketball block in the Teams menus: the five biggest programs and a link to all 37.
@@ -490,7 +494,7 @@ function collegeMenu(groupClass, labelClass, section) {
   const cur = section === 'college' ? route().article : null;
   const big = (state.collegeTeams || []).filter((t) => t.tier === 1);
   if (!big.length) return '';
-  return `<div class="${groupClass}"><div class="${labelClass}">College basketball</div>${big.map((t) => `<a class="${cur === t.slug ? 'active' : ''}" href="${collegePath(t)}"><span class="sw"></span>${esc(t.name)}</a>`).join('')}<a class="${section === 'college' && !cur ? 'active' : ''}" href="${COLLEGE_PATH}"><span class="sw"></span>All 37 NY, NJ and CT teams</a></div>`;
+  return `<div class="${groupClass}"><div class="${labelClass}">COLLEGE BASKETBALL</div>${big.map((t) => `<a style="--c1:#8a8a8a;--c2:#8a8a8a" class="${cur === t.slug ? 'active' : ''}" href="${collegePath(t)}"><span class="sw"></span>${esc(t.name)}</a>`).join('')}<a style="--c1:#8a8a8a;--c2:#8a8a8a" class="${section === 'college' && !cur ? 'active' : ''}" href="${COLLEGE_PATH}"><span class="sw"></span>All 37 NY, NJ and CT teams</a></div>`;
 }
 
 function renderTicker() {
@@ -1177,8 +1181,8 @@ function renderMenu() {
   }).join('');
   const cur = section === 'college' ? route().article : null;
   const col = (state.collegeTeams || []).filter((t) => t.tier === 1);
-  const college = col.length ? `<div class="menu-group"><div class="menu-league">College basketball</div>${col.map((t) => `<a class="menu-link ${cur === t.slug ? 'active' : ''}" href="${collegePath(t)}">${esc(t.name)}</a>`).join('')}<a class="menu-link ${section === 'college' && !cur ? 'active' : ''}" href="${COLLEGE_PATH}">All 37 NY, NJ and CT teams</a></div>` : '';
-  nav.innerHTML = `<div class="menu-top">${top}</div>${groups}${college}<div class="menu-top menu-after">${after}</div>`;
+  const college = col.length ? `<div class="menu-group"><div class="menu-league">COLLEGE BASKETBALL</div>${col.map((t) => `<a class="menu-link ${cur === t.slug ? 'active' : ''}" href="${collegePath(t)}">${esc(t.name)}</a>`).join('')}<a class="menu-link ${section === 'college' && !cur ? 'active' : ''}" href="${COLLEGE_PATH}">All 37 NY, NJ and CT teams</a></div>` : '';
+  nav.innerHTML = `<div class="menu-top">${top}</div><div class="menu-top menu-after">${after}</div>${college}${groups}`;
 }
 
 function openDialog(sel) {
