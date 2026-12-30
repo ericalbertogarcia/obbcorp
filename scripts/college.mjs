@@ -55,7 +55,7 @@ export async function college(teams, prev, { fetchJSON, fetchText, parseFeed, at
   const season = seasonYear();
   const old = prev?.teams || {};
   const newsDue = !prev?.newsAt || Date.now() - Date.parse(prev.newsAt) > NEWS_REFRESH_HOURS * 36e5
-    || Object.values(old).some((r) => (r.news || []).some((n) => WOMENS.test(n.title)));
+    || !prev?.newsSorted;
 
   const rows = await inChunks(teams, 8, async (team) => {
     const [info, sched] = await Promise.all([
@@ -71,6 +71,7 @@ export async function college(teams, prev, { fetchJSON, fetchText, parseFeed, at
       const xml = await attempt(`college ${team.short} news`, () => fetchText(`https://news.google.com/rss/search?q=${q}+when:7d&hl=en-US&gl=US&ceid=US:en`));
       if (xml) {
         const items = parseFeed(xml, 'Google News').filter((n) => n.title && n.url && !WOMENS.test(n.title));
+        items.sort((x, y) => Date.parse(y.published || 0) - Date.parse(x.published || 0));
         if (items.length) news = items.slice(0, NEWS_PER_TEAM).map((n) => ({ title: n.title, url: n.url, source: n.source || '', published: n.published || '' }));
       }
     }
@@ -102,7 +103,7 @@ export async function college(teams, prev, { fetchJSON, fetchText, parseFeed, at
   for (const [slug, r] of rows) { const t = teams.find((x) => x.slug === slug); r.rank = apRank.get(Number(t.espnId)) || null; }
   const got = rows.filter(([, r]) => r.games.length).length;
   return {
-    data: { at: new Date().toISOString(), newsAt: newsDue ? new Date().toISOString() : prev?.newsAt || null, season, teams: Object.fromEntries(rows), ap },
+    data: { newsSorted: true, at: new Date().toISOString(), newsAt: newsDue ? new Date().toISOString() : prev?.newsAt || null, season, teams: Object.fromEntries(rows), ap },
     log: `college: ${got}/${teams.length} teams with schedules, poll "${ap?.name || 'none'}" ${ap ? ap.teams.length : 0} teams (types: ${all.map((r) => r.type || r.shortName).join(',')}), ranked local: ${rows.filter(([, r]) => r.rank).map(([k, r]) => `${k} ${r.rank}`).join(', ')}, home/road sample: ${rows[0]?.[1].home}/${rows[0]?.[1].road}, news ${newsDue ? 'refreshed' : 'kept'}`,
   };
 }
