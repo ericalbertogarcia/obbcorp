@@ -20,7 +20,7 @@ export function collegeTeamMeta(t) {
   return {
     title: big ? `${t.short} Basketball: News, Schedule, Scores & Rankings | NY Sports Bar` : `${t.short} ${t.mascot} Basketball: Schedule, Scores & News | NY Sports Bar`,
     h1: `${t.name} Basketball`,
-    description: `${t.name} men's basketball 2026-27: full schedule with TV and results, record, ${t.conference} standing${big ? ', AP ranking' : ''} and the latest news.`,
+    description: `${t.name} men's basketball 2026-27: full schedule with TV and results, record, ${t.conference} standing${big ? ', national ranking' : ''} and the latest news.`,
   };
 }
 
@@ -150,7 +150,7 @@ export function collegeTeamHTML(t, teams, data) {
   const sameState = teams.filter((x) => x.state === t.state && x.slug !== t.slug);
   const facts = [
     r.record && `<li><b>${esc(r.record)}</b><span>Record</span></li>`,
-    r.rank && `<li><b>No. ${r.rank}</b><span>AP poll</span></li>`,
+    r.rank && `<li><b>No. ${r.rank}</b><span>${esc(data.ap?.name || 'Top 25')}</span></li>`,
     r.standing && `<li><b>${esc(r.standing.replace(/ in .*/, ''))}</b><span>${esc(t.conference)}</span></li>`,
     r.home && `<li><b>${esc(r.home)}</b><span>Home</span></li>`,
     r.road && `<li><b>${esc(r.road)}</b><span>Away</span></li>`,

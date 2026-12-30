@@ -69,6 +69,7 @@ export async function college(teams, prev, { fetchJSON, fetchText, parseFeed, at
         if (items.length) news = items.slice(0, NEWS_PER_TEAM).map((n) => ({ title: n.title, url: n.url, source: n.source || '', published: n.published || '' }));
       }
     }
+    if (team.tier === 1 && t) console.log(`college record items ${team.short}: ${JSON.stringify((t.record?.items || []).map((x) => [x.type, x.description, x.summary]))}`);
     return [team.slug, {
       record: t ? recordOf(t, 'total') : prevRow.record || '',
       home: t ? recordOf(t, 'home') : prevRow.home || '',
@@ -85,7 +86,7 @@ export async function college(teams, prev, { fetchJSON, fetchText, parseFeed, at
 
   const ranks = await attempt('college rankings', () => fetchJSON(`${BASE}/rankings`));
   const all = ranks?.rankings || [];
-  const poll = all.find((r) => r.type === 'ap') || all.find((r) => /\bAP\b|associated press/i.test(`${r.name || ''} ${r.shortName || ''}`)) || null;
+  const poll = all.find((r) => r.type === 'ap') || all.find((r) => /\bAP\b|associated press/i.test(`${r.name || ''} ${r.shortName || ''}`)) || all[0] || null;
   const ap = poll ? {
     name: poll.name || 'AP Top 25',
     date: poll.headline || poll.date || '',
