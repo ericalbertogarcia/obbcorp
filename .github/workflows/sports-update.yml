@@ -58,6 +58,7 @@ jobs:
           # The season's league games for the Betting Projector (refetched every few hours, not every run).
           curl -fsSL "${{ steps.pages.outputs.base_url }}/data/league-games.json" -o sports/data/league-games.json || rm -f sports/data/league-games.json
           curl -fsSL "${{ steps.pages.outputs.base_url }}/data/td-games.json" -o sports/data/td-games.json || rm -f sports/data/td-games.json
+          curl -fsSL "${{ steps.pages.outputs.base_url }}/data/college.json" -o sports/data/college.json || rm -f sports/data/college.json
       - name: Is an update due?
         id: due
         run: node scripts/update-interval.mjs sports/data/feed.json

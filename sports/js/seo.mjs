@@ -71,6 +71,8 @@ export function parsePath(pathname, teams) {
   // /takes/ lists the opinion pieces; /takes/<slug>/ is one piece.
   if (slug === 'takes') return { key: '', tab: '', section: 'takes', article: seg };
   if (slug === 'futures') return { key: '', tab: '', section: 'projector' };
+  // /college-basketball/ is the tri-state hub; /college-basketball/<team slug>/ is one team.
+  if (slug === 'college-basketball') return { key: '', tab: '', section: 'college', article: seg };
   const section = Object.keys(SECTIONS).find((k) => SECTIONS[k].path === `/${slug}/`);
   if (section) return { key: '', tab: '', section };
   const team = teams.find((t) => t.slug === slug);

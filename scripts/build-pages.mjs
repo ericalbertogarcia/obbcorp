@@ -21,6 +21,7 @@ import { gradeBadge } from '../sports/js/sources.mjs';
 import { injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from '../sports/js/takes.mjs';
 import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, MOVED, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
 import { betResults, resultsRecord } from '../sports/js/espn.mjs';
+import { COLLEGE_PATH, COLLEGE_META, collegePath, collegeTeamMeta, collegeHubHTML, collegeTeamHTML, collegeTeamLd, STATES } from '../sports/js/college.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'sports');
@@ -157,6 +158,7 @@ function footerLinks(teams) {
     <a href="${teamPath(t, 'rumors')}">Rumors</a> <a href="${teamPath(t, 'injuries')}">Injuries</a> <a href="${teamPath(t, 'roster')}">Roster</a>
     <a href="${teamPath(t, 'moves')}">Transactions</a> <a href="${teamPath(t, 'results')}">Results</a></li>`).join('')}
     <li><a href="${TAKES_PATH}">Articles: analysis and opinion</a></li>
+    <li><a href="/college-basketball/">Tri-State College Basketball: NY, NJ and CT teams</a></li>
     ${Object.values(SECTIONS).map((s) => `<li><a href="${s.path}">${esc(s.h1)}</a></li>`).join('')}</ul>`;
 }
 
@@ -379,6 +381,42 @@ async function main() {
       version,
     }));
     pages.push({ loc: url, lastmod: pieceDay(a) });
+  }
+
+  // College basketball: the tri-state hub and one page per team (37 D1 programs in NY, NJ and CT).
+  const collegeTeams = JSON.parse(await readFile(path.join(SRC, 'data', 'college-teams.json'), 'utf8'));
+  const collegeData = await readFile(path.join(SRC, 'data', 'college.json'), 'utf8').then(JSON.parse).catch(() => null);
+  const colDay = collegeData?.at || null;
+  const colCrumbs = (t) => `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › ${t ? `<a href="${COLLEGE_PATH}">College Basketball</a> › ${esc(t.short)}` : 'College Basketball'}</nav>`;
+  await mkdir(path.join(OUT, COLLEGE_PATH), { recursive: true });
+  await writeFile(path.join(OUT, COLLEGE_PATH, 'index.html'), fill(template, {
+    headHtml: head({ ...COLLEGE_META, url: SITE + COLLEGE_PATH, noindex: !collegeData, ld: [
+      crumbLd([{ name: 'New York Sports', item: `${SITE}/` }, { name: 'College Basketball', item: SITE + COLLEGE_PATH }]),
+      { '@context': 'https://schema.org', '@type': 'CollectionPage', name: COLLEGE_META.h1, url: SITE + COLLEGE_PATH,
+        mainEntity: { '@type': 'ItemList', itemListElement: collegeTeams.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: SITE + collegePath(t) })) } },
+    ] }),
+    top: `${colCrumbs()}<h1>${esc(COLLEGE_META.h1)}</h1><p>${esc(COLLEGE_META.description)}</p>`,
+    body: collegeHubHTML(collegeTeams, collegeData) + `<nav class="seo-links"><h2>Every tri-state team</h2>${Object.entries(STATES).map(([k, name]) => `<h3>${name}</h3><ul>${collegeTeams.filter((t) => t.state === k).map((t) => `<li><a href="${collegePath(t)}">${esc(t.name)} basketball</a></li>`).join('')}</ul>`).join('')}</nav>`,
+    links,
+    version,
+  }));
+  if (collegeData) pages.push({ loc: SITE + COLLEGE_PATH, lastmod: colDay });
+  for (const t of collegeTeams) {
+    const meta = collegeTeamMeta(t);
+    const url = SITE + collegePath(t);
+    const has = !!collegeData?.teams?.[t.slug]?.games?.length;
+    await mkdir(path.join(OUT, collegePath(t)), { recursive: true });
+    await writeFile(path.join(OUT, collegePath(t), 'index.html'), fill(template, {
+      headHtml: head({ ...meta, url, noindex: !has, ld: [
+        ...collegeTeamLd(t, collegeData, SITE),
+        crumbLd([{ name: 'New York Sports', item: `${SITE}/` }, { name: 'College Basketball', item: SITE + COLLEGE_PATH }, { name: t.name, item: url }]),
+      ] }),
+      top: `${colCrumbs(t)}<h1>${esc(meta.h1)}</h1><p>${esc(meta.description)}</p>`,
+      body: collegeTeamHTML(t, collegeTeams, collegeData),
+      links,
+      version,
+    }));
+    if (has) pages.push({ loc: url, lastmod: colDay });
   }
 
   await writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>

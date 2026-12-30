@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { ESPN, espnRoster, espnNews, gameSummary, parseOdds } from '../sports/js/espn.mjs';
+import { college } from './college.mjs';
 import {
   classify, flattenReporters, buildXQueries, xSearchUrl, parseXSearch,
   bskyFeedUrl, parseBskyFeed, teamsForPost, mergePosts,
@@ -847,6 +848,14 @@ async function main() {
   const td = await attempt('touchdowns', () => touchdowns(teams, teamOut, tdStored, { fetchJSON, attempt }));
   if (td) { await writeFile(tdPath, JSON.stringify(td.store) + '\n'); console.log(td.log); console.log(td.detail); }
   const touchdownData = td?.data || prev.touchdowns || null;
+  // College basketball lives in its own file (sports/data/college.json) so only the college pages load it.
+  const collegePath = path.join(DATA_DIR, 'college.json');
+  const collegeTeams = await attempt('college teams file', async () => JSON.parse(await readFile(path.join(DATA_DIR, 'college-teams.json'), 'utf8')), []);
+  const collegePrev = await attempt('college file', async () => JSON.parse(await readFile(collegePath, 'utf8')), null);
+  if (collegeTeams.length) {
+    const col = await attempt('college', () => college(collegeTeams, collegePrev, { fetchJSON, fetchText, parseFeed, attempt }));
+    if (col) { await writeFile(collegePath, JSON.stringify(col.data) + '\n'); console.log(col.log); }
+  }
   if (proj) console.log(`projector: games ${JSON.stringify(proj.data.counts)}, upcoming ${proj.data.upcoming.length}, record ATS ${proj.data.record.spread.join('-')} totals ${proj.data.record.total.join('-')} ML ${proj.data.record.ml.join('-')} units ${JSON.stringify(proj.data.record.units)}`);
 
   const seen = new Set();

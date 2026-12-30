@@ -10,6 +10,7 @@ import { gradeBadge } from './sources.mjs';
 import { videosFor, mixTeams, videoGridHTML, videosPageHTML, playVideo } from './videos.mjs';
 import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
+import { COLLEGE_PATH, COLLEGE_META, collegePath, collegeTeamMeta, collegeHubHTML, collegeTeamHTML } from './college.mjs';
 import { teamPath, parsePath, teamMeta, homeMeta, SECTIONS, MOVED } from './seo.mjs';
 
 const FEED_REFRESH_MS = 5 * 60 * 1000;
@@ -420,6 +421,24 @@ function route() {
 
 const findArticle = (slug) => (state.articles || []).find((a) => a.slug === slug);
 
+// College basketball: the team list loads with the app; records and schedules (college.json) only on college pages.
+function collegeTeam() {
+  const slug = route().article;
+  return slug ? (state.collegeTeams || []).find((t) => t.slug === slug) || null : null;
+}
+
+function renderCollege() {
+  const slug = route().article;
+  if (state.college === undefined) {
+    state.college = null;
+    getJSON('/data/college.json').then((d) => { state.college = d; render(); }).catch(() => { state.college = { teams: null }; render(); });
+  }
+  if (!state.college) return '<div class="panel empty">Loading college basketball…</div>';
+  const t = collegeTeam();
+  if (slug && !t) return `<div class="panel empty">That team isn't here. <a href="${COLLEGE_PATH}">See all tri-state college teams</a>.</div>`;
+  return t ? collegeTeamHTML(t, state.collegeTeams, state.college) : collegeHubHTML(state.collegeTeams, state.college);
+}
+
 function renderTakes(slug) {
   if (!slug) return takesIndexHTML(state.articles || [], state.teams);
   const a = findArticle(slug);
@@ -435,11 +454,11 @@ function renderNav() {
   const { key, section } = route();
   // Teams drop-down, All NY and the teams, then Videos, Podcasts, Betting Projector and Betting Calculator
   // (orange), and a "More" drop-down with Articles.
-  const more = [['touchdowns', SECTIONS.touchdowns], ['rumorsHub', SECTIONS.rumorsHub], ['newsHub', SECTIONS.newsHub], ['takes', { path: TAKES_PATH, label: 'Articles' }]];
+  const more = [['touchdowns', SECTIONS.touchdowns], ['college', { path: COLLEGE_PATH, label: 'College Basketball' }], ['rumorsHub', SECTIONS.rumorsHub], ['newsHub', SECTIONS.newsHub], ['takes', { path: TAKES_PATH, label: 'Articles' }]];
   const moreActive = more.some(([k]) => k === section);
   const dd = (id, label, active) => `<button class="chip sec nav-dd ${active ? 'active' : ''}" type="button" id="${id}" data-pop="${id}-pop" aria-haspopup="true" aria-expanded="false">${label}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   $('#team-nav').innerHTML = [
-    dd('nav-teams', 'Teams', !!key),
+    dd('nav-teams', 'Teams', !!key || section === 'college'),
     `<a class="chip ${key || section ? '' : 'active'}" data-key="all" href="/"><span class="sw"></span>All NY</a>`,
     ...state.teams.map((t) => `<a class="chip ${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`),
     `<span class="nav-div" aria-hidden="true"></span>`,
@@ -451,19 +470,27 @@ function renderNav() {
   const popEl = (id) => { let p = $(`#${id}`); if (!p) { p = document.createElement('div'); p.id = id; p.className = 'nav-pop'; p.hidden = true; document.body.append(p); } return p; };
   popEl('nav-more-pop').innerHTML = more.map(([k, s]) => `<a class="${section === k ? 'active' : ''} ${k === 'touchdowns' ? 'bet' : ''}" href="${s.path}">${esc(s.label)}</a>`).join('');
   // Phone bottom bar: mark the current tab, and fill the Teams sheet.
-  const cur = section === 'projector' || section === 'touchdowns' ? 'projector' : section === 'calculator' ? 'calculator' : section === 'videos' || section === 'podcasts' ? 'watch' : key ? 'teams' : !section ? 'home' : '';
+  const cur = section === 'projector' || section === 'touchdowns' ? 'projector' : section === 'calculator' ? 'calculator' : section === 'videos' || section === 'podcasts' ? 'watch' : key || section === 'college' ? 'teams' : !section ? 'home' : '';
   document.querySelectorAll('#tabbar [data-bar]').forEach((el) => { if (el.dataset.bar === cur) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
   const sheet = $('#teams-sheet-body');
   if (sheet) sheet.innerHTML = `<a class="sheet-all ${key || section ? '' : 'active'}" href="/">All New York</a>` + LEAGUE_ORDER.map((lg) => {
     const ts = state.teams.filter((t) => t.league === lg);
     return ts.length ? `<div class="sheet-group"><div class="np-league">${lg}</div>${ts.map((t) => `<a class="${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.full || t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>`).join('')}</div>` : '';
-  }).join('');
+  }).join('') + collegeMenu('sheet-group', 'np-league', section);
   const teamsPop = popEl('nav-teams-pop');
   teamsPop.classList.add('nav-pop-teams');
   teamsPop.innerHTML = LEAGUE_ORDER.map((lg) => {
     const ts = state.teams.filter((t) => t.league === lg);
     return ts.length ? `<div class="np-group"><div class="np-league">${lg}</div>${ts.map((t) => `<a class="${key === t.key ? 'active' : ''}" style="${teamVars(t)}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.full || t.name)}</a>`).join('')}</div>` : '';
-  }).join('');
+  }).join('') + collegeMenu('np-group', 'np-league', section);
+}
+
+// The college basketball block in the Teams menus: the five biggest programs and a link to all 37.
+function collegeMenu(groupClass, labelClass, section) {
+  const cur = section === 'college' ? route().article : null;
+  const big = (state.collegeTeams || []).filter((t) => t.tier === 1);
+  if (!big.length) return '';
+  return `<div class="${groupClass}"><div class="${labelClass}">College basketball</div>${big.map((t) => `<a class="${cur === t.slug ? 'active' : ''}" href="${collegePath(t)}"><span class="sw"></span>${esc(t.name)}</a>`).join('')}<a class="${section === 'college' && !cur ? 'active' : ''}" href="${COLLEGE_PATH}"><span class="sw"></span>All 37 NY, NJ and CT teams</a></div>`;
 }
 
 function renderTicker() {
@@ -1042,6 +1069,7 @@ function pageMeta(key, tab, section) {
     const a = findArticle(route().article);
     return a ? articleMeta(a, state.byKey[a.team]) : TAKES_META;
   }
+  if (section === 'college') { const t = collegeTeam(); return t ? collegeTeamMeta(t) : COLLEGE_META; }
   return section ? SECTIONS[section] : key ? teamMeta(state.byKey[key], tab) : homeMeta(state.teams);
 }
 
@@ -1051,6 +1079,11 @@ function renderSeoHead(key, tab, section) {
   state.seoPath = location.pathname;
   const t = state.byKey[key];
   const meta = pageMeta(key, tab, section);
+  if (section === 'college') {
+    const ct = collegeTeam();
+    $('#seo-head').innerHTML = `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › ${ct ? `<a href="${COLLEGE_PATH}">College Basketball</a> › ${esc(ct.short)}` : 'College Basketball'}</nav><h1>${esc(meta.h1)}</h1><p>${esc(meta.description)}</p>`;
+    return;
+  }
   const a = section === 'takes' ? findArticle(route().article) : null;
   if (section === 'takes') {
     const crumb = `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › ${a ? `<a href="${TAKES_PATH}">Articles</a>` : 'Articles'}</nav>`;
@@ -1110,7 +1143,7 @@ function render() {
     if ($('#app').dataset.page !== 'calculator') { $('#app').innerHTML = betSwitch('calculator') + calculatorPageHTML(); $('#app').dataset.page = 'calculator'; initCalculator(); }
   } else {
   $('#app').dataset.page = section || key || 'home';
-  $('#app').innerHTML = section === 'takes' ? renderTakes(article) : section === 'podcasts' ? watchSwitch('podcasts') + podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'videos' ? watchSwitch('videos') + videosPageHTML(state.feed.videos, state.teams) : section === 'touchdowns' ? betSwitch('touchdowns') + touchdownsPageHTML(state.feed.touchdowns, state.teams) : section === 'rumorsHub' ? rumorsHubHTML(state.feed.news, state.teams, state.feed.generatedAt) : section === 'newsHub' ? newsHubHTML(state.feed.news, state.teams, state.feed.generatedAt, state.feed.teams) : TRUST[section] ? TRUST[section].body : section === 'projector' ? betSwitch('projector') + projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
+  $('#app').innerHTML = section === 'college' ? renderCollege() : section === 'takes' ? renderTakes(article) : section === 'podcasts' ? watchSwitch('podcasts') + podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'videos' ? watchSwitch('videos') + videosPageHTML(state.feed.videos, state.teams) : section === 'touchdowns' ? betSwitch('touchdowns') + touchdownsPageHTML(state.feed.touchdowns, state.teams) : section === 'rumorsHub' ? rumorsHubHTML(state.feed.news, state.teams, state.feed.generatedAt) : section === 'newsHub' ? newsHubHTML(state.feed.news, state.teams, state.feed.generatedAt, state.feed.teams) : TRUST[section] ? TRUST[section].body : section === 'projector' ? betSwitch('projector') + projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
   }
   if (focused) { const s = $('#search'); s.focus(); s.setSelectionRange(caret, caret); }
   const gen = state.feed.generatedAt;
@@ -1142,7 +1175,10 @@ function renderMenu() {
       <div class="menu-tabs">${MENU_TABS.map(([tab, label]) => `<a href="${teamPath(t, tab)}">${label}</a>`).join('')}</div>
     </details>`).join('')}</div>`;
   }).join('');
-  nav.innerHTML = `<div class="menu-top">${top}</div>${groups}<div class="menu-top menu-after">${after}</div>`;
+  const cur = section === 'college' ? route().article : null;
+  const col = (state.collegeTeams || []).filter((t) => t.tier === 1);
+  const college = col.length ? `<div class="menu-group"><div class="menu-league">College basketball</div>${col.map((t) => `<a class="menu-link ${cur === t.slug ? 'active' : ''}" href="${collegePath(t)}">${esc(t.name)}</a>`).join('')}<a class="menu-link ${section === 'college' && !cur ? 'active' : ''}" href="${COLLEGE_PATH}">All 37 NY, NJ and CT teams</a></div>` : '';
+  nav.innerHTML = `<div class="menu-top">${top}</div>${groups}${college}<div class="menu-top menu-after">${after}</div>`;
 }
 
 function openDialog(sel) {
@@ -1369,13 +1405,14 @@ function every(ms, fn) {
 }
 
 async function init() {
-  const [teams, reporters, config, articles, injuryNotes, polls] = await Promise.all([
+  const [teams, reporters, config, articles, injuryNotes, polls, collegeTeams] = await Promise.all([
     getJSON('/data/teams.json'),
     getJSON('/data/reporters.json').catch(() => ({})),
     getJSON('/data/config.json').catch(() => ({})),
     getJSON('/data/articles.json').catch(() => []),
     getJSON('/data/injury-notes.json').catch(() => ({})),
     getJSON('/data/polls.json').catch(() => ({})),
+    getJSON('/data/college-teams.json').catch(() => []),
   ]);
   state.teams = teams;
   state.byKey = Object.fromEntries(teams.map((t) => [t.key, t]));
@@ -1385,6 +1422,7 @@ async function init() {
   state.articles = Array.isArray(articles) ? articles : [];
   state.injuryNotes = injuryNotes;
   state.polls = polls;
+  state.collegeTeams = Array.isArray(collegeTeams) ? collegeTeams : [];
   state.scoring = store.get('scoring') || 'ppr';
   setupScrollers();
   renderAlertsButton();
