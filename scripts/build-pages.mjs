@@ -121,7 +121,7 @@ function teamBody(t, tab, feed, articles = [], notes = {}) {
       <h2>Reported ${esc(t.name)} moves</h2>${storyList(reported, 20)}`;
   } else if (tab === 'articles') {
     const list = articles.filter((a) => a.team === t.key).sort((x, y) => (y.updated || '').localeCompare(x.updated || ''));
-    body = `<h2>${esc(t.name)} articles</h2>${list.length ? `<ul class="seo-list">${list.map((a) => `<li><a href="/takes/${esc(a.slug)}/">${esc(a.title)}</a> <span class="meta">${esc(a.author)} · <time datetime="${esc(a.updated)}">${esc(fmtDate(a.updated))}</time></span></li>`).join('')}</ul>` : `<p>No ${esc(t.name)} articles yet. <a href="/takes/">See all NYSB articles</a>.</p>`}`;
+    body = `<h2>${esc(t.name)} articles</h2>${list.length ? `<ul class="seo-list">${list.map((a) => `<li><a href="/takes/${esc(a.slug)}/">${esc(a.title)}</a> <span class="meta">${esc(a.author)} · <time datetime="${esc(a.updated)}">${esc(fmtDate(`${a.updated}T12:00:00Z`))}</time></span></li>`).join('')}</ul>` : `<p>No ${esc(t.name)} articles yet. <a href="/takes/">See all NYSB articles</a>.</p>`}`;
   } else if (tab === 'insiders') {
     const posts = (feed.insiders || []).filter((p) => p.teams?.includes(t.key)).slice(0, 25);
     body = posts.length
