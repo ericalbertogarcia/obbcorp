@@ -1,0 +1,22 @@
+name: Projections for every NBA and NHL game on a day
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: 'Day as YYYYMMDD (blank = today in New York)'
+        required: false
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get the season's stored results
+        run: curl -fsSL "https://nysportsbar.com/data/league-games.json" -o sports/data/league-games.json || rm -f sports/data/league-games.json
+      - name: Project every game
+        run: node scripts/tonight.mjs ${{ inputs.day }}
