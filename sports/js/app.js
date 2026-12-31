@@ -1053,7 +1053,7 @@ function renderTeam(key, tab) {
     bars: () => barsHTML(state.bars, t, { nextGame: next }),
   }[tab]?.() ?? newsSection(key);
   const gameLabel = live?.state === 'in' ? '<span class="live-pip"></span>Live' : live?.state === 'post' ? 'Game recap' : 'Game';
-  const tabs = { game: gameLabel, results: 'Results', news: 'News', articles: 'Articles', insiders: 'Insiders', rumors: 'Trade Rumors', injuries: 'Injuries', bars: 'Bars to Watch', moves: `Roster Moves (${moves.length})`, roster: 'Roster' };
+  const tabs = { game: gameLabel, results: 'Results', news: 'News', articles: 'Articles', insiders: 'Insiders', rumors: 'Trade Rumors', injuries: 'Injuries', bars: 'Bars', moves: `Moves (${moves.length})`, roster: 'Roster' };
   // Teams without a confirmed bar don't get the tab.
   if (!barsFor(state.bars, key).length) delete tabs.bars;
   return `<div style="${teamVars(t)}">
@@ -1154,6 +1154,15 @@ function render() {
   } else {
   $('#app').dataset.page = section || key || 'home';
   $('#app').innerHTML = section === 'college' ? renderCollege() : section === 'takes' ? renderTakes(article) : section === 'podcasts' ? watchSwitch('podcasts') + podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'videos' ? watchSwitch('videos') + videosPageHTML(state.feed.videos, state.teams) : section === 'touchdowns' ? betSwitch('touchdowns') + touchdownsPageHTML(state.feed.touchdowns, state.teams) : section === 'rumorsHub' ? rumorsHubHTML(state.feed.news, state.teams, state.feed.generatedAt) : section === 'newsHub' ? newsHubHTML(state.feed.news, state.teams, state.feed.generatedAt, state.feed.teams) : TRUST[section] ? TRUST[section].body : section === 'projector' ? betSwitch('projector') + projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();
+  }
+  // Keep the selected tab in view on phones, and fade the edge while more tabs are off to the right.
+  const tabRow = $('#app .tabs');
+  if (tabRow) {
+    const on = tabRow.querySelector('.on');
+    if (on) tabRow.scrollLeft = on.offsetLeft - tabRow.offsetLeft - (tabRow.clientWidth - on.offsetWidth) / 2;
+    const fade = () => tabRow.classList.toggle('more-right', tabRow.scrollLeft + tabRow.clientWidth < tabRow.scrollWidth - 4);
+    tabRow.addEventListener('scroll', fade, { passive: true });
+    fade();
   }
   if (focused) { const s = $('#search'); s.focus(); s.setSelectionRange(caret, caret); }
   const gen = state.feed.generatedAt;

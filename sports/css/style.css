@@ -230,10 +230,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .game .vs { font-family: var(--cond); font-size: 22px; font-weight: 700; margin: 2px 0; }
 .game .when { font-size: 13px; opacity: .85; }
 
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
+/* Fits on one line on a laptop. On phones it swipes, with no scrollbar and a fade where more tabs are hidden. */
+.tabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
 .tabs button {
-  padding: 10px 16px; font-family: var(--cond); font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
-  color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  flex: none; padding: 10px clamp(9px, 1.15vw, 16px); font-family: var(--cond); font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap;
 }
 .tabs button.on { color: var(--text); border-bottom-color: var(--c1-bright, var(--accent)); }
 
