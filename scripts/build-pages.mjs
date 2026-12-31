@@ -270,14 +270,14 @@ async function main() {
   const teams = JSON.parse(await readFile(path.join(SRC, 'data', 'teams.json'), 'utf8'));
   // Every page ships with the desktop menu's links in its HTML (the app adds the open/close behavior and active states).
   const collegeTeamsForNav = JSON.parse(await readFile(path.join(SRC, 'data', 'college-teams.json'), 'utf8'));
-  const menu = navHTML({ teams, collegeTeams: collegeTeamsForNav });
+  const bars = JSON.parse(await readFile(path.join(SRC, 'data', 'bars.json'), 'utf8'));
+  const menu = navHTML({ teams, collegeTeams: collegeTeamsForNav, bars });
   template = (await readFile(path.join(SRC, 'index.html'), 'utf8'))
     .replace('<div class="nav-lead" id="nav-lead"></div>', `<div class="nav-lead" id="nav-lead">${menu.lead}</div>`)
     .replace('<nav class="nav-side" id="nav-side" aria-label="Sections"></nav>', `<nav class="nav-side" id="nav-side" aria-label="Sections">${menu.side}</nav>`);
   const feed = JSON.parse(await readFile(path.join(SRC, 'data', 'feed.json'), 'utf8'));
   const articles = JSON.parse(await readFile(path.join(SRC, 'data', 'articles.json'), 'utf8'));
   const notes = JSON.parse(await readFile(path.join(SRC, 'data', 'injury-notes.json'), 'utf8'));
-  const bars = JSON.parse(await readFile(path.join(SRC, 'data', 'bars.json'), 'utf8'));
   const links = footerLinks(teams, collegeTeamsForNav, bars);
 
   await rm(OUT, { recursive: true, force: true });

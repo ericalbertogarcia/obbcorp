@@ -1134,7 +1134,7 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 .chip.bet .nav-label, .chip.bet .nav-label span { font-size: inherit; letter-spacing: inherit; color: inherit; text-transform: inherit; }
 @media (min-width: 768px) and (max-width: 1399px) { .nav-label .nav-long-b { display: none; } }
 @media (min-width: 768px) { .nav-label .nav-long-b { display: none; } }
-.nav-pop-league { min-width: 400px; max-width: 420px; }
+.nav-pop-league { min-width: 490px; max-width: 500px; }
 /* "Make this my team" */
 .fav-btn { margin-left: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); background: rgba(0,0,0,.25); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .fav-btn:hover { background: rgba(0,0,0,.4); border-color: #fff; }

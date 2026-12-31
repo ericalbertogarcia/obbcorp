@@ -3,15 +3,16 @@
 //
 // Layout (desktop, like ESPN): All NY · NFL ▾ · MLB ▾ · NBA ▾ · WNBA ▾ · NHL ▾ · College Basketball ▾ |
 // Videos · Podcasts · Betting Projector · Betting Calculator · More ▾. Each league panel lists its teams with
-// quick links that match the team-page tabs (Results, News, Trade Rumors, Injuries, Roster).
+// quick links that match the team-page tabs (Results, News, Trade Rumors, Injuries, Bars, Roster). Bars shows only for teams with confirmed bars.
 import { teamPath, SECTIONS } from './seo.mjs';
+import { barsFor } from './bars.mjs';
 import { TAKES_PATH } from './takes.mjs';
 import { COLLEGE_PATH, collegePath } from './college.mjs';
 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const LEAGUE_ORDER = ['NFL', 'MLB', 'NBA', 'WNBA', 'NHL'];
 // Same names and order as the tabs on each team page.
-const QUICK = [['results', 'Results'], ['news', 'News'], ['articles', 'Articles'], ['rumors', 'Trade Rumors'], ['injuries', 'Injuries'], ['roster', 'Roster']];
+const QUICK = [['results', 'Results'], ['news', 'News'], ['articles', 'Articles'], ['rumors', 'Trade Rumors'], ['injuries', 'Injuries'], ['bars', 'Bars'], ['roster', 'Roster']];
 const chev = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const cur = (on) => (on ? ' aria-current="page"' : '');
 const colors = (t) => (t?.colors ? `--c1:${t.colors[0]};--c2:${t.colors[1]}` : '--c1:#8a8a8a;--c2:#8a8a8a');
@@ -23,7 +24,7 @@ function dropdown(id, label, active, panelClass, panel) {
 }
 
 // { teams, collegeTeams, key, tab, section, collegeSlug, isLive } → { lead, side }
-export function navHTML({ teams = [], collegeTeams = [], key = '', tab = 'news', section = '', collegeSlug = null, isLive = () => false }) {
+export function navHTML({ teams = [], collegeTeams = [], key = '', tab = 'news', section = '', collegeSlug = null, isLive = () => false, bars = null }) {
   const byKey = Object.fromEntries(teams.map((t) => [t.key, t]));
   const curLeague = key ? byKey[key]?.league : section === 'college' ? 'College' : '';
   const leagues = LEAGUE_ORDER.filter((lg) => teams.some((t) => t.league === lg));
@@ -31,7 +32,7 @@ export function navHTML({ teams = [], collegeTeams = [], key = '', tab = 'news',
 
   const leaguePanel = (lg) => `<div class="np-league">${lg}</div>` + teams.filter((t) => t.league === lg).map((t) => `<div class="np-team" style="${colors(t)}">
       <a class="np-team-name ${key === t.key ? 'active' : ''}" href="${teamPath(t)}"><span class="sw"></span>${esc(t.full || t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</a>
-      <div class="np-team-links">${QUICK.map(([tb, label]) => `<a href="${teamPath(t, tb)}"${cur(key === t.key && tab === tb)}>${label}<span class="sr-only">: ${esc(t.full || t.name)}</span></a>`).join('')}</div></div>`).join('') + hubLinks;
+      <div class="np-team-links">${QUICK.filter(([tb]) => tb !== 'bars' || barsFor(bars, t.key).length).map(([tb, label]) => `<a href="${teamPath(t, tb)}"${cur(key === t.key && tab === tb)}>${label}<span class="sr-only">: ${esc(t.full || t.name)}</span></a>`).join('')}</div></div>`).join('') + hubLinks;
 
   const big = collegeTeams.filter((t) => t.tier === 1);
   const mid = collegeTeams.filter((t) => t.tier === 2);

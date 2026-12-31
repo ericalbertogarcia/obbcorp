@@ -455,7 +455,7 @@ const watchSwitch = (cur) => `<nav class="seg" aria-label="Watch or listen">${[[
 function renderNav() {
   const { key, tab, section } = route();
   // Desktop row (shared with the prerender in sports/js/nav.mjs): league drop-downs, then sections and tools.
-  const nav = navHTML({ teams: state.teams, collegeTeams: state.collegeTeams, key, tab, section, collegeSlug: section === 'college' ? route().article : null, isLive });
+  const nav = navHTML({ teams: state.teams, collegeTeams: state.collegeTeams, key, tab, section, collegeSlug: section === 'college' ? route().article : null, isLive, bars: state.bars });
   const openId = document.querySelector('.nav-pop:not([hidden])')?.id;
   // Only redraw when something changed, so a refresh never swaps out a menu the reader is tapping or scrolling.
   if ($('#nav-lead').dataset.html !== nav.lead) { $('#nav-lead').innerHTML = nav.lead; $('#nav-lead').dataset.html = nav.lead; }
@@ -1173,7 +1173,7 @@ function render() {
 
 // ───────────────────────── menu and site search ─────────────────────────
 
-const MENU_TABS = [['news', 'News'], ['articles', 'Articles'], ['rumors', 'Trade rumors'], ['injuries', 'Injuries'], ['roster', 'Roster'], ['results', 'Results'], ['moves', 'Transactions']];
+const MENU_TABS = [['news', 'News'], ['articles', 'Articles'], ['rumors', 'Trade rumors'], ['injuries', 'Injuries'], ['bars', 'Bars'], ['roster', 'Roster'], ['results', 'Results'], ['moves', 'Transactions']];
 
 function renderMenu() {
   const nav = $('#menu-nav');
@@ -1191,7 +1191,7 @@ function renderMenu() {
     if (!teams.length) return '';
     return `<div class="menu-group"><div class="menu-league">${lg}</div>${teams.map((t) => `<details class="menu-team" style="${teamVars(t)}" ${key === t.key ? 'open' : ''}>
       <summary><span class="sw"></span>${esc(t.name)}${isLive(t.key) ? '<span class="live-pip" title="Live"></span>' : ''}</summary>
-      <div class="menu-tabs">${MENU_TABS.map(([tab, label]) => `<a href="${teamPath(t, tab)}">${label}</a>`).join('')}</div>
+      <div class="menu-tabs">${MENU_TABS.filter(([tab]) => tab !== 'bars' || barsFor(state.bars, t.key).length).map(([tab, label]) => `<a href="${teamPath(t, tab)}">${label}</a>`).join('')}</div>
     </details>`).join('')}</div>`;
   }).join('');
   const cur = section === 'college' ? route().article : null;
@@ -1225,6 +1225,7 @@ const TAB_WORDS = {
   roster: ['roster', 'players', 'lineup', 'depth'],
   results: ['results', 'scores', 'score', 'schedule', 'record'],
   moves: ['transactions', 'transaction', 'moves', 'signings', 'signed', 'waived', 'released'],
+  bars: ['bar', 'bars', 'pub', 'pubs'],
 };
 const SECTION_WORDS = { projector: ['futures', 'odds', 'betting', 'bets', 'spread', 'spreads', 'projector', 'projection', 'projections', 'picks', 'lines', 'calculator'], podcasts: ['podcast', 'podcasts', 'pod', 'pods'], videos: ['video', 'videos', 'highlights', 'highlight', 'youtube', 'watch'], rumorsHub: ['rumor', 'rumors', 'trade', 'trades', 'rumours'], newsHub: ['news', 'headlines', 'latest'], about: ['about'], contact: ['contact', 'email'], editorial: ['editorial', 'policy', 'corrections'], touchdowns: ['td', 'tds', 'touchdown', 'touchdowns', 'anytime', 'xtd', 'scorer', 'scorers', 'redzone', 'red zone'] };
 const tokens = (q) => q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
@@ -1245,7 +1246,7 @@ function searchSite(q) {
 
   const pages = [];
   for (const t of teams) {
-    if (tab) pages.push({ t, href: teamPath(t, tab), label: `${t.name} ${MENU_TABS.find(([k]) => k === tab)[1].toLowerCase()}` });
+    if (tab && (tab !== 'bars' || barsFor(state.bars, t.key).length)) pages.push({ t, href: teamPath(t, tab), label: `${t.name} ${MENU_TABS.find(([k]) => k === tab)[1].toLowerCase()}` });
     pages.push({ t, href: teamPath(t), label: `${t.full}`, sub: 'Team page' });
     // One team and no topic: offer its most-used pages too.
     if (!tab && teams.length === 1) for (const k of ['rumors', 'injuries', 'roster']) pages.push({ t, href: teamPath(t, k), label: `${t.name} ${k}` });
