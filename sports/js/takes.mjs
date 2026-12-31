@@ -120,7 +120,7 @@ export function teaserHTML(a, team) {
   return `<article class="panel take">
     <div class="section-title"><span>${a.kind === 'numbers' ? 'By the numbers' : 'Where it stands'}</span>${a.kind === 'numbers' ? '' : `<span class="count">${kindLabel(a)}</span>`}</div>
     <h2><a href="${articlePath(a)}">${esc(a.title)}</a></h2>
-    <p class="take-by">${a.kind === 'numbers' ? esc(a.author) : `By <b>${esc(a.author)}</b>`} · <time datetime="${esc(a.updated)}">${esc(longDate(a.updated))}</time></p>
+    <p class="take-by">${a.kind === 'numbers' ? esc(a.author) : `By <b>${a.author === 'E.A. Garcia' ? `<a href="/about/#ea-garcia" rel="author">${esc(a.author)}</a>` : esc(a.author)}</b>`} · <time datetime="${esc(a.updated)}">${esc(longDate(a.updated))}</time></p>
     <p>${inline(firstText(a))}</p>
     <p class="take-more"><a class="btn-link" href="${articlePath(a)}">Read the full ${a.kind === 'numbers' ? 'breakdown' : a.kind === 'explainer' ? 'story' : 'take'}</a>${all}</p>
   </article>`;
@@ -176,6 +176,6 @@ export function takeHTML(take, { onPage = false } = {}) {
     <p class="take-by">By <b>${esc(take.author)}</b> · <time datetime="${esc(take.updated)}">${esc(date)}</time></p>
     ${take.body.map(bodyItem).join('\n    ')}
     ${onPage ? sourcesHTML(take) : ''}
-    <p class="take-note">${take.kind === 'explainer' ? `Reported by ${esc(take.author)}` : `Opinion by ${esc(take.author)}`}, with AI help on research and drafting. Facts link to their sources.</p>
+    <p class="take-note">${take.kind === 'explainer' ? `Written by ${esc(take.author)}` : `Opinion by ${esc(take.author)}`}, with AI help on research and drafting. Facts link to their sources.</p>
   </article>`;
 }

@@ -205,7 +205,7 @@ function teamLd(t, tab) {
   ];
 }
 
-const ERIC = { '@context': 'https://schema.org', '@type': 'Person', '@id': `${SITE}/about/#eric-g`, name: 'Eric G.', url: `${SITE}/about/#eric-g`, jobTitle: 'Founder and editor', worksFor: { '@id': `${SITE}/#org` } };
+const AUTHOR = { '@context': 'https://schema.org', '@type': 'Person', '@id': `${SITE}/about/#ea-garcia`, name: 'E.A. Garcia', url: `${SITE}/about/#ea-garcia`, jobTitle: 'Founder and editor', worksFor: { '@id': `${SITE}/#org` } };
 const HOME_LD = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, alternateName: ['NY Sports Bar: New York Sports News', 'nysportsbar.com'], url: `${SITE}/`, description: TAGLINE },
   { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', '@id': `${SITE}/#org`, name: SITE_NAME, alternateName: 'NY Sports Bar: New York Sports News', url: `${SITE}/`, logo: `${SITE}/icons/icon-512.png`, email: 'hellonysportsbar@gmail.com',
@@ -314,7 +314,7 @@ async function main() {
   const extraLd = {
     rumorsHub: () => [hubLd(SECTIONS.rumorsHub, 'rumors')],
     newsHub: () => [hubLd(SECTIONS.newsHub)],
-    about: () => [{ '@context': 'https://schema.org', '@type': 'AboutPage', url: `${SITE}/about/`, name: SECTIONS.about.h1, mainEntity: { '@id': `${SITE}/#org` } }, HOME_LD[1], ERIC],
+    about: () => [{ '@context': 'https://schema.org', '@type': 'AboutPage', url: `${SITE}/about/`, name: SECTIONS.about.h1, mainEntity: { '@id': `${SITE}/#org` } }, HOME_LD[1], AUTHOR],
     editorial: () => [{ '@context': 'https://schema.org', '@type': 'WebPage', url: `${SITE}/editorial-policy/`, name: 'Editorial Policy', publisher: { '@id': `${SITE}/#org` } }],
     calculator: () => [app(SECTIONS.calculator.h1, SECTIONS.calculator.description)],
     projector: () => [app(SECTIONS.projector.h1, SECTIONS.projector.description)],
@@ -385,7 +385,7 @@ async function main() {
     const ld = [
       { '@context': 'https://schema.org', '@type': a.kind === 'numbers' ? 'Article' : a.kind === 'explainer' ? 'NewsArticle' : 'OpinionNewsArticle', headline: a.title, description: meta.description,
         datePublished: a.published || a.updated, dateModified: a.updated, image: `${SITE}/og-image.png`,
-        author: a.kind === 'numbers' ? { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` } : a.author === 'NYSB Staff' ? { '@type': 'Organization', name: 'NYSB Staff', url: `${SITE}/about/`, parentOrganization: { '@id': `${SITE}/#org` } } : a.author === 'Eric G.' ? { '@type': 'Person', '@id': ERIC['@id'], name: a.author, url: ERIC.url } : { '@type': 'Person', name: a.author },
+        author: a.kind === 'numbers' ? { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` } : a.author === 'NYSB Staff' ? { '@type': 'Organization', name: 'NYSB Staff', url: `${SITE}/about/`, parentOrganization: { '@id': `${SITE}/#org` } } : a.author === AUTHOR.name ? { '@type': 'Person', '@id': AUTHOR['@id'], name: a.author, url: AUTHOR.url } : { '@type': 'Person', name: a.author },
         publisher: { '@type': 'NewsMediaOrganization', '@id': `${SITE}/#org`, name: SITE_NAME, url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icons/icon-512.png` } },
         mainEntityOfPage: url, ...(t ? { about: { '@type': 'SportsTeam', name: t.full } } : {}) },
       crumbLd([{ name: 'New York Sports', item: `${SITE}/` }, { name: 'Articles', item: SITE + TAKES_PATH }, { name: a.title, item: url }]),

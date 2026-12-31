@@ -125,8 +125,8 @@ export const TRUST = {
         <li><b>Betting tools:</b> the Betting Projector, TD Scorer Odds and Betting Calculator, built on published betting math and shown with their honest track record.</li>
         <li><b>Last Call:</b> a newsletter with the biggest rumors, news, scores and injuries.</li>
       </ul>
-      <h2 id="eric-g">Who's behind it</h2>
-      <p><b>Eric G.</b> is the founder and editor of NY Sports Bar and writes its articles. He's a New York sports fan and a designer with 12 years of experience across multiple industries, and he designed and built the site.</p>
+      <h2 id="ea-garcia">Who's behind it</h2>
+      <p><b>E.A. Garcia</b> is the founder and editor of NY Sports Bar and writes its articles. He's a New York sports fan and a designer with 12 years of experience across multiple industries, and he designed and built the site.</p>
       <h2>Independent</h2>
       <p>We're not affiliated with any team, league, sportsbook or media company, and we don't take bets. Logos and team names belong to their owners.</p>
       <p>Read our <a href="/editorial-policy/">editorial policy</a> or <a href="/contact/">contact us</a>.</p>
