@@ -16,10 +16,10 @@ import { projectorPageHTML } from '../sports/js/projector.mjs';
 import { videosPageHTML } from '../sports/js/videos.mjs';
 import { calculatorPageHTML } from '../sports/js/calculator.mjs';
 import { touchdownsPageHTML } from '../sports/js/touchdowns.mjs';
-import { rumorsHubHTML, newsHubHTML, TRUST, teamRumorsKey, teamRumorsFAQ, teamInjuryKey, teamInjuryFAQ, teamFaqHTML } from '../sports/js/hubs.mjs';
+import { rumorsHubHTML, newsHubHTML, TRUST, teamRumorsKey, teamRumorsFAQ, teamInjuryKey, teamInjuryFAQ, teamFaqHTML, gameInjuriesHTML } from '../sports/js/hubs.mjs';
 import { gradeBadge } from '../sports/js/sources.mjs';
 import { injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from '../sports/js/takes.mjs';
-import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, MOVED, teamPath, teamMeta, homeMeta } from '../sports/js/seo.mjs';
+import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, MOVED, teamPath, teamMeta, teamPageMeta, homeMeta } from '../sports/js/seo.mjs';
 import { betResults, resultsRecord } from '../sports/js/espn.mjs';
 import { navHTML } from '../sports/js/nav.mjs';
 import { COLLEGE_PATH, COLLEGE_META, collegePath, collegeTeamMeta, collegeHubHTML, collegeTeamHTML, collegeTeamLd, STATES } from '../sports/js/college.mjs';
@@ -101,7 +101,7 @@ function teamBody(t, tab, feed, articles = [], notes = {}) {
     body = `${teamRumorsKey(feed.news, t)}${teaserHTML(latestFor(articles, t.key), t)}<h2>${esc(t.name)} trade and signing rumors</h2>${storyList(news.filter((n) => n.isRumor), 30, true)}<p>Rumors are unconfirmed reports from the outlets linked. <a href="/editorial-policy/#grades">How we grade sources</a>.</p>${teamFaqHTML(teamRumorsFAQ(feed.news, t))}`;
   } else if (tab === 'injuries') {
     const hurt = (info.roster || []).filter((p) => p.status && !/^active$/i.test(p.status));
-    body = `${teamInjuryKey(info, feed.news, t)}${injuryNotesHTML(notes[t.key], t.name)}<h2>${esc(t.name)} injury report</h2>${hurt.length
+    body = `${gameInjuriesHTML(info, t)}${teamInjuryKey(info, feed.news, t)}${injuryNotesHTML(notes[t.key], t.name)}<h2>${esc(t.name)} injury report</h2>${hurt.length
       ? `<ul class="seo-list">${hurt.map((p) => `<li>${esc(p.name)} (${esc(p.pos)}) — ${esc(p.status)}</li>`).join('')}</ul>`
       : '<p>No players currently listed with an injury designation.</p>'}
       <h2>${esc(t.name)} injury news</h2>${storyList(news.filter((n) => n.isInjury), 20)}${teamFaqHTML(teamInjuryFAQ(info, t))}`;
@@ -242,7 +242,7 @@ function fill(template, { headHtml, top, body, links, version }) {
 }
 
 // Google only trusts sitemap dates that match real changes, so each page gets the date of the newest item it
-// shows. Pages whose changes carry no date (injury statuses, odds, projections) get none.
+// shows. Pages whose changes carry no date (odds, projections) get none.
 function newest(items, field) {
   const times = (items || []).map((x) => Date.parse(x[field])).filter((d) => d <= Date.now());
   return times.length ? new Date(Math.max(...times)).toISOString() : '';
@@ -254,6 +254,7 @@ function teamLastmod(t, tab, feed, articles = []) {
   const moves = (feed.moves || []).filter((m) => m.team === t.key);
   if (tab === 'news') return newest(news, 'published');
   if (tab === 'rumors') return newest([...news.filter((n) => n.isRumor), ...(tease ? [{ published: `${tease.updated}T12:00:00Z` }] : [])], 'published');
+  if (tab === 'injuries') return newest([...news.filter((n) => n.isInjury), { published: feed.teams?.[t.key]?.gameInjuries?.changedAt }], 'published');
   if (tab === 'results') return newest(feed.teams?.[t.key]?.results, 'date');
   if (tab === 'articles') return newest(articles.filter((a) => a.team === t.key).map((a) => ({ published: `${a.updated}T12:00:00Z` })), 'published');
   if (tab === 'roster') return newest(moves, 'date');
@@ -339,7 +340,7 @@ async function main() {
       const p = teamPath(t, tab);
       const noindex = !INDEXED_TABS.includes(tab) && !(tab === 'articles' && articles.some((a) => a.team === t.key));
       const html = fill(template, {
-        headHtml: head({ ...teamMeta(t, tab), url: SITE + p, noindex, ld: teamLd(t, tab) }),
+        headHtml: head({ ...teamPageMeta(t, tab, feed.teams?.[t.key]), url: SITE + p, noindex, ld: teamLd(t, tab) }),
         ...teamBody(t, tab, feed, articles, notes),
         links,
         version,

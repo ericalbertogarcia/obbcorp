@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { ESPN, espnRoster, espnNews, gameSummary, parseOdds } from '../sports/js/espn.mjs';
 import { college } from './college.mjs';
+import { gameInjuries } from './game-injuries.mjs';
 import {
   classify, flattenReporters, buildXQueries, xSearchUrl, parseXSearch,
   bskyFeedUrl, parseBskyFeed, teamsForPost, mergePosts,
@@ -798,6 +799,8 @@ async function main() {
       if (team.feeds.includes(url)) teamArticles.push(...bylinePosts(items, team.key));
     }
   }));
+
+  await attempt('game injuries', () => gameInjuries(teams, teamOut, prev.teams, { fetchJSON, attempt }));
 
   // Merge, tag, dedupe news. Previous items are kept so stories persist between runs.
   const cutoff = Date.now() - NEWS_MAX_AGE_DAYS * 864e5;

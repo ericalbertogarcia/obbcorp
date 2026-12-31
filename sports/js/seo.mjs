@@ -115,3 +115,24 @@ export function teamMeta(t, tab = 'news', year = new Date().getFullYear()) {
   }[tab] || [];
   return { title: `${m[0]} | ${SITE_NAME}`, h1: m[1], description: m[2] };
 }
+
+// "Minnesota Vikings" → "Vikings", keeping two-word nicknames whole.
+export const nickname = (full = '') => full.match(/(Red Wings|Maple Leafs|Blue Jackets|Golden Knights|Trail Blazers|Red Sox|White Sox|Blue Jays|Hockey Club|\S+)$/)?.[1] || full;
+
+// The upcoming game's injury report, or null when there isn't one (off day, offseason, or the game is over).
+export function upcomingInjuries(info) {
+  const g = info?.nextGame, r = info?.gameInjuries;
+  if (!g || !r || g.state === 'post' || String(r.gameId) !== String(g.id) || Date.parse(g.date) < Date.now() - 864e5) return null;
+  return { g, r };
+}
+
+// Before a game, the injuries page's title and description name the opponent and date.
+export function teamPageMeta(t, tab, info) {
+  const m = teamMeta(t, tab);
+  const up = tab === 'injuries' && upcomingInjuries(info);
+  if (!up) return m;
+  const opp = nickname(up.g.opponent);
+  const day = new Date(up.g.date).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+  return { ...m, title: `${t.full} Injury Report vs ${opp} (${day}) | ${SITE_NAME}`,
+    description: `${t.name} vs ${opp} injury report for ${day}: who's out, doubtful and questionable for both teams, plus every status change leading up to the game.` };
+}

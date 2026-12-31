@@ -1168,3 +1168,16 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
   .hm-take h3 { font-size: 23px; }
   .hm-all-takes { display: block; }
 }
+
+/* Game injury report (team Injuries pages, in the days before a game) */
+.game-inj { padding: 16px 18px; border-left: 4px solid var(--bad); }
+.game-inj h2 { font-family: var(--cond); font-size: 26px; letter-spacing: .5px; margin: 0 0 4px; }
+.game-inj h3 { font-family: var(--cond); font-size: 19px; margin: 18px 0 4px; }
+.game-inj .hub-meta { margin: 0; }
+.game-inj table + h3 { margin-top: 24px; }
+.game-inj > p:last-child { margin-top: 14px; }
+.gi-table .pos { color: var(--muted); font-size: 13px; }
+.gi-table .gi-out { color: #ff7d8a; font-weight: 600; }
+.gi-table .gi-maybe { color: #f5b301; font-weight: 600; }
+.gi-changes { margin: 0; padding-left: 18px; line-height: 1.55; }
+@media (max-width: 520px) { .gi-table th, .gi-table td { padding: 6px 4px; font-size: 13px; } }

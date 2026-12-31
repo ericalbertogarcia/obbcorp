@@ -5,14 +5,14 @@ import { episodesFor, episodeListHTML, podcastsPageHTML } from './podcasts.mjs';
 import { projectorPageHTML } from './projector.mjs';
 import { calculatorPageHTML, initCalculator } from './calculator.mjs';
 import { touchdownsPageHTML } from './touchdowns.mjs';
-import { rumorsHubHTML, newsHubHTML, TRUST, teamRumorsKey, teamRumorsFAQ, teamInjuryKey, teamInjuryFAQ, teamFaqHTML } from './hubs.mjs';
+import { rumorsHubHTML, newsHubHTML, TRUST, teamRumorsKey, teamRumorsFAQ, teamInjuryKey, teamInjuryFAQ, teamFaqHTML, gameInjuriesHTML } from './hubs.mjs';
 import { gradeBadge } from './sources.mjs';
 import { videosFor, mixTeams, videoGridHTML, videosPageHTML, playVideo } from './videos.mjs';
 import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH, articleListHTML } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
 import { COLLEGE_PATH, COLLEGE_META, collegePath, collegeTeamMeta, collegeHubHTML, collegeTeamHTML } from './college.mjs';
 import { navHTML } from './nav.mjs';
-import { teamPath, parsePath, teamMeta, homeMeta, SECTIONS, MOVED } from './seo.mjs';
+import { teamPath, parsePath, teamPageMeta, homeMeta, SECTIONS, MOVED } from './seo.mjs';
 
 const FEED_REFRESH_MS = 5 * 60 * 1000;
 const SCORES_REFRESH_MS = 30 * 1000;
@@ -1035,7 +1035,7 @@ function renderTeam(key, tab) {
   const body = {
     game: () => gameTabHTML(key),
     insiders: () => `<div class="layout"><section>${insidersPanel(key, 60)}</section><aside class="stack"><div class="panel"><div class="section-title"><span>Who we follow</span></div>${reporterDirectory(key)}</div></aside></div>`,
-    injuries: () => teamInjuryKey(state.feed.teams?.[key], state.feed.news, t) + injuriesTabHTML(key) + teamFaqHTML(teamInjuryFAQ(state.feed.teams?.[key], t)),
+    injuries: () => gameInjuriesHTML(state.feed.teams?.[key], t) + teamInjuryKey(state.feed.teams?.[key], state.feed.news, t) + injuriesTabHTML(key) + teamFaqHTML(teamInjuryFAQ(state.feed.teams?.[key], t)),
     rumors: () => {
       const take = teaserHTML(latestFor(state.articles, key), t);
       const list = rumorListHTML(rumorItems(key));
@@ -1076,7 +1076,7 @@ function pageMeta(key, tab, section) {
     return a ? articleMeta(a, state.byKey[a.team]) : TAKES_META;
   }
   if (section === 'college') { const t = collegeTeam(); return t ? collegeTeamMeta(t) : COLLEGE_META; }
-  return section ? SECTIONS[section] : key ? teamMeta(state.byKey[key], tab) : homeMeta(state.teams);
+  return section ? SECTIONS[section] : key ? teamPageMeta(state.byKey[key], tab, state.feed?.teams?.[key]) : homeMeta(state.teams);
 }
 
 function renderSeoHead(key, tab, section) {
