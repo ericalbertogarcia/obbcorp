@@ -1,5 +1,213 @@
 [
   {
+    "slug": "giants-no-pro-bowlers-2027-jevon-holland-abdul-carter-snubs",
+    "team": "nyg",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "author": "E.A. Garcia",
+    "title": "First place, zero Pro Bowlers: Jevon Holland and Abdul Carter got robbed",
+    "description": "No Giants made the 2027 Pro Bowl, even though they lead the NFC East. How it happened, and how Jevon Holland, Abdul Carter, Isaiah Likely and Arvell Reese compare with the players who got in.",
+    "body": [
+      "The Giants are in first place in the NFC East, and not one of their players [made the Pro Bowl](https://heavy.com/sports/nfl/new-york-giants/first-place-zero-players-pro-bowl/). The rosters came out Wednesday night. Seven teams were shut out, and the Giants were one of them.",
+      "**My take:** Jevon Holland and Abdul Carter got robbed. Isaiah Likely has a case, too, and so does Arvell Reese.",
+      "## How does a first-place team get zero?",
+      "- **The spots are limited.** Each conference gets 44 players. The NFC took [two inside linebackers, two tight ends and three outside linebackers](https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/pro-bowl-rosters-announced-49ers-lead-with-10-players).\n- **There are no replacements this year.** Players used to get in when someone ahead of them dropped out. Now the [88 names are final](https://www.nfl.com/news/2027-pro-bowl-vote-now-open).\n- **Close doesn't count.** Fans, players and coaches each get [a third of the vote](https://www.nfl.com/news/2027-pro-bowl-vote-now-open). In the fan vote on December 22, Holland and Reese were [third at their positions and Likely was fourth](https://x.com/JordanRaanan/status/2135426038423519414). The two linebackers ahead of Reese, [Fred Warner and Nate Landman](https://sports.yahoo.com/nfl/articles/giants-fans-busy-voting-players-190854469.html), are the two who made it.\n- **The team's numbers don't jump out.** The Giants are [21st in scoring and 20th in points allowed](https://www.pro-football-reference.com/teams/nyg/2026.htm). They've won by spreading it around, and that doesn't win a popularity vote.",
+      "This has happened to the Giants before, but in bad years. They were shut out when the rosters were announced in [2021](https://www.nj.com/giants/2021/12/giants-jets-shut-out-in-pro-bowl-selections.html), when they were 4-10, and in [2019](https://www.foxnews.com/sports/pro-bowl-rosters-giants-dolphins-players), when they were 3-11. This team is 8-6-1.",
+      "## Jevon Holland",
+      {
+        "table": {
+          "caption": "Holland vs. the NFC safeties who made it",
+          "head": [
+            "Player",
+            "INT",
+            "PD",
+            "FF",
+            "Tkl",
+            "Sacks"
+          ],
+          "rows": [
+            [
+              "Jevon Holland, NYG",
+              "5",
+              "9",
+              "3",
+              "78",
+              "1"
+            ],
+            [
+              "Xavier McKinney, GB",
+              "8",
+              "10",
+              "0",
+              "69",
+              "1"
+            ],
+            [
+              "Budda Baker, ARI",
+              "1",
+              "4",
+              "1",
+              "107",
+              "3.5"
+            ],
+            [
+              "Nick Emmanwori, SEA",
+              "1",
+              "6",
+              "0",
+              "62",
+              "2"
+            ]
+          ],
+          "note": "INT = interceptions, PD = passes defended, FF = forced fumbles, Tkl = tackles. Through Week 16. Source: [Pro Football Reference](https://www.pro-football-reference.com/years/2026/defense.htm).",
+          "hl": 0
+        }
+      },
+      "McKinney, the former Giant, earned it. Nobody has more interceptions. But Holland has five interceptions and three forced fumbles in 14 games. Baker and Emmanwori have three of those plays combined.",
+      "Baker does more near the line, and his tackles and sacks show it. I still don't see the case for Emmanwori over Holland.",
+      "## Abdul Carter",
+      {
+        "table": {
+          "caption": "Carter vs. the NFC outside linebackers who made it",
+          "head": [
+            "Player",
+            "G",
+            "Sacks",
+            "Hits",
+            "TFL",
+            "FF"
+          ],
+          "rows": [
+            [
+              "Abdul Carter, NYG",
+              "14",
+              "6",
+              "21",
+              "8",
+              "3"
+            ],
+            [
+              "Andrew Van Ginkel, MIN",
+              "12",
+              "10",
+              "20",
+              "10",
+              "3"
+            ],
+            [
+              "Dallas Turner, MIN",
+              "15",
+              "9.5",
+              "28",
+              "8",
+              "2"
+            ],
+            [
+              "Myles Garrett, LAR",
+              "8",
+              "5",
+              "6",
+              "7",
+              "3"
+            ]
+          ],
+          "note": "G = games, Hits = times he hit the quarterback, TFL = tackles for loss, FF = forced fumbles. Through Week 16. Source: [Pro Football Reference](https://www.pro-football-reference.com/years/2026/defense.htm).",
+          "hl": 0
+        }
+      },
+      "I have no problem with the two Vikings. The problem is Garrett. He's a great player, but he [missed seven games](https://www.espn.com/nfl/story/_/id/50912722/2027-nfl-pro-bowl-rosters-afc-nfc-top-players) with a knee injury. Carter has more sacks and more than three times as many quarterback hits.",
+      "To be fair, Carter wasn't next in line on sacks alone. Seven NFC outside linebackers have [more than his six](https://www.pro-football-reference.com/years/2026/defense.htm). But only Turner has more quarterback hits, and a spot that went to someone who played eight games should have gone to someone who played all year.",
+      "## Isaiah Likely",
+      {
+        "table": {
+          "caption": "Likely vs. the NFC tight ends who made it",
+          "head": [
+            "Player",
+            "Catches",
+            "Yards",
+            "TDs"
+          ],
+          "rows": [
+            [
+              "Isaiah Likely, NYG",
+              "80",
+              "879",
+              "10"
+            ],
+            [
+              "Trey McBride, ARI",
+              "104",
+              "913",
+              "7"
+            ],
+            [
+              "George Kittle, SF",
+              "61",
+              "789",
+              "11"
+            ]
+          ],
+          "note": "Through Week 16. Source: [Pro Football Reference](https://www.pro-football-reference.com/years/2026/receiving.htm).",
+          "hl": 0
+        }
+      },
+      "This one is closer. Likely is second among NFC tight ends in catches, yards and touchdowns. McBride leads in the first two and Kittle leads in the third, so they each had something to point to. Likely has 19 more catches and 90 more yards than Kittle. Kittle has one more touchdown and a much bigger name.",
+      "## Don't forget Arvell Reese",
+      "Reese might have the best argument of anyone. He has [131 tackles, 5.5 sacks and two interceptions](https://www.pro-football-reference.com/years/2026/defense.htm). Landman, who got the second spot, has 98 tackles, no sacks and no interceptions, though he has forced five fumbles. I wrote more about [Reese's rookie season here](/takes/arvell-reese-rookie-season-giants-linebackers-history/).",
+      "Only one rookie in the league made it: [Jets edge rusher David Bailey](https://www.tsn.ca/nfl/article/2027-pro-bowl-rosters-for-afc-nfc-which-of-the-nfls-top-players-made-it-n1-50912722/), with 13 sacks.",
+      "## So were they robbed?",
+      "One snub is a coin flip. Four players with a real case and nobody getting in says more about the vote than the players. Names and reputations carry a lot of weight, and this is a young team that hasn't won in a while.",
+      "The good news is that there's a better way to answer it. The Giants [clinch the division](/takes/giants-vs-cowboys-week-17-2026-odds-stats-touchdown-scorers/) Sunday with a win in Dallas and a Washington loss or tie. I'd take that over a Pro Bowl patch."
+    ],
+    "cite": {
+      "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/pro-bowl-rosters-announced-49ers-lead-with-10-players": {
+        "title": "Pro Bowl Rosters Announced: 49ers Lead with 10 Players",
+        "pub": "NBC Sports"
+      },
+      "https://heavy.com/sports/nfl/new-york-giants/first-place-zero-players-pro-bowl/": {
+        "title": "First-Place New York Giants Shut Out of NFC Pro Bowl Roster",
+        "pub": "Heavy"
+      },
+      "https://www.nfl.com/news/2027-pro-bowl-vote-now-open": {
+        "title": "2027 Pro Bowl Vote Now Open",
+        "pub": "NFL.com"
+      },
+      "https://x.com/JordanRaanan/status/2135426038423519414": {
+        "title": "Giants in the Top 10 at Their Respective Positions in Pro Bowl Voting",
+        "pub": "Jordan Raanan on X"
+      },
+      "https://sports.yahoo.com/nfl/articles/giants-fans-busy-voting-players-190854469.html": {
+        "title": "Giants Fans Need to Get Busy Voting Their Players to the Pro Bowl",
+        "pub": "Yahoo Sports"
+      },
+      "https://www.pro-football-reference.com/years/2026/defense.htm": {
+        "title": "2026 NFL Defense"
+      },
+      "https://www.pro-football-reference.com/years/2026/receiving.htm": {
+        "title": "2026 NFL Receiving"
+      },
+      "https://www.pro-football-reference.com/teams/nyg/2026.htm": {
+        "title": "2026 New York Giants Rosters, Stats, Schedule"
+      },
+      "https://www.espn.com/nfl/story/_/id/50912722/2027-nfl-pro-bowl-rosters-afc-nfc-top-players": {
+        "title": "The 2027 Pro Bowl Rosters",
+        "pub": "ESPN"
+      },
+      "https://www.nj.com/giants/2021/12/giants-jets-shut-out-in-pro-bowl-selections.html": {
+        "title": "Giants, Jets Shut Out from All-Star Rosters",
+        "pub": "NJ.com"
+      },
+      "https://www.foxnews.com/sports/pro-bowl-rosters-giants-dolphins-players": {
+        "title": "Pro Bowl Rosters: No Giants or Dolphins Players",
+        "pub": "Fox News"
+      },
+      "https://www.tsn.ca/nfl/article/2027-pro-bowl-rosters-for-afc-nfc-which-of-the-nfls-top-players-made-it-n1-50912722/": {
+        "title": "2027 Pro Bowl Rosters for AFC, NFC",
+        "pub": "TSN"
+      }
+    }
+  },
+  {
     "slug": "giants-vs-cowboys-week-17-2026-odds-stats-touchdown-scorers",
     "team": "nyg",
     "kind": "explainer",
