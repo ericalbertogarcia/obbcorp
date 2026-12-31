@@ -24,7 +24,7 @@ function list(items, limit) {
   </li>`).join('')}</ul>`;
 }
 
-const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const plural = (n, w) => `${n} ${n === 1 ? w : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`}`;
 
 // ── New York Sports Rumors ──
 export function rumorsHubFAQ(news, teams) {
