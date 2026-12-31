@@ -8,6 +8,7 @@ import { touchdownsPageHTML } from './touchdowns.mjs';
 import { rumorsHubHTML, newsHubHTML, TRUST, teamRumorsKey, teamRumorsFAQ, teamInjuryKey, teamInjuryFAQ, teamFaqHTML, gameInjuriesHTML } from './hubs.mjs';
 import { gradeBadge } from './sources.mjs';
 import { videosFor, mixTeams, videoGridHTML, videosPageHTML, playVideo } from './videos.mjs';
+import { barsHTML, barsTeaserHTML, barsFor } from './bars.mjs';
 import { takeHTML, injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH, articleListHTML } from './takes.mjs';
 import { pollHTML, loadPoll, sendVote } from './poll.mjs';
 import { COLLEGE_PATH, COLLEGE_META, collegePath, collegeTeamMeta, collegeHubHTML, collegeTeamHTML } from './college.mjs';
@@ -1035,7 +1036,7 @@ function renderTeam(key, tab) {
   const body = {
     game: () => gameTabHTML(key),
     insiders: () => `<div class="layout"><section>${insidersPanel(key, 60)}</section><aside class="stack"><div class="panel"><div class="section-title"><span>Who we follow</span></div>${reporterDirectory(key)}</div></aside></div>`,
-    injuries: () => gameInjuriesHTML(state.feed.teams?.[key], t) + teamInjuryKey(state.feed.teams?.[key], state.feed.news, t) + injuriesTabHTML(key) + teamFaqHTML(teamInjuryFAQ(state.feed.teams?.[key], t)),
+    injuries: () => gameInjuriesHTML(state.feed.teams?.[key], t) + teamInjuryKey(state.feed.teams?.[key], state.feed.news, t) + injuriesTabHTML(key) + (gameInjuriesHTML(state.feed.teams?.[key], t) ? barsTeaserHTML(state.bars, t) : '') + teamFaqHTML(teamInjuryFAQ(state.feed.teams?.[key], t)),
     rumors: () => {
       const take = teaserHTML(latestFor(state.articles, key), t);
       const list = rumorListHTML(rumorItems(key));
@@ -1049,9 +1050,12 @@ function renderTeam(key, tab) {
     },
     moves: () => `<div class="panel">${movesHTML(moves)}</div>`,
     roster: () => rosterHTML(key),
+    bars: () => barsHTML(state.bars, t, { nextGame: next }),
   }[tab]?.() ?? newsSection(key);
   const gameLabel = live?.state === 'in' ? '<span class="live-pip"></span>Live' : live?.state === 'post' ? 'Game recap' : 'Game';
-  const tabs = { game: gameLabel, results: 'Results', news: 'News', articles: 'Articles', insiders: 'Insiders', rumors: 'Trade Rumors', injuries: 'Injuries', moves: `Roster Moves (${moves.length})`, roster: 'Roster' };
+  const tabs = { game: gameLabel, results: 'Results', news: 'News', articles: 'Articles', insiders: 'Insiders', rumors: 'Trade Rumors', injuries: 'Injuries', bars: 'Bars to Watch', moves: `Roster Moves (${moves.length})`, roster: 'Roster' };
+  // Teams without a confirmed bar don't get the tab.
+  if (!barsFor(state.bars, key).length) delete tabs.bars;
   return `<div style="${teamVars(t)}">
     <section class="team-hero">
       <div class="team-hero-top">${logoHTML(t, info)}
@@ -1414,7 +1418,7 @@ function every(ms, fn) {
 }
 
 async function init() {
-  const [teams, reporters, config, articles, injuryNotes, polls, collegeTeams] = await Promise.all([
+  const [teams, reporters, config, articles, injuryNotes, polls, collegeTeams, bars] = await Promise.all([
     getJSON('/data/teams.json'),
     getJSON('/data/reporters.json').catch(() => ({})),
     getJSON('/data/config.json').catch(() => ({})),
@@ -1422,6 +1426,7 @@ async function init() {
     getJSON('/data/injury-notes.json').catch(() => ({})),
     getJSON('/data/polls.json').catch(() => ({})),
     getJSON('/data/college-teams.json').catch(() => []),
+    getJSON('/data/bars.json').catch(() => null),
   ]);
   state.teams = teams;
   state.byKey = Object.fromEntries(teams.map((t) => [t.key, t]));
@@ -1430,6 +1435,7 @@ async function init() {
   state.config = config;
   state.articles = Array.isArray(articles) ? articles : [];
   state.injuryNotes = injuryNotes;
+  state.bars = bars;
   state.polls = polls;
   state.collegeTeams = Array.isArray(collegeTeams) ? collegeTeams : [];
   state.scoring = store.get('scoring') || 'ppr';

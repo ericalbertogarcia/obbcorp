@@ -17,6 +17,7 @@ import { videosPageHTML } from '../sports/js/videos.mjs';
 import { calculatorPageHTML } from '../sports/js/calculator.mjs';
 import { touchdownsPageHTML } from '../sports/js/touchdowns.mjs';
 import { rumorsHubHTML, newsHubHTML, TRUST, teamRumorsKey, teamRumorsFAQ, teamInjuryKey, teamInjuryFAQ, teamFaqHTML, gameInjuriesHTML } from '../sports/js/hubs.mjs';
+import { barsHTML, barsTeaserHTML, barsFor, MIN_INDEXED_BARS } from '../sports/js/bars.mjs';
 import { gradeBadge } from '../sports/js/sources.mjs';
 import { injuryNotesHTML, teaserHTML, latestFor, takesIndexHTML, articlePageHTML, articleMeta, articlePath, TAKES_META, TAKES_PATH } from '../sports/js/takes.mjs';
 import { SITE_NAME, TAGLINE, TAB_PATHS, INDEXED_TABS, SECTIONS, MOVED, teamPath, teamMeta, teamPageMeta, homeMeta } from '../sports/js/seo.mjs';
@@ -75,7 +76,7 @@ function intro(t, info) {
   return `<p>Follow every ${esc(t.full)} story in one place. ${SITE_NAME} tracks ${esc(t.name)} news from beat reporters, ESPN and the New York papers, plus trade rumors, injury updates, roster moves, live scores and betting odds, refreshed every few minutes.${rec}</p>`;
 }
 
-function teamBody(t, tab, feed, articles = [], notes = {}) {
+function teamBody(t, tab, feed, articles = [], notes = {}, bars = null) {
   const info = feed.teams?.[t.key] || {};
   const news = (feed.news || []).filter((n) => n.teams?.includes(t.key));
   const meta = teamMeta(t, tab);
@@ -104,7 +105,7 @@ function teamBody(t, tab, feed, articles = [], notes = {}) {
     body = `${gameInjuriesHTML(info, t)}${teamInjuryKey(info, feed.news, t)}${injuryNotesHTML(notes[t.key], t.name)}<h2>${esc(t.name)} injury report</h2>${hurt.length
       ? `<ul class="seo-list">${hurt.map((p) => `<li>${esc(p.name)} (${esc(p.pos)}) — ${esc(p.status)}</li>`).join('')}</ul>`
       : '<p>No players currently listed with an injury designation.</p>'}
-      <h2>${esc(t.name)} injury news</h2>${storyList(news.filter((n) => n.isInjury), 20)}${teamFaqHTML(teamInjuryFAQ(info, t))}`;
+      <h2>${esc(t.name)} injury news</h2>${storyList(news.filter((n) => n.isInjury), 20)}${gameInjuriesHTML(info, t) ? barsTeaserHTML(bars, t) : ''}${teamFaqHTML(teamInjuryFAQ(info, t))}`;
   } else if (tab === 'roster') {
     const roster = info.roster || [];
     body = `<h2>${esc(t.full)} roster</h2>${roster.length
@@ -119,6 +120,8 @@ function teamBody(t, tab, feed, articles = [], notes = {}) {
       ? `<ul class="seo-list">${moves.slice(0, 30).map((m) => `<li>${esc(m.description)} <span class="meta">${esc(m.type)} · <time datetime="${esc(m.date)}">${esc(fmtDate(m.date))}</time></span></li>`).join('')}</ul>`
       : '<p>No official transactions in the last few weeks.</p>'}
       <h2>Reported ${esc(t.name)} moves</h2>${storyList(reported, 20)}`;
+  } else if (tab === 'bars') {
+    body = barsHTML(bars, t, info);
   } else if (tab === 'articles') {
     const list = articles.filter((a) => a.team === t.key).sort((x, y) => (y.updated || '').localeCompare(x.updated || ''));
     body = `<h2>${esc(t.name)} articles</h2>${list.length ? `<ul class="seo-list">${list.map((a) => `<li><a href="/takes/${esc(a.slug)}/">${esc(a.title)}</a> <span class="meta">${esc(a.author)} · <time datetime="${esc(a.updated)}">${esc(fmtDate(`${a.updated}T12:00:00Z`))}</time></span></li>`).join('')}</ul>` : `<p>No ${esc(t.name)} articles yet. <a href="/takes/">See all NYSB articles</a>.</p>`}`;
@@ -157,11 +160,11 @@ function futuresBody(teams, feed) {
     <p>Betting odds are for information only. 21+ and physically in NY or NJ to bet. Gambling problem? NY: call 1-877-8-HOPENY or text HOPENY (467369). NJ: call 1-800-GAMBLER.</p></article>`;
 }
 
-function footerLinks(teams, college = []) {
+function footerLinks(teams, college = [], bars = null) {
   const COLLEGE_FOOTER = college.filter((t) => t.tier === 1).map((t) => `<li><a href="/college-basketball/${t.slug}/">${esc(t.name)} basketball: schedule, scores and news</a></li>`).join('');
   return `<h2>New York teams</h2><ul>${teams.map((t) => `<li><a href="${teamPath(t)}">${esc(t.full)}</a>
     <a href="${teamPath(t, 'rumors')}">Rumors</a> <a href="${teamPath(t, 'injuries')}">Injuries</a> <a href="${teamPath(t, 'roster')}">Roster</a>
-    <a href="${teamPath(t, 'moves')}">Transactions</a> <a href="${teamPath(t, 'results')}">Results</a></li>`).join('')}
+    <a href="${teamPath(t, 'moves')}">Transactions</a> <a href="${teamPath(t, 'results')}">Results</a>${barsFor(bars, t.key).length ? ` <a href="${teamPath(t, 'bars')}">Bars</a>` : ''}</li>`).join('')}
     <li><a href="${TAKES_PATH}">Articles: analysis and opinion</a></li>
     <li><a href="/college-basketball/">Tri-State College Basketball: NY, NJ and CT teams</a></li>
     ${COLLEGE_FOOTER}
@@ -274,7 +277,8 @@ async function main() {
   const feed = JSON.parse(await readFile(path.join(SRC, 'data', 'feed.json'), 'utf8'));
   const articles = JSON.parse(await readFile(path.join(SRC, 'data', 'articles.json'), 'utf8'));
   const notes = JSON.parse(await readFile(path.join(SRC, 'data', 'injury-notes.json'), 'utf8'));
-  const links = footerLinks(teams, collegeTeamsForNav);
+  const bars = JSON.parse(await readFile(path.join(SRC, 'data', 'bars.json'), 'utf8'));
+  const links = footerLinks(teams, collegeTeamsForNav, bars);
 
   await rm(OUT, { recursive: true, force: true });
   await cp(SRC, OUT, { recursive: true });
@@ -338,16 +342,16 @@ async function main() {
   for (const t of teams) {
     for (const tab of Object.keys(TAB_PATHS)) {
       const p = teamPath(t, tab);
-      const noindex = !INDEXED_TABS.includes(tab) && !(tab === 'articles' && articles.some((a) => a.team === t.key));
+      const noindex = !INDEXED_TABS.includes(tab) && !(tab === 'articles' && articles.some((a) => a.team === t.key)) && !(tab === 'bars' && barsFor(bars, t.key).length >= MIN_INDEXED_BARS);
       const html = fill(template, {
         headHtml: head({ ...teamPageMeta(t, tab, feed.teams?.[t.key]), url: SITE + p, noindex, ld: teamLd(t, tab) }),
-        ...teamBody(t, tab, feed, articles, notes),
+        ...teamBody(t, tab, feed, articles, notes, bars),
         links,
         version,
       });
       await mkdir(path.join(OUT, p), { recursive: true });
       await writeFile(path.join(OUT, p, 'index.html'), html);
-      if (!noindex) pages.push({ loc: SITE + p, lastmod: teamLastmod(t, tab, feed, articles) });
+      if (!noindex) pages.push({ loc: SITE + p, lastmod: tab === 'bars' ? `${bars.checked}T12:00:00Z` : teamLastmod(t, tab, feed, articles) });
     }
   }
 

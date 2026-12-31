@@ -1,0 +1,456 @@
+{
+  "checked": "2026-12-30",
+  "teams": {
+    "nyg": [
+      {
+        "name": "3 Sheets Saloon",
+        "address": "134 W 3rd St, New York, NY 10012",
+        "area": "Greenwich Village, Manhattan",
+        "type": "official",
+        "note": "On the Giants Bar Network; hosted a team watch party in October 2026.",
+        "url": "https://www.3sheetsnyc.com/hours-and-location/",
+        "source": "https://www.giants.com/barnetwork",
+        "sourceName": "New York Giants"
+      },
+      {
+        "name": "Pig Beach BBQ",
+        "address": "35-37 36th St, Astoria, NY 11106",
+        "area": "Astoria, Queens",
+        "type": "official",
+        "note": "On the Giants Bar Network; its site lists it closed Mondays.",
+        "url": "https://www.pigbeachbbq.com/location/pig-beach-queens-ny/",
+        "source": "https://www.giants.com/barnetwork",
+        "sourceName": "New York Giants"
+      },
+      {
+        "name": "Cobblestones Pub & Biergarten",
+        "address": "117-18 Queens Blvd, Forest Hills, NY 11375",
+        "area": "Forest Hills, Queens",
+        "type": "official",
+        "note": "Forest Hills pub on the Giants Bar Network.",
+        "url": "https://cobblestonespub.com/",
+        "source": "https://www.giants.com/barnetwork",
+        "sourceName": "New York Giants"
+      },
+      {
+        "name": "HK Kitchen & Draft House",
+        "address": "3599 E Tremont Ave, Bronx, NY 10465",
+        "area": "Throgs Neck, Bronx",
+        "type": "official",
+        "note": "On the Giants Bar Network; hosted a team watch party in November 2026.",
+        "url": "",
+        "source": "https://www.giants.com/barnetwork",
+        "sourceName": "New York Giants"
+      },
+      {
+        "name": "Bull Smith's Tavern",
+        "address": "155 W Main St, Smithtown, NY 11787",
+        "area": "Smithtown, Long Island",
+        "type": "official",
+        "note": "Suffolk County tavern on the Giants Bar Network.",
+        "url": "https://www.bullsmithstavern.com/calendar",
+        "source": "https://www.giants.com/barnetwork",
+        "sourceName": "New York Giants"
+      },
+      {
+        "name": "Redd's Restaurant & Biergarten",
+        "address": "317 Washington Ave, Carlstadt, NJ 07072",
+        "area": "Carlstadt, NJ",
+        "type": "official",
+        "note": "On the Giants Bar Network; sells park-and-ride for MetLife home games.",
+        "url": "https://reddsrestaurant.com/events/",
+        "source": "https://www.giants.com/barnetwork",
+        "sourceName": "New York Giants"
+      }
+    ],
+    "nyj": [
+      {
+        "name": "Rivercrest",
+        "address": "33-15 Ditmars Blvd, Astoria, NY 11105",
+        "area": "Astoria, Queens",
+        "type": "official",
+        "note": "On the Jets Bar Network.",
+        "url": "https://www.rivercrestny.com/",
+        "source": "https://www.newyorkjets.com/fans/bar-network",
+        "sourceName": "New York Jets"
+      },
+      {
+        "name": "Break Bar & Billiards",
+        "address": "32-04 Broadway, Astoria, NY 11106",
+        "area": "Astoria, Queens",
+        "type": "official",
+        "note": "On the Jets Bar Network; also a pool hall.",
+        "url": "",
+        "source": "https://www.newyorkjets.com/fans/bar-network",
+        "sourceName": "New York Jets"
+      },
+      {
+        "name": "O'Neill's",
+        "address": "64-21 53rd Dr, Maspeth, NY 11378",
+        "area": "Maspeth, Queens",
+        "type": "official",
+        "note": "Longtime Maspeth restaurant and bar on the Jets Bar Network.",
+        "url": "https://oneillsmaspethny.com/",
+        "source": "https://www.newyorkjets.com/fans/bar-network",
+        "sourceName": "New York Jets"
+      },
+      {
+        "name": "Burke's Bar",
+        "address": "645 Bronx River Rd, Yonkers, NY 10704",
+        "area": "Yonkers, Westchester",
+        "type": "official",
+        "note": "On the Jets Bar Network; hosted a team watch party in November 2026.",
+        "url": "https://www.burkesbar.com/restaurant",
+        "source": "https://www.newyorkjets.com/fans/bar-network",
+        "sourceName": "New York Jets"
+      },
+      {
+        "name": "Blondies Sports",
+        "address": "212 W 79th St, New York, NY 10024",
+        "area": "Upper West Side, Manhattan",
+        "type": "favorite",
+        "note": "Upper West Side sports bar known as a Jets gathering spot.",
+        "url": "",
+        "source": "https://www.nyctourism.com/articles/watch-nfl-and-college-football-at-these-nyc-bars/",
+        "sourceName": "NYC Tourism"
+      }
+    ],
+    "buf": [
+      {
+        "name": "Pennsylvania 6 (Penn 6)",
+        "address": "132 W 31st St, New York, NY 10001",
+        "area": "Near Penn Station, Manhattan",
+        "type": "fanclub",
+        "note": "Home bar of the NYC Bills Backers; the club takes table reservations.",
+        "url": "http://www.pennsylvania6nyc.com/",
+        "source": "https://nycbbb.com/2026-emails/nycbbb-we-are-so-back-see-you-sunday/",
+        "sourceName": "NYC Bills Backers"
+      },
+      {
+        "name": "Continental Sports Lounge",
+        "address": "82 Beaver St, New York, NY 10005",
+        "area": "Financial District, Manhattan",
+        "type": "fanclub",
+        "note": "Calls itself the Financial District's Bills Backers bar; suggests reserving.",
+        "url": "https://continentalbarnyc.com/",
+        "source": "https://continentalbarnyc.com/",
+        "sourceName": "Continental Sports Lounge"
+      },
+      {
+        "name": "Murphy's Sports Bar",
+        "address": "45-01 23rd Ave, Astoria, NY 11105",
+        "area": "Astoria, Queens",
+        "type": "favorite",
+        "note": "Neighborhood sports bar that names the Bills among teams it shows.",
+        "url": "https://murphysbarastoria.com/",
+        "source": "https://murphysbarastoria.com/",
+        "sourceName": "Murphy's Sports Bar"
+      },
+      {
+        "name": "Big Tree Inn",
+        "address": "4277 Abbott Rd, Orchard Park, NY 14127",
+        "area": "Orchard Park, Buffalo area",
+        "type": "favorite",
+        "note": "Longtime Bills hangout across the street from the stadium.",
+        "url": "",
+        "source": "https://spectrumlocalnews.com/rochester/news/2025/12/03/big-tree-inn-buffalo-bills",
+        "sourceName": "Spectrum News"
+      }
+    ],
+    "nyk": [
+      {
+        "name": "Stout NYC (Penn Station)",
+        "address": "215 W 35th St, New York, NY 10001",
+        "area": "Near Madison Square Garden, Manhattan",
+        "type": "official",
+        "note": "On the Knicks Tap Takeover list, a few blocks from the Garden.",
+        "url": "https://www.stoutnyc.com/location/stout-nyc-penn-station/",
+        "source": "https://www.nba.com/knicks/fans/tap-takeovers",
+        "sourceName": "New York Knicks"
+      },
+      {
+        "name": "The Celly",
+        "address": "332 9th Ave, New York, NY 10001",
+        "area": "Chelsea, Manhattan",
+        "type": "official",
+        "note": "On the Knicks Tap Takeover list, walkable from the Garden.",
+        "url": "https://thecellynyc.com/",
+        "source": "https://www.nba.com/knicks/fans/tap-takeovers",
+        "sourceName": "New York Knicks"
+      },
+      {
+        "name": "Pig Beach BBQ",
+        "address": "35-37 36th St, Astoria, NY 11106",
+        "area": "Astoria, Queens",
+        "type": "official",
+        "note": "On the Knicks Tap Takeover list; its site lists it closed Mondays.",
+        "url": "https://www.pigbeachbbq.com/location/pig-beach-queens-ny/",
+        "source": "https://www.nba.com/knicks/fans/tap-takeovers",
+        "sourceName": "New York Knicks"
+      },
+      {
+        "name": "The Kettle Black",
+        "address": "8622 3rd Ave, Brooklyn, NY 11209",
+        "area": "Bay Ridge, Brooklyn",
+        "type": "official",
+        "note": "The only Brooklyn bar on the Knicks Tap Takeover list.",
+        "url": "https://www.kettleblackbar.com/",
+        "source": "https://www.nba.com/knicks/fans/tap-takeovers",
+        "sourceName": "New York Knicks"
+      },
+      {
+        "name": "J.P. Doyle's",
+        "address": "48 Beekman Ave, Sleepy Hollow, NY 10591",
+        "area": "Sleepy Hollow, Westchester",
+        "type": "official",
+        "note": "On the Knicks Tap Takeover list; its site lists it closed Mondays.",
+        "url": "https://jpdoyles.sleepyhollowpubs.com/",
+        "source": "https://www.nba.com/knicks/fans/tap-takeovers",
+        "sourceName": "New York Knicks"
+      },
+      {
+        "name": "Texas Arizona",
+        "address": "76 River St, Hoboken, NJ 07030",
+        "area": "Hoboken, NJ",
+        "type": "official",
+        "note": "On the Knicks Tap Takeover list, close to the Hoboken PATH.",
+        "url": "https://texasarizona.com/contact",
+        "source": "https://www.nba.com/knicks/fans/tap-takeovers",
+        "sourceName": "New York Knicks"
+      }
+    ],
+    "bkn": [
+      {
+        "name": "The LayUp Bar",
+        "address": "47 5th Ave, Brooklyn, NY 11217",
+        "area": "Park Slope, Brooklyn",
+        "type": "favorite",
+        "note": "Short walk from Barclays; previously listed by teams as That Bar.",
+        "url": "",
+        "source": "https://www.timeout.com/newyork/news/how-to-celebrate-the-nets-home-opener-near-barclays-this-week-102126",
+        "sourceName": "Time Out New York"
+      },
+      {
+        "name": "Uncle Barry's",
+        "address": "58 5th Ave, Brooklyn, NY 11217",
+        "area": "Park Slope, Brooklyn",
+        "type": "favorite",
+        "note": "Near Barclays; follows both the Nets and the Knicks.",
+        "url": "http://www.unclebarrys.com/",
+        "source": "https://www.timeout.com/newyork/news/how-to-celebrate-the-nets-home-opener-near-barclays-this-week-102126",
+        "sourceName": "Time Out New York"
+      }
+    ],
+    "nyl": [
+      {
+        "name": "Wilka's",
+        "address": "241 Bowery, New York, NY 10002",
+        "area": "Lower East Side, Manhattan",
+        "type": "favorite",
+        "note": "Women's sports bar that drew Liberty crowds in the 2025 playoffs.",
+        "url": "https://www.wilkasnyc.com/",
+        "source": "https://columbianewsservice.com/2025/10/29/behind-the-most-watched-wnba-season-liberty-fans-find-community-off-court-in-bars/",
+        "sourceName": "Columbia News Service"
+      },
+      {
+        "name": "Blue Haven South",
+        "address": "121 Fulton St, New York, NY 10038",
+        "area": "Financial District, Manhattan",
+        "type": "favorite",
+        "note": "Downtown sports bar that shows Liberty games.",
+        "url": "",
+        "source": "https://columbianewsservice.com/2025/10/29/behind-the-most-watched-wnba-season-liberty-fans-find-community-off-court-in-bars/",
+        "sourceName": "Columbia News Service"
+      }
+    ],
+    "nyr": [
+      {
+        "name": "Mustang Harry's",
+        "address": "352 7th Ave, New York, NY 10001",
+        "area": "Near Madison Square Garden, Manhattan",
+        "type": "official",
+        "note": "On the Rangers Tap Takeover list, close to the Garden.",
+        "url": "https://www.mustangharrys.com/",
+        "source": "https://www.nhl.com/rangers/fans/bar-network",
+        "sourceName": "New York Rangers"
+      },
+      {
+        "name": "The Celly",
+        "address": "332 9th Ave, New York, NY 10001",
+        "area": "Chelsea, Manhattan",
+        "type": "official",
+        "note": "On the Rangers Tap Takeover list, walkable from the Garden.",
+        "url": "https://thecellynyc.com/",
+        "source": "https://www.nhl.com/rangers/fans/bar-network",
+        "sourceName": "New York Rangers"
+      },
+      {
+        "name": "3 Sheets Saloon",
+        "address": "134 W 3rd St, New York, NY 10012",
+        "area": "Greenwich Village, Manhattan",
+        "type": "official",
+        "note": "Village sports bar on the Rangers Tap Takeover list.",
+        "url": "https://www.3sheetsnyc.com/hours-and-location/",
+        "source": "https://www.nhl.com/rangers/fans/bar-network",
+        "sourceName": "New York Rangers"
+      },
+      {
+        "name": "Murphy's Sports Bar",
+        "address": "45-01 23rd Ave, Astoria, NY 11105",
+        "area": "Astoria, Queens",
+        "type": "official",
+        "note": "Astoria sports bar on the Rangers Tap Takeover list.",
+        "url": "https://murphysbarastoria.com/",
+        "source": "https://www.nhl.com/rangers/fans/bar-network",
+        "sourceName": "New York Rangers"
+      },
+      {
+        "name": "HK Kitchen & Draft House",
+        "address": "3599 E Tremont Ave, Bronx, NY 10465",
+        "area": "Throgs Neck, Bronx",
+        "type": "official",
+        "note": "East Bronx bar on the Rangers Tap Takeover list.",
+        "url": "",
+        "source": "https://www.nhl.com/rangers/fans/bar-network",
+        "sourceName": "New York Rangers"
+      }
+    ],
+    "nyi": [
+      {
+        "name": "Tap Room Garden City",
+        "address": "919 Franklin Ave, Garden City, NY 11530",
+        "area": "Garden City, Long Island",
+        "type": "official",
+        "note": "On the Islanders Bar Network.",
+        "url": "https://taproomofny.com/locations/garden-city/",
+        "source": "https://www.nhl.com/islanders/fans/isles-viewing-parties",
+        "sourceName": "New York Islanders"
+      },
+      {
+        "name": "Tap Room Huntington",
+        "address": "363 New York Ave, Huntington, NY 11743",
+        "area": "Huntington, Long Island",
+        "type": "official",
+        "note": "On the Islanders Bar Network.",
+        "url": "https://taproomofny.com/locations/huntington/",
+        "source": "https://www.nhl.com/islanders/fans/isles-viewing-parties",
+        "sourceName": "New York Islanders"
+      },
+      {
+        "name": "Tap Room Ronkonkoma",
+        "address": "1 Hawkins Ave, Ronkonkoma, NY 11779",
+        "area": "Ronkonkoma, Long Island",
+        "type": "official",
+        "note": "On the Islanders Bar Network.",
+        "url": "https://taproomofny.com/locations/ronkonkoma/",
+        "source": "https://www.nhl.com/islanders/fans/isles-viewing-parties",
+        "sourceName": "New York Islanders"
+      },
+      {
+        "name": "Rudi's Bar and Grill",
+        "address": "554 NY-112, Patchogue, NY 11772",
+        "area": "Patchogue, Long Island",
+        "type": "official",
+        "note": "Patchogue bar on the Islanders Bar Network.",
+        "url": "https://rudisbarandgrill.com/",
+        "source": "https://www.nhl.com/islanders/fans/isles-viewing-parties",
+        "sourceName": "New York Islanders"
+      },
+      {
+        "name": "Pig Beach BBQ",
+        "address": "35-37 36th St, Astoria, NY 11106",
+        "area": "Astoria, Queens",
+        "type": "official",
+        "note": "The network's only New York City spot; its site lists it closed Mondays.",
+        "url": "https://www.pigbeachbbq.com/location/pig-beach-queens-ny/",
+        "source": "https://www.nhl.com/islanders/fans/isles-viewing-parties",
+        "sourceName": "New York Islanders"
+      }
+    ],
+    "njd": [
+      {
+        "name": "Just Jake's",
+        "address": "30 Park St, Montclair, NJ 07042",
+        "area": "Montclair, NJ",
+        "type": "official",
+        "note": "Devils Bar Network; hosted a team viewing party in October 2026.",
+        "url": "",
+        "source": "https://nhl.com/devils/fans/bar-network",
+        "sourceName": "New Jersey Devils"
+      },
+      {
+        "name": "Homestead Bar & Kitchen",
+        "address": "10 Dehart St, Morristown, NJ 07960",
+        "area": "Morristown, NJ",
+        "type": "official",
+        "note": "Devils Bar Network; team viewing party scheduled February 18, 2027.",
+        "url": "https://www.thehomesteadnj.com/event-entry",
+        "source": "https://nhl.com/devils/fans/bar-network",
+        "sourceName": "New Jersey Devils"
+      },
+      {
+        "name": "The Clubhouse",
+        "address": "1213 US-22, Bridgewater, NJ 08807",
+        "area": "Bridgewater, NJ",
+        "type": "official",
+        "note": "Indoor golf bar on the Devils Bar Network; December 2026 viewing party.",
+        "url": "https://www.eatdrinkgolf.com/bridgewater/",
+        "source": "https://nhl.com/devils/fans/bar-network",
+        "sourceName": "New Jersey Devils"
+      }
+    ],
+    "nyy": [],
+    "nym": [
+      {
+        "name": "Murphy's Sports Bar",
+        "address": "45-01 23rd Ave, Astoria, NY 11105",
+        "area": "Astoria, Queens",
+        "type": "official",
+        "note": "On the Mets' 2026 bar network.",
+        "url": "https://murphysbarastoria.com/",
+        "source": "https://www.mlb.com/mets/fans/watch-parties",
+        "sourceName": "New York Mets"
+      },
+      {
+        "name": "Break Bar & Billiards",
+        "address": "32-04 Broadway, Astoria, NY 11106",
+        "area": "Astoria, Queens",
+        "type": "official",
+        "note": "On the Mets' 2026 bar network; also a pool hall.",
+        "url": "",
+        "source": "https://www.mlb.com/mets/fans/watch-parties",
+        "sourceName": "New York Mets"
+      },
+      {
+        "name": "Playwright Irish Pub",
+        "address": "27 W 35th St, New York, NY 10018",
+        "area": "Midtown, Manhattan",
+        "type": "official",
+        "note": "On the Mets' 2026 bar network, listed as Playwright Tavern.",
+        "url": "",
+        "source": "https://www.mlb.com/mets/fans/watch-parties",
+        "sourceName": "New York Mets"
+      },
+      {
+        "name": "Bull Smith's Tavern",
+        "address": "155 W Main St, Smithtown, NY 11787",
+        "area": "Smithtown, Long Island",
+        "type": "official",
+        "note": "On the Mets' 2026 bar network.",
+        "url": "https://www.bullsmithstavern.com/calendar",
+        "source": "https://www.mlb.com/mets/fans/watch-parties",
+        "sourceName": "New York Mets"
+      },
+      {
+        "name": "Rudi's Bar and Grill",
+        "address": "554 NY-112, Patchogue, NY 11772",
+        "area": "Patchogue, Long Island",
+        "type": "official",
+        "note": "On the Mets' 2026 bar network.",
+        "url": "https://rudisbarandgrill.com/",
+        "source": "https://www.mlb.com/mets/fans/watch-parties",
+        "sourceName": "New York Mets"
+      }
+    ]
+  }
+}

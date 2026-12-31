@@ -1182,3 +1182,22 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 .gi-changes { margin: 0; padding-left: 18px; line-height: 1.55; }
 @media (max-width: 520px) { .gi-table th, .gi-table td { padding: 6px 4px; font-size: 13px; } }
 .game-inj .hub-meta a { color: inherit; text-decoration: underline; }
+
+/* Bars to watch (team Bars tab and the short list on injury pages) */
+.bars h2 { font-family: var(--cond); font-size: 24px; letter-spacing: .5px; margin: 0 0 8px; }
+.bars-next { margin: 0 0 6px; }
+.bars ul { list-style: none; margin: 0; padding: 0; }
+.bar-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin: 12px 0 14px !important; }
+.bar-list li { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.bar-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.bar-top b { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.bar-tag { flex: none; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.bar-tag.bar-official { color: var(--good); border-color: currentColor; }
+.bar-tag.bar-fanclub { color: #f5b301; border-color: currentColor; }
+.bar-area { color: var(--muted); font-size: 14px; }
+.bar-list p { margin: 8px 0 0; font-size: 15px; }
+.bar-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.bar-links a, .bars .hub-meta a, .bars-all { text-decoration: underline; text-underline-offset: 3px; }
+.bars-mini li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.bars-all { display: inline-block; margin-top: 12px; }
+
