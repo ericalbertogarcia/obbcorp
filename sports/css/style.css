@@ -1203,4 +1203,4 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 .bar-links a, .bars .hub-meta a, .bars-all { text-decoration: underline; text-underline-offset: 3px; }
 .bars-mini li { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .bars-all { display: inline-block; margin-top: 12px; }
-
+.take-by a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
