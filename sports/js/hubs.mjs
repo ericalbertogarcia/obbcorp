@@ -217,11 +217,11 @@ export const teamFaqHTML = faqBox;
 const shortDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
 const statusClass = (s) => (/^out|reserve|suspen|injured list|doubtful/i.test(s) ? 'out' : /questionable|day-to-day/i.test(s) ? 'maybe' : '');
 
-function injuryTable(rows, name) {
+function injuryTable(rows, name, practice) {
   if (!rows.length) return `<h3>${esc(name)}</h3><p>No ${esc(name)} players are listed right now.</p>`;
   const today = new Date().toLocaleDateString('en-CA', { timeZone: TZ });
-  return `<h3>${esc(name)}</h3><table class="seo-table gi-table"><thead><tr><th>Player</th><th>Injury</th><th>Status</th><th>Est. return</th></tr></thead><tbody>${rows.map((p) =>
-    `<tr><td>${esc(p.name)} <span class="pos">${esc(p.pos)}</span></td><td>${esc(p.injury || '—')}</td><td class="gi-${statusClass(p.status)}">${esc(p.status)}</td><td>${p.returns && p.returns >= today ? esc(shortDay(p.returns)) : '—'}</td></tr>`).join('')}</tbody></table>`;
+  return `<h3>${esc(name)}</h3><table class="seo-table gi-table"><thead><tr><th>Player</th><th>Injury</th>${practice ? '<th>Practice</th>' : ''}<th>Status</th>${practice ? '' : '<th>Est. return</th>'}</tr></thead><tbody>${rows.map((p) =>
+    `<tr><td>${esc(p.name)} <span class="pos">${esc(p.pos)}</span></td><td>${esc(p.injury || '—')}</td>${practice ? `<td>${esc(p.practice || '—')}</td>` : ''}<td class="gi-${statusClass(p.status)}">${esc(p.status || '—')}</td>${practice ? '' : `<td>${p.returns && p.returns >= today ? esc(shortDay(p.returns)) : '—'}</td>`}</tr>`).join('')}</tbody></table>`;
 }
 
 export function gameInjuriesHTML(info, t) {
@@ -229,11 +229,15 @@ export function gameInjuriesHTML(info, t) {
   if (!up) return '';
   const { g, r } = up;
   const opp = nickname(g.opponent);
-  const change = (c) => `<li><b>${esc(c.name)}</b> (${esc(nickname(c.team))}): ${c.to ? (c.from ? `${esc(c.from)} → ${esc(c.to)}` : `added as ${esc(c.to)}`) : `off the report (was ${esc(c.from)})`} <span class="hub-meta"><time datetime="${esc(c.at)}">${esc(fmt(c.at))}</time></span></li>`;
+  const nfl = t.league === 'NFL';
+  // NFL pages show practice status once the week's first report is in, in place of ESPN's rough return dates.
+  const practice = nfl && [...r.us, ...r.them].some((p) => p.practice);
+  const change = (c) => `<li><b>${esc(c.name)}</b> (${esc(nickname(c.team))}): ${c.practice ? `practice went from ${esc(c.from)} to ${esc(c.to)}` : c.to ? (c.from ? `${esc(c.from)} → ${esc(c.to)}` : `added as ${esc(c.to)}`) : `off the report (was ${esc(c.from)})`} <span class="hub-meta"><time datetime="${esc(c.at)}">${esc(fmt(c.at))}</time></span></li>`;
   return `<section class="panel game-inj"><h2>${esc(t.name)} ${g.home ? 'vs' : 'at'} ${esc(opp)} injury report</h2>
     <p class="hub-meta">${esc(day(g.date))}, ${esc(new Date(g.date).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }))} ET${g.venue ? ` · ${esc(g.venue)}` : ''} · Last change: <time datetime="${esc(r.changedAt)}">${esc(fmt(r.changedAt))} ET</time></p>
     ${r.changes?.length ? `<h3>What changed</h3><ul class="gi-changes">${r.changes.slice(0, 8).map(change).join('')}</ul>` : ''}
-    ${injuryTable(r.us, t.name)}${injuryTable(r.them, opp)}
-    <p class="hub-meta">Statuses and return estimates from ESPN. They can change up to game time.</p>
+    ${injuryTable(r.us, t.name, practice)}${injuryTable(r.them, opp, practice)}
+    <p class="hub-meta">${practice ? `Practice is each player's latest listed participation this week. DNP: did not practice. Game statuses from ESPN and the league report; practice data from <a href="https://github.com/nflverse/nflverse-data" target="_blank" rel="noopener">nflverse</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), adapted by NY Sports Bar${r.practice?.asOf ? `, as of ${esc(fmt(r.practice.asOf))} ET` : ''}.`
+      : `Statuses and return estimates from ESPN.${nfl ? " Practice status is added once this week's practice reports are in." : ''}`} They can change up to game time.</p>
   </section>`;
 }

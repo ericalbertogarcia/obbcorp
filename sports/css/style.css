@@ -1181,3 +1181,4 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 .gi-table .gi-maybe { color: #f5b301; font-weight: 600; }
 .gi-changes { margin: 0; padding-left: 18px; line-height: 1.55; }
 @media (max-width: 520px) { .gi-table th, .gi-table td { padding: 6px 4px; font-size: 13px; } }
+.game-inj .hub-meta a { color: inherit; text-decoration: underline; }
