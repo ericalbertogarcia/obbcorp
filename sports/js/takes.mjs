@@ -61,8 +61,16 @@ const tableHTML = ({ caption = '', head = [], rows = [], hl, note = '' }) => `<f
         <tbody>${rows.map((r, ri) => `<tr${ri === hl ? ' class="hl"' : ''}>${r.map((c, i) => (i ? `<td class="num">${inline(String(c))}</td>` : `<th scope="row">${inline(String(c))}</th>`)).join('')}</tr>`).join('')}</tbody>
       </table></div>${note ? `<figcaption>${inline(note)}</figcaption>` : ''}
     </figure>`;
+// Or a bar chart of one measure: { chart: { caption, rows: [{ label, sub, value }], hl: rowIndex, note } }. One row is
+// highlighted and the rest stay gray; every bar carries its value, so the chart reads without color.
+const chartHTML = ({ caption = '', rows = [], hl, note = '' }) => {
+  const max = Math.max(...rows.map((r) => r.value));
+  return `<figure class="art-chart"><div class="art-chart-in"><div class="ac-title">${esc(caption)}</div><ol>${rows.map((r, i) => `<li${i === hl ? ' class="hl"' : ''}>
+        <span class="ac-label">${esc(r.label)}${r.sub ? ` <small>${esc(r.sub)}</small>` : ''}</span><span class="ac-bar"><i style="width:${((r.value / max) * 100).toFixed(1)}%"></i><b>${esc(r.value.toFixed(1))}</b></span></li>`).join('')}</ol></div>${note ? `<figcaption>${inline(note)}</figcaption>` : ''}</figure>`;
+};
 const isList = (p) => p.split('\n').every((l) => l.startsWith('- '));
 const bodyItem = (p) => (typeof p === 'object' && p?.table ? tableHTML(p.table)
+  : typeof p === 'object' && p?.chart ? chartHTML(p.chart)
   : p.startsWith('## ') ? `<h3>${esc(p.slice(3))}</h3>`
   : isList(p) ? `<ul class="art-list">${p.split('\n').map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`
   : `<p>${inline(p)}</p>`);
@@ -97,6 +105,7 @@ export function sourcesOf(take) {
   const texts = [];
   for (const p of take.body || []) {
     if (typeof p === 'string') texts.push(p);
+    else if (p?.chart) texts.push(p.chart.note || '');
     else if (p?.table) texts.push(p.table.note || '', p.table.caption || '', ...(p.table.rows || []).flat().map(String));
   }
   const seen = new Map();

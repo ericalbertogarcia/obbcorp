@@ -1,5 +1,487 @@
 [
   {
+    "slug": "mikel-brown-jr-nets-first-round-picks-since-1999",
+    "team": "bkn",
+    "kind": "explainer",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "author": "E.A. Garcia",
+    "title": "Mikel Brown Jr. is outscoring every Nets first-round rookie since 1999. Here's how he compares",
+    "description": "Mikel Brown Jr.'s 14.9 points a game is the highest rookie average by a Nets first-round pick since 1999. See how he compares with Brook Lopez, Kenyon Martin, MarShon Brooks and 29 others.",
+    "body": [
+      "Mikel Brown Jr. is averaging [14.9 points](https://www.basketball-reference.com/players/b/brownmi02.html) through 28 games. No other Nets first-round pick since the 1999 draft has averaged that many as a rookie.",
+      "That group is 33 players, Brown included. It runs from Kenyon Martin, the No. 1 pick in 2000, to this year's class. We counted players who began their NBA careers with the Nets. Richard Jefferson, whose rights came in a draft-night trade, is in. Kyle Kuzma, whom the Nets drafted and traded before he played for them, is out.",
+      "All of Brown's numbers run through the December 29 loss in Portland.",
+      "## The top 10",
+      {
+        "chart": {
+          "caption": "Points per game as a rookie, Nets first-round picks since 1999",
+          "rows": [
+            {
+              "label": "Mikel Brown Jr.",
+              "sub": "No. 6, 2026",
+              "value": 14.9
+            },
+            {
+              "label": "Brook Lopez",
+              "sub": "No. 10, 2008",
+              "value": 13.0
+            },
+            {
+              "label": "MarShon Brooks",
+              "sub": "No. 25, 2011",
+              "value": 12.6
+            },
+            {
+              "label": "Kenyon Martin",
+              "sub": "No. 1, 2000",
+              "value": 12.0
+            },
+            {
+              "label": "Egor Dëmin",
+              "sub": "No. 8, 2025",
+              "value": 10.3
+            },
+            {
+              "label": "Nenad Krstić",
+              "sub": "No. 24, 2002",
+              "value": 10.0
+            },
+            {
+              "label": "Richard Jefferson",
+              "sub": "No. 13, 2001",
+              "value": 9.4
+            },
+            {
+              "label": "Nolan Traoré",
+              "sub": "No. 19, 2025",
+              "value": 8.9
+            },
+            {
+              "label": "Danny Wolf",
+              "sub": "No. 27, 2025",
+              "value": 8.9
+            },
+            {
+              "label": "Cam Thomas",
+              "sub": "No. 27, 2021",
+              "value": 8.5
+            }
+          ],
+          "hl": 0,
+          "note": "Brown's season is in progress (28 games). Source: [Basketball Reference](https://www.basketball-reference.com/teams/NJN/draft.html) and its player pages."
+        }
+      },
+      "It isn't a franchise record. The Nets' own [game notes](https://www.nba.com/gamenotes/nets.pdf) list Bernard King's 24.2 as the best rookie average in team history. Keith Van Horn averaged 19.7 and Kerry Kittles 16.4 in the late 1990s, just before our cutoff.",
+      "## The same 28 games",
+      "Comparing 28 games with a full season isn't quite fair, so we went through the game logs. Here is where the top rookies stood after 28 games, and what they did from there.",
+      {
+        "table": {
+          "caption": "Points per game: first 28 games vs. the rest of the rookie season",
+          "head": [
+            "Player",
+            "First 28",
+            "Rest",
+            "Final"
+          ],
+          "rows": [
+            [
+              "Mikel Brown Jr.",
+              "14.9",
+              "—",
+              "—"
+            ],
+            [
+              "MarShon Brooks",
+              "13.8",
+              "11.5",
+              "12.6"
+            ],
+            [
+              "Kenyon Martin",
+              "10.5",
+              "13.0",
+              "12.0"
+            ],
+            [
+              "Brook Lopez",
+              "9.9",
+              "14.6",
+              "13.0"
+            ],
+            [
+              "Egor Dëmin",
+              "9.8",
+              "10.9",
+              "10.3"
+            ]
+          ],
+          "hl": 0,
+          "note": "Our count from Basketball Reference game logs: [Brown](https://www.basketball-reference.com/players/b/brownmi02/gamelog/2027), [Brooks](https://www.basketball-reference.com/players/b/brookma01/gamelog/2012), [Martin](https://www.basketball-reference.com/players/m/martike01/gamelog/2001), [Lopez](https://www.basketball-reference.com/players/l/lopezbr01/gamelog/2009), [Dëmin](https://www.basketball-reference.com/players/d/demineg01/gamelog/2026)."
+        }
+      },
+      "The table shows how little 28 games can settle. Brooks started almost as well as Brown and faded. Lopez was under 10 points a game at this stage, then averaged 14.6 the rest of the way.",
+      "## Starting changed his season",
+      "Brown came off the bench for his first 11 games. He made his first start [November 23 in Minnesota](https://www.basketball-reference.com/players/b/brownmi02/gamelog/2027) and has started all 17 games he's played since.",
+      {
+        "table": {
+          "caption": "Mikel Brown Jr. off the bench and as a starter",
+          "head": [
+            "",
+            "Bench",
+            "Starter"
+          ],
+          "rows": [
+            [
+              "Games",
+              "11",
+              "17"
+            ],
+            [
+              "Points",
+              "12.0",
+              "16.8"
+            ],
+            [
+              "Threes made",
+              "2.0",
+              "3.1"
+            ],
+            [
+              "Field goal %",
+              "35.0",
+              "42.7"
+            ],
+            [
+              "3-point %",
+              "33.8",
+              "42.1"
+            ],
+            [
+              "Nets' record",
+              "1-10",
+              "8-9"
+            ]
+          ],
+          "note": "Points and threes are per game. Our count from [Basketball Reference](https://www.basketball-reference.com/players/b/brownmi02/gamelog/2027)."
+        }
+      },
+      "He was up to [No. 4 on NBA.com's rookie ladder](https://www.nba.com/news/kia-rookie-ladder-december-23-2026) on December 23.",
+      "## The three-point shot sets him apart",
+      "Brown has made [75 threes in 28 games](https://www.basketball-reference.com/players/b/brownmi02/gamelog/2027), or 2.7 a game. Dëmin, last year's No. 8 pick, had 62 after 28 games and finished with [124 in 52](https://www.basketball-reference.com/players/d/demineg01/gamelog/2026).",
+      "Kittles holds the Nets rookie record with [158 threes](https://www.nba.com/gamenotes/nets.pdf) in 1996-97. At his current rate, Brown would pass him in about 32 more games. The Nets have 49 left.",
+      "Martin and Lopez made one three between them as rookies.",
+      "## Where he still has work to do",
+      "**Efficiency.** Brown is shooting [40.1% from the field](https://www.basketball-reference.com/players/b/brownmi02.html), including 41.1% on two-pointers. Lopez shot [53.1%](https://www.basketball-reference.com/players/l/lopezbr01/gamelog/2009) as a rookie, though mostly from close range.",
+      "**Consistency.** He has eight games with 20 or more points and seven with fewer than 10. He made 7 of 24 shots in the last two games, both losses.",
+      "**Overall value.** Basketball Reference credits him with [0.4 Win Shares](https://www.basketball-reference.com/players/b/brownmi02.html), its estimate of the wins a player adds. Lopez had [5.8](https://www.basketball-reference.com/players/l/lopezbr01.html) over a full 82-game rookie season.",
+      "## What became of the others",
+      "Three of the 33 have made an All-Star team: [Martin in 2004](https://en.wikipedia.org/wiki/Kenyon_Martin) and [Lopez in 2013](https://en.wikipedia.org/wiki/Brook_Lopez) with the Nets, and [Jarrett Allen in 2022](https://en.wikipedia.org/wiki/Jarrett_Allen) with Cleveland.",
+      "Eight made an [All-Rookie team](https://en.wikipedia.org/wiki/NBA_All-Rookie_Team). The most recent was Mason Plumlee, the No. 22 pick in 2013.",
+      "## The other No. 6 picks",
+      "Brown was the No. 6 pick. The Nets' own first-rounder landed at No. 6 twice before in this span, and both times they had already traded it. In 1999 it went to Minnesota in the [Stephon Marbury deal](https://www.basketball-reference.com/teams/NJN/1999_transactions.html) and became Wally Szczerbiak. In 2012 it went to Portland for Gerald Wallace and became [Damian Lillard](https://en.wikipedia.org/wiki/2012_NBA_draft).",
+      "## All 33, year by year",
+      {
+        "table": {
+          "caption": "Rookie seasons of every Nets first-round pick since 1999",
+          "head": [
+            "Player",
+            "Draft",
+            "Pick",
+            "Games",
+            "Points"
+          ],
+          "rows": [
+            [
+              "Mikel Brown Jr.",
+              "2026",
+              "No. 6",
+              "28",
+              "14.9"
+            ],
+            [
+              "Joshua Jefferson",
+              "2026",
+              "No. 28",
+              "6",
+              "3.5"
+            ],
+            [
+              "Egor Dëmin",
+              "2025",
+              "No. 8",
+              "52",
+              "10.3"
+            ],
+            [
+              "Nolan Traoré",
+              "2025",
+              "No. 19",
+              "56",
+              "8.9"
+            ],
+            [
+              "Drake Powell",
+              "2025",
+              "No. 22",
+              "63",
+              "6.5"
+            ],
+            [
+              "Ben Saraf",
+              "2025",
+              "No. 26",
+              "44",
+              "7.5"
+            ],
+            [
+              "Danny Wolf",
+              "2025",
+              "No. 27",
+              "57",
+              "8.9"
+            ],
+            [
+              "Noah Clowney",
+              "2023",
+              "No. 21",
+              "23",
+              "5.8"
+            ],
+            [
+              "Dariq Whitehead",
+              "2023",
+              "No. 22",
+              "2",
+              "1.5"
+            ],
+            [
+              "Cam Thomas",
+              "2021",
+              "No. 27",
+              "67",
+              "8.5"
+            ],
+            [
+              "Day'Ron Sharpe",
+              "2021",
+              "No. 29",
+              "32",
+              "6.2"
+            ],
+            [
+              "Džanan Musa",
+              "2018",
+              "No. 29",
+              "9",
+              "2.1"
+            ],
+            [
+              "Jarrett Allen",
+              "2017",
+              "No. 22",
+              "72",
+              "8.2"
+            ],
+            [
+              "Caris LeVert",
+              "2016",
+              "No. 20",
+              "57",
+              "8.2"
+            ],
+            [
+              "Rondae Hollis-Jefferson",
+              "2015",
+              "No. 23",
+              "29",
+              "5.8"
+            ],
+            [
+              "Chris McCullough",
+              "2015",
+              "No. 29",
+              "24",
+              "4.7"
+            ],
+            [
+              "Mason Plumlee",
+              "2013",
+              "No. 22",
+              "70",
+              "7.4"
+            ],
+            [
+              "MarShon Brooks",
+              "2011",
+              "No. 25",
+              "56",
+              "12.6"
+            ],
+            [
+              "Derrick Favors",
+              "2010",
+              "No. 3",
+              "56",
+              "6.3"
+            ],
+            [
+              "Damion James",
+              "2010",
+              "No. 24",
+              "25",
+              "4.4"
+            ],
+            [
+              "Terrence Williams",
+              "2009",
+              "No. 11",
+              "78",
+              "8.4"
+            ],
+            [
+              "Brook Lopez",
+              "2008",
+              "No. 10",
+              "82",
+              "13.0"
+            ],
+            [
+              "Ryan Anderson",
+              "2008",
+              "No. 21",
+              "66",
+              "7.4"
+            ],
+            [
+              "Sean Williams",
+              "2007",
+              "No. 17",
+              "73",
+              "5.6"
+            ],
+            [
+              "Marcus Williams",
+              "2006",
+              "No. 22",
+              "79",
+              "6.8"
+            ],
+            [
+              "Josh Boone",
+              "2006",
+              "No. 23",
+              "61",
+              "4.2"
+            ],
+            [
+              "Antoine Wright",
+              "2005",
+              "No. 15",
+              "39",
+              "1.8"
+            ],
+            [
+              "Zoran Planinić",
+              "2003",
+              "No. 22",
+              "49",
+              "3.1"
+            ],
+            [
+              "Nenad Krstić",
+              "2002",
+              "No. 24",
+              "75",
+              "10.0"
+            ],
+            [
+              "Richard Jefferson",
+              "2001",
+              "No. 13",
+              "79",
+              "9.4"
+            ],
+            [
+              "Jason Collins",
+              "2001",
+              "No. 18",
+              "77",
+              "4.5"
+            ],
+            [
+              "Brandon Armstrong",
+              "2001",
+              "No. 23",
+              "35",
+              "1.8"
+            ],
+            [
+              "Kenyon Martin",
+              "2000",
+              "No. 1",
+              "68",
+              "12.0"
+            ]
+          ],
+          "hl": 0,
+          "note": "Points are per game. Games and points are from each player's first NBA season, which came later than his draft year in a few cases. Derrick Favors's line covers only his 56 games with the Nets before he was traded. Brown's and Joshua Jefferson's seasons are in progress. The Nets had no first-round pick in 1999, 2012, 2014, 2022 or 2024. Source: [Basketball Reference](https://www.basketball-reference.com/teams/NJN/draft.html) and its player pages."
+        }
+      },
+      "Brown and the Nets play next on Thursday in Sacramento."
+    ],
+    "cite": {
+      "https://www.basketball-reference.com/players/b/brownmi02.html": {
+        "title": "Mikel Brown Jr. Stats"
+      },
+      "https://www.basketball-reference.com/players/b/brownmi02/gamelog/2027": {
+        "title": "Mikel Brown Jr. 2026-27 Game Log"
+      },
+      "https://www.basketball-reference.com/teams/NJN/draft.html": {
+        "title": "Brooklyn Nets Draft Register"
+      },
+      "https://www.nba.com/gamenotes/nets.pdf": {
+        "title": "Brooklyn Nets Game Notes"
+      },
+      "https://www.basketball-reference.com/players/l/lopezbr01/gamelog/2009": {
+        "title": "Brook Lopez 2008-09 Game Log"
+      },
+      "https://www.basketball-reference.com/players/b/brookma01/gamelog/2012": {
+        "title": "MarShon Brooks 2011-12 Game Log"
+      },
+      "https://www.basketball-reference.com/players/m/martike01/gamelog/2001": {
+        "title": "Kenyon Martin 2000-01 Game Log"
+      },
+      "https://www.basketball-reference.com/players/d/demineg01/gamelog/2026": {
+        "title": "Egor Dëmin 2025-26 Game Log"
+      },
+      "https://www.basketball-reference.com/players/l/lopezbr01.html": {
+        "title": "Brook Lopez Stats"
+      },
+      "https://www.basketball-reference.com/teams/NJN/1999_transactions.html": {
+        "title": "1998-99 New Jersey Nets Transactions"
+      },
+      "https://en.wikipedia.org/wiki/2012_NBA_draft": {
+        "title": "2012 NBA Draft"
+      },
+      "https://en.wikipedia.org/wiki/NBA_All-Rookie_Team": {
+        "title": "NBA All-Rookie Team"
+      },
+      "https://en.wikipedia.org/wiki/Jarrett_Allen": {
+        "title": "Jarrett Allen"
+      },
+      "https://en.wikipedia.org/wiki/Kenyon_Martin": {
+        "title": "Kenyon Martin"
+      },
+      "https://en.wikipedia.org/wiki/Brook_Lopez": {
+        "title": "Brook Lopez"
+      },
+      "https://www.nba.com/news/kia-rookie-ladder-december-23-2026": {
+        "title": "Kia Rookie Ladder: Mikel Brown Jr. rises to No. 4 as Top 3 stays firm"
+      }
+    }
+  },
+  {
     "slug": "aaron-rodgers-giants-rumors-pros-cons",
     "team": "nyg",
     "kind": "explainer",

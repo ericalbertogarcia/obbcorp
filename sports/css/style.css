@@ -1204,3 +1204,18 @@ body:has(#pod-player:not([hidden])) { padding-bottom: 130px; }
 .bars-mini li { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .bars-all { display: inline-block; margin-top: 12px; }
 .take-by a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Bar chart inside an article */
+.art-chart { margin: 16px 0; }
+.art-chart-in { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 14px; }
+.ac-title { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+.art-chart ol { list-style: none; margin: 0; padding: 0; }
+.art-chart li { display: grid; grid-template-columns: 210px 1fr; gap: 12px; align-items: center; padding: 4px 0; font-size: 14px; }
+.ac-label small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.ac-bar { display: flex; align-items: center; gap: 8px; padding-right: 40px; }
+.ac-bar i { display: block; flex: none; height: 16px; border-radius: 0 4px 4px 0; background: #5b6475; }
+.ac-bar b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.art-chart li.hl .ac-bar i { background: var(--bet); }
+.art-chart li.hl .ac-label { font-weight: 700; }
+.art-chart figcaption { font-size: 12px; opacity: .75; margin-top: 6px; }
+@media (max-width: 560px) { .art-chart li { grid-template-columns: 1fr; gap: 2px; padding: 5px 0; } }
