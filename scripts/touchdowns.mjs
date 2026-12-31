@@ -14,6 +14,8 @@
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl';
 const NEW_GAMES_PER_RUN = 60;
+// Bump when parseGame changes, so games stored by an older version are read again.
+const PARSE_VERSION = 2;
 const SKILL = new Set(['RB', 'WR', 'TE', 'QB', 'FB']);
 
 const normName = (s = '') => s.toLowerCase().replace(/[^a-z]/g, '');
@@ -36,8 +38,19 @@ const NAME = "([A-Z][a-z]{0,2}\\.\\s?(?:St\\.\\s?|Mc|Mac|O')?[A-Z][A-Za-z'-]+(?:
 const RUSH_RE = new RegExp(`^${NAME}\\s+(?:up the middle|left|right|scrambles|kneels|to |for |rushed|reverse|direct snap)`);
 const TARGET_RE = new RegExp(`pass(?:\\s+(?:short|deep|incomplete))*(?:\\s+(?:left|right|middle))?\\s+(?:to|intended for)\\s+${NAME}`);
 
-// Strip the clock, formation notes and other parentheses: "(13:52) (Shotgun) S.Barkley left ..." → "S.Barkley left ..."
-const clean = (t) => t.replace(/^\s*\([^)]*\)\s*/g, '').replace(/^\s*\([^)]*\)\s*/g, '').replace(/^\s*\([^)]*\)\s*/g, '').trim();
+// A few scores come through only as a summary line: "Josh Allen 1 Yd Run (Tyler Bass Kick)".
+const SUMMARY_RE = /^([A-Z][\w.'-]+(?: [A-Z][\w.'-]+){1,3}) \d+ Yds? (?:run|pass from)\b/i;
+
+// The play as it stood: after an overturned call only the corrected version counts, and the two-point try that
+// ESPN adds to the end of a touchdown is a separate play.
+export const finalText = (t = '') => {
+  const m = [...t.matchAll(/play was REVERSED\.?\s*/g)].pop();
+  return (m ? t.slice(m.index + m[0].length) : t).replace(/\s*TWO-POINT CONVERSION ATTEMPT[\s\S]*$/i, '');
+};
+// Strip what comes before the ball carrier or passer: the clock and formation in parentheses, linemen who report as
+// eligible, and direct snaps. "(13:52) (Shotgun) B.Smith reported in as eligible.  S.Barkley left ..." → "S.Barkley left ..."
+const LEAD = /^\s*(?:\([^)]*\)|[A-Z][A-Za-z.'\s-]{1,30}? (?:and [A-Z][A-Za-z.'\s-]{1,30}? )?reported in as eligible\.|Direct snap to [A-Z][A-Za-z.'\s-]{1,30}?\.(?=\s))\s*/;
+export const clean = (t) => { let s = t; for (let i = 0; i < 6 && LEAD.test(s); i++) s = s.replace(LEAD, ''); return s.trim(); };
 
 export function parseGame(json) {
   const comp = json.header?.competitions?.[0];
@@ -53,7 +66,7 @@ export function parseGame(json) {
       const ath = a.athlete || {};
       if (!ath.id) continue;
       players[ath.id] = [ath.displayName || ath.shortName, abbr];
-      for (const k of nameKeys(ath.displayName || '', ath.shortName || '')) lookup[`${abbr}|${k}`] = String(ath.id);
+      for (const k of [normName(ath.displayName), ...nameKeys(ath.displayName || '', ath.shortName || '')]) lookup[`${abbr}|${k}`] = String(ath.id);
     }
   }
   const events = [];
@@ -64,21 +77,26 @@ export function parseGame(json) {
       seen++;
       const type = p.type?.text || '';
       const raw = p.text || '';
-      if (/NO PLAY|TWO-POINT|two-point|Two-Point/.test(raw) || /Penalty|Kickoff|Punt|Field Goal|Extra Point|Timeout|End of|Kneel|Two-point/i.test(type)) continue;
+      if (/NO PLAY/.test(raw) || /Penalty|Kickoff|Punt|Field Goal|Extra Point|Timeout|End of|Kneel|Two-point/i.test(type)) continue;
       const ytg = Number(p.start?.yardsToEndzone);
       if (!Number.isFinite(ytg) || ytg <= 0 || ytg > 99) continue;
       const off = p.start?.team?.id ? teams[String(p.start.team.id)]?.abbr || offense : offense;
-      const text = clean(raw);
-      const isRush = /^Rush|Rushing Touchdown/i.test(type);
-      const isPass = /^Pass|Passing Touchdown|Interception/i.test(type) && !/Sack/i.test(type);
+      const played = finalText(raw);
+      const text = clean(played);
+      // ESPN files a carry or catch that ends in a fumble under the fumble, so read those from the text.
+      const fumble = /^Fumble/i.test(type) && !/\bsacked\b/.test(text);
+      const isPass = (/^Pass|Passing Touchdown|Interception/i.test(type) && !/Sack/i.test(type)) || (fumble && TARGET_RE.test(text));
+      const isRush = !isPass && (/^Rush|Rushing Touchdown/i.test(type) || fumble);
       let who = null, kind = null;
       if (isRush) { who = text.match(RUSH_RE)?.[1]; kind = 'r'; if (/kneels/.test(text)) continue; }
       else if (isPass) { who = text.match(TARGET_RE)?.[1]; kind = 't'; }
+      const summary = !who && /(?:Rushing|Passing) Touchdown/i.test(type) ? text.match(SUMMARY_RE)?.[1] : null;
+      who ||= summary;
       if (!who) continue;
       const id = lookup[`${off}|${normName(who)}`] || `n:${off}:${normName(who)}`;
       if (id.startsWith('n:')) players[id] ||= [who, off];
-      const td = /TOUCHDOWN/.test(raw) && !/NULLIFIED|REVERSED/i.test(raw) && !/INTERCEPTED|FUMBLES/.test(raw) ? 1 : 0;
-      const caught = kind === 't' ? (/Reception|Passing Touchdown/i.test(type) ? 1 : 0) : 0;
+      const td = (summary || /TOUCHDOWN/.test(played)) && !/NULLIFIED/i.test(played) && !/INTERCEPTED|FUMBLES/.test(played) ? 1 : 0;
+      const caught = kind === 't' ? (/Reception|Passing Touchdown/i.test(type) || (fumble && !/pass (?:\w+ )*incomplete/.test(text)) ? 1 : 0) : 0;
       events.push([off, id, kind, ytg, Number(p.statYardage) || 0, td, caught]);
     }
   }
@@ -115,7 +133,7 @@ export async function touchdowns(teams, teamOut, stored, { fetchJSON, attempt })
   const nfl = teams.filter((t) => t.espnLeague === 'nfl');
   const wanted = new Set(nfl.flatMap((t) => teamOut[t.key]?.playedIds || []));
   const games = {};
-  for (const [id, g] of Object.entries(stored?.games || {})) if (wanted.has(id)) games[id] = g;
+  if (stored?.v === PARSE_VERSION) for (const [id, g] of Object.entries(stored.games || {})) if (wanted.has(id)) games[id] = g;
   const missing = [...wanted].filter((id) => !games[id]).slice(0, NEW_GAMES_PER_RUN);
   let parsedPlays = 0;
   for (let i = 0; i < missing.length; i += 4) {
@@ -183,7 +201,8 @@ export async function touchdowns(teams, teamOut, stored, { fetchJSON, attempt })
       const seasonX = xtd / Math.max(1, mine.length);
       const lambda0 = 0.75 * (0.6 * recentX + 0.4 * seasonX) + 0.25 * (td / Math.max(1, mine.length));
       const out = (status && /out|injured reserve|ir\b|suspend/i.test(status)) || !r;
-      const active = lastIds.has(p.id) && !out;
+      // Active = used in the last game. Quarterbacks get four games, so a backup who takes over still shows up.
+      const active = !out && (lastIds.has(p.id) || (pos === 'QB' && recentIds.some((id) => p.byGame[id])));
       const lambda = lambda0 * scale;
       const any = 1 - Math.exp(-lambda);
       return {
@@ -217,7 +236,7 @@ export async function touchdowns(teams, teamOut, stored, { fetchJSON, attempt })
       },
       teams: out,
     },
-    store: { at: new Date().toISOString(), games },
+    store: { v: PARSE_VERSION, at: new Date().toISOString(), games },
     detail: Object.entries(out).map(([k, v]) => `  ${k} (${v.games} g, implied ${v.next?.implied ?? '—'} vs avg ${v.avgPts}): ` + v.players.slice(0, 6).map((p) => `${p.name} ${p.pos || '?'} td ${p.td} xtd ${p.xtd} car ${p.car} tgt ${p.tgt} rz ${p.rz}${p.proj ? ` any ${Math.round(p.proj.any * 100)}% ${p.proj.anyOdds}` : ' (no proj)'}`).join(' | ')).join('\n'),
     log: `touchdowns: ${Object.keys(games).length} games (${missing.length} fetched, ${parsedPlays} plays read), pool ${totals.r.length} carries / ${totals.t.length} targets, rush TD@1yd ${r2(curve(fitR, 1), 3)} @10 ${r2(curve(fitR, 10), 3)}, target TD@5 ${r2(curve(fitT, 5), 3)} @20 ${r2(curve(fitT, 20), 3)}`,
   };
