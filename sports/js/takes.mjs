@@ -63,10 +63,10 @@ const tableHTML = ({ caption = '', head = [], rows = [], hl, note = '' }) => `<f
     </figure>`;
 // Or a bar chart of one measure: { chart: { caption, rows: [{ label, sub, value }], hl: rowIndex, note } }. One row is
 // highlighted and the rest stay gray; every bar carries its value, so the chart reads without color.
-const chartHTML = ({ caption = '', rows = [], hl, note = '' }) => {
+const chartHTML = ({ caption = '', rows = [], hl, dec = 1, note = '' }) => {
   const max = Math.max(...rows.map((r) => r.value));
   return `<figure class="art-chart"><div class="art-chart-in"><div class="ac-title">${esc(caption)}</div><ol>${rows.map((r, i) => `<li${i === hl ? ' class="hl"' : ''}>
-        <span class="ac-label">${esc(r.label)}${r.sub ? ` <small>${esc(r.sub)}</small>` : ''}</span><span class="ac-bar"><i style="width:${((r.value / max) * 100).toFixed(1)}%"></i><b>${esc(r.value.toFixed(1))}</b></span></li>`).join('')}</ol></div>${note ? `<figcaption>${inline(note)}</figcaption>` : ''}</figure>`;
+        <span class="ac-label">${esc(r.label)}${r.sub ? ` <small>${esc(r.sub)}</small>` : ''}</span><span class="ac-bar"><i style="width:${((r.value / max) * 100).toFixed(1)}%"></i><b>${esc(r.value.toFixed(dec))}</b></span></li>`).join('')}</ol></div>${note ? `<figcaption>${inline(note)}</figcaption>` : ''}</figure>`;
 };
 const isList = (p) => p.split('\n').every((l) => l.startsWith('- '));
 const bodyItem = (p) => (typeof p === 'object' && p?.table ? tableHTML(p.table)

@@ -1,5 +1,259 @@
 [
   {
+    "slug": "arvell-reese-rookie-season-giants-linebackers-history",
+    "team": "nyg",
+    "kind": "explainer",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "author": "E.A. Garcia",
+    "title": "Arvell Reese has more tackles than any Giants rookie on record. How his first year stacks up",
+    "description": "Arvell Reese has 131 tackles, 5.5 sacks and two interceptions through 15 games. See how the No. 5 pick's rookie season compares with past Giants linebackers and this year's other rookies.",
+    "body": [
+      "Arvell Reese has [131 tackles](https://www.pro-football-reference.com/players/R/ReesAr00.htm) with two games left in his rookie season. The most by any other Giants rookie on record is 112, by safety [Landon Collins in 2015](https://www.pro-football-reference.com/players/C/CollLa00.htm).",
+      "Reese, the No. 5 pick out of Ohio State, has also played every defensive snap: [959 of them](https://www.pro-football-reference.com/players/R/ReesAr00.htm) in 15 starts. All of his numbers run through Monday's loss in Detroit.",
+      "## Where he ranks among Giants rookie linebackers",
+      {
+        "chart": {
+          "caption": "Combined tackles as a rookie, Giants inside and off-ball linebackers since 1994",
+          "dec": 0,
+          "hl": 0,
+          "rows": [
+            {
+              "label": "Arvell Reese",
+              "sub": "No. 5, 2026",
+              "value": 131
+            },
+            {
+              "label": "Jacquian Williams",
+              "sub": "Round 6, 2011",
+              "value": 78
+            },
+            {
+              "label": "Calvin Munson",
+              "sub": "Undrafted, 2017",
+              "value": 60
+            },
+            {
+              "label": "Micah McFadden",
+              "sub": "Round 5, 2022",
+              "value": 59
+            },
+            {
+              "label": "Tae Crowder",
+              "sub": "Round 7, 2020",
+              "value": 57
+            },
+            {
+              "label": "Darius Muasau",
+              "sub": "Round 6, 2024",
+              "value": 55
+            }
+          ],
+          "note": "The highest totals we found. Reese's season is in progress. Source: Pro Football Reference team pages for [2011](https://www.pro-football-reference.com/teams/nyg/2011.htm), [2017](https://www.pro-football-reference.com/teams/nyg/2017.htm), [2020](https://www.pro-football-reference.com/teams/nyg/2020.htm), [2022](https://www.pro-football-reference.com/teams/nyg/2022.htm) and [2024](https://www.pro-football-reference.com/teams/nyg/2024.htm)."
+        }
+      },
+      "The gap says as much about the Giants as it does about Reese. Everyone else on that list was drafted in the fifth round or later, or not at all.",
+      "Reese is the first linebacker the Giants have drafted in the first round [since Carl Banks in 1984](https://www.yardbarker.com/general_sports/articles/giants_end_42_year_linebacker_drought_with_sonny_corleone6_5_freak_who_shattered_combine_history/s1_17755_43742450). Kayvon Thibodeaux and Abdul Carter were also top-five picks, but they came in as edge rushers.",
+      "The tackle comparison starts in 1994 because Pro Football Reference considers [earlier totals incomplete](https://faq.sports-reference.com/portal/en/kb/articles/historical-tackle-data). There is no fair tackle number for Lawrence Taylor's or Harry Carson's rookie year.",
+      "## It isn't only tackles",
+      "Reese has [13 tackles for loss](https://www.pro-football-reference.com/players/R/ReesAr00.htm), plays where he stopped the runner or receiver behind the line. That is the [most by a Giants rookie](https://www.statmuse.com/nfl/ask/most-tackles-for-loss-by-a-giants-rookie-in-a-season) in StatMuse's records.",
+      "Here he is beside the Giants' best-known rookies at linebacker and on the edge. Sacks are the edge rushers' main job, so Reese shouldn't be expected to match them there.",
+      {
+        "table": {
+          "caption": "Rookie seasons, Giants linebackers and edge rushers",
+          "head": [
+            "Player",
+            "Year",
+            "Tackles",
+            "TFL",
+            "Sacks",
+            "INT"
+          ],
+          "hl": 0,
+          "rows": [
+            [
+              "Arvell Reese",
+              "2026",
+              "131",
+              "13",
+              "5.5",
+              "2"
+            ],
+            [
+              "Abdul Carter (edge)",
+              "2025",
+              "43",
+              "7",
+              "4",
+              "0"
+            ],
+            [
+              "Kayvon Thibodeaux (edge)",
+              "2022",
+              "49",
+              "6",
+              "4",
+              "0"
+            ],
+            [
+              "Azeez Ojulari (edge)",
+              "2021",
+              "49",
+              "8",
+              "8",
+              "0"
+            ],
+            [
+              "Carl Banks",
+              "1984",
+              "—",
+              "—",
+              "3",
+              "0"
+            ],
+            [
+              "Lawrence Taylor (edge)",
+              "1981",
+              "—",
+              "—",
+              "9.5*",
+              "1"
+            ]
+          ],
+          "note": "TFL = tackles for loss. *Taylor's sacks are unofficial; the NFL began counting them in 1982. Dashes mean the stat isn't reliable for that year. Source: Pro Football Reference ([Reese](https://www.pro-football-reference.com/players/R/ReesAr00.htm), [Carter](https://www.pro-football-reference.com/players/C/CartAb00.htm), [Thibodeaux](https://www.pro-football-reference.com/players/T/ThibKa00.htm), [Ojulari](https://www.pro-football-reference.com/players/O/OjulAz00.htm), [Banks](https://www.pro-football-reference.com/players/B/BankCa00.htm), [Taylor](https://www.pro-football-reference.com/players/T/TaylLa00.htm))."
+        }
+      },
+      "Taylor is still the standard for any Giants rookie. He was the league's Defensive Player of the Year in his first season.",
+      "## The Eagles game",
+      "His best day was November 8 in Philadelphia: [12 tackles, three sacks and a forced fumble](https://www.giants.com/news/arvell-reese-named-nfc-defensive-player-of-the-week) in a 19-11 win. The Giants say that at 21 years and 70 days, he became the youngest player with three sacks in a game since the NFL began counting them. He was named NFC Defensive Player of the Week.",
+      "He has also been steady. Reese has at least five tackles in [every game](https://www.pro-football-reference.com/players/R/ReesAr00.htm) and at least 10 in five of them.",
+      "## Against the other rookies",
+      "Three rookie linebackers have more total tackles. Reese leads all three in solo tackles, sacks and tackles for loss.",
+      {
+        "table": {
+          "caption": "2026 rookie linebackers through Week 16",
+          "head": [
+            "Player",
+            "Tackles",
+            "Solo",
+            "TFL",
+            "Sacks",
+            "INT"
+          ],
+          "hl": 0,
+          "rows": [
+            [
+              "Arvell Reese, Giants",
+              "131",
+              "76",
+              "13",
+              "5.5",
+              "2"
+            ],
+            [
+              "Anthony Hill, Titans",
+              "146",
+              "70",
+              "4",
+              "1",
+              "0"
+            ],
+            [
+              "Jacob Rodriguez, Dolphins",
+              "143",
+              "71",
+              "9",
+              "2",
+              "3"
+            ],
+            [
+              "Sonny Styles, Commanders",
+              "139",
+              "63",
+              "8",
+              "1",
+              "2"
+            ]
+          ],
+          "note": "Hill has played 14 games, the others 15. Source: [Pro Football Reference](https://www.pro-football-reference.com/years/2026/defense.htm)."
+        }
+      },
+      "His 76 solo tackles rank [second in the NFL](https://www.pro-football-reference.com/players/R/ReesAr00.htm), rookies and veterans included.",
+      "He still isn't the favorite for Defensive Rookie of the Year. [Oddsmakers](https://www.sportsbettingdime.com/nfl/defensive-rookie-year-odds/?mm-view=app) have Jets edge rusher David Bailey well ahead. Bailey has [13 sacks and six forced fumbles](https://www.pro-football-reference.com/years/2026/defense.htm).",
+      "## Where he still has work to do",
+      "**Coverage.** Quarterbacks have completed [48 of 60 passes](https://www.pro-football-reference.com/players/R/ReesAr00.htm) thrown at him, with three touchdowns. Most were short: he's giving up five yards per throw.",
+      "**Missed tackles.** Pro Football Reference has him missing [seven, or 5.1%](https://www.pro-football-reference.com/players/R/ReesAr00.htm). Pro Football Focus, which charts games its own way, counts [12](https://www.pff.com/nfl/players/arvell-reese/170264). That ranked 57th of 84 linebackers.",
+      "**Sacks in bunches.** Three of his 5.5 sacks came against the Eagles. He has [one in the seven games since](https://www.pro-football-reference.com/players/R/ReesAr00.htm), Monday in Detroit.",
+      "## So how good has he been?",
+      "By tackles and tackles for loss, no Giants rookie on record has done more. He's done it without coming off the field, for a team that is 8-6-1 and in first place in the NFC East.",
+      "The open questions are coverage and whether the pass rush shows up every week. He has two more games to add to the numbers, starting Sunday against Dallas."
+    ],
+    "cite": {
+      "https://www.pro-football-reference.com/players/R/ReesAr00.htm": {
+        "title": "Arvell Reese Stats"
+      },
+      "https://www.pro-football-reference.com/players/C/CollLa00.htm": {
+        "title": "Landon Collins Stats"
+      },
+      "https://www.pro-football-reference.com/years/2026/defense.htm": {
+        "title": "2026 NFL Defense"
+      },
+      "https://faq.sports-reference.com/portal/en/kb/articles/historical-tackle-data": {
+        "title": "Historical Tackle Data",
+        "pub": "Sports Reference"
+      },
+      "https://www.giants.com/news/arvell-reese-named-nfc-defensive-player-of-the-week": {
+        "title": "Arvell Reese named NFC Defensive Player of the Week"
+      },
+      "https://www.statmuse.com/nfl/ask/most-tackles-for-loss-by-a-giants-rookie-in-a-season": {
+        "title": "Most tackles for loss by a Giants rookie in a season",
+        "pub": "StatMuse"
+      },
+      "https://www.pff.com/nfl/players/arvell-reese/170264": {
+        "title": "Arvell Reese",
+        "pub": "Pro Football Focus"
+      },
+      "https://www.pro-football-reference.com/players/T/TaylLa00.htm": {
+        "title": "Lawrence Taylor Stats"
+      },
+      "https://www.pro-football-reference.com/players/B/BankCa00.htm": {
+        "title": "Carl Banks Stats"
+      },
+      "https://www.pro-football-reference.com/players/O/OjulAz00.htm": {
+        "title": "Azeez Ojulari Stats"
+      },
+      "https://www.pro-football-reference.com/players/C/CartAb00.htm": {
+        "title": "Abdul Carter Stats"
+      },
+      "https://www.pro-football-reference.com/players/T/ThibKa00.htm": {
+        "title": "Kayvon Thibodeaux Stats"
+      },
+      "https://www.yardbarker.com/general_sports/articles/giants_end_42_year_linebacker_drought_with_sonny_corleone6_5_freak_who_shattered_combine_history/s1_17755_43742450": {
+        "title": "Giants end 42-year linebacker drought",
+        "pub": "Yardbarker"
+      },
+      "https://www.sportsbettingdime.com/nfl/defensive-rookie-year-odds/?mm-view=app": {
+        "title": "NFL Defensive Rookie of the Year Odds",
+        "pub": "Sports Betting Dime"
+      },
+      "https://www.pro-football-reference.com/teams/nyg/2011.htm": {
+        "title": "2011 New York Giants Rosters, Stats, Schedule"
+      },
+      "https://www.pro-football-reference.com/teams/nyg/2017.htm": {
+        "title": "2017 New York Giants Rosters, Stats, Schedule"
+      },
+      "https://www.pro-football-reference.com/teams/nyg/2020.htm": {
+        "title": "2020 New York Giants Rosters, Stats, Schedule"
+      },
+      "https://www.pro-football-reference.com/teams/nyg/2022.htm": {
+        "title": "2022 New York Giants Rosters, Stats, Schedule"
+      },
+      "https://www.pro-football-reference.com/teams/nyg/2024.htm": {
+        "title": "2024 New York Giants Rosters, Stats, Schedule"
+      }
+    }
+  },
+  {
     "slug": "mikel-brown-jr-nets-first-round-picks-since-1999",
     "team": "bkn",
     "kind": "explainer",
