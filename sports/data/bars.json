@@ -61,6 +61,36 @@
         "url": "https://reddsrestaurant.com/events/",
         "source": "https://www.giants.com/barnetwork",
         "sourceName": "New York Giants"
+      },
+      {
+        "name": "Black Bear Bar & Grill",
+        "address": "205 Washington St, Hoboken, NJ 07030",
+        "area": "Hoboken, NJ",
+        "type": "official",
+        "note": "Hoboken sports bar on the Giants Bar Network.",
+        "url": "https://blackbearhoboken.com/",
+        "source": "https://www.giants.com/barnetwork",
+        "sourceName": "New York Giants"
+      },
+      {
+        "name": "Madd Hatter",
+        "address": "221 Washington St, Hoboken, NJ 07030",
+        "area": "Hoboken, NJ",
+        "type": "official",
+        "note": "Washington Street bar on the Giants Bar Network.",
+        "url": "https://maddhatterhoboken.com/",
+        "source": "https://www.giants.com/barnetwork",
+        "sourceName": "New York Giants"
+      },
+      {
+        "name": "Boots & Bones",
+        "address": "116 Newark Ave, Jersey City, NJ 07302",
+        "area": "Downtown Jersey City, NJ",
+        "type": "official",
+        "note": "Barbecue restaurant and bar on the Giants Bar Network.",
+        "url": "https://www.bootsandbonesjc.com/",
+        "source": "https://www.giants.com/barnetwork",
+        "sourceName": "New York Giants"
       }
     ],
     "nyj": [
@@ -113,6 +143,36 @@
         "url": "",
         "source": "https://www.nyctourism.com/articles/watch-nfl-and-college-football-at-these-nyc-bars/",
         "sourceName": "NYC Tourism"
+      },
+      {
+        "name": "The Pig & Parrot",
+        "address": "77 Hudson St, Hoboken, NJ 07030",
+        "area": "Hoboken, NJ",
+        "type": "official",
+        "note": "Hoboken bar on the Jets Bar Network.",
+        "url": "https://www.thepigandparrot.com/",
+        "source": "https://www.newyorkjets.com/fans/bar-network",
+        "sourceName": "New York Jets"
+      },
+      {
+        "name": "O'Hara's",
+        "address": "172 1st St, Jersey City, NJ 07302",
+        "area": "Downtown Jersey City, NJ",
+        "type": "official",
+        "note": "Irish pub on the Jets Bar Network.",
+        "url": "http://oharasjc.com/",
+        "source": "https://www.newyorkjets.com/fans/bar-network",
+        "sourceName": "New York Jets"
+      },
+      {
+        "name": "Irving Public",
+        "address": "1135 Summit Ave, Jersey City, NJ 07307",
+        "area": "Jersey City Heights, NJ",
+        "type": "official",
+        "note": "Neighborhood bar on the Jets Bar Network.",
+        "url": "https://irvingpublic.com/",
+        "source": "https://www.newyorkjets.com/fans/bar-network",
+        "sourceName": "New York Jets"
       }
     ],
     "buf": [
@@ -395,6 +455,16 @@
         "type": "official",
         "note": "Indoor golf bar on the Devils Bar Network; December 2026 viewing party.",
         "url": "https://www.eatdrinkgolf.com/bridgewater/",
+        "source": "https://nhl.com/devils/fans/bar-network",
+        "sourceName": "New Jersey Devils"
+      },
+      {
+        "name": "Pig & Parrot Last Resort",
+        "address": "125 Washington St, Hoboken, NJ 07030",
+        "area": "Hoboken, NJ",
+        "type": "official",
+        "note": "Devils Bar Network; team viewing party scheduled January 30, 2027.",
+        "url": "",
         "source": "https://nhl.com/devils/fans/bar-network",
         "sourceName": "New Jersey Devils"
       }
