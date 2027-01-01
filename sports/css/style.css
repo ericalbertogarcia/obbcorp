@@ -222,7 +222,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .team-hero-top { position: relative; z-index: 1; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .team-hero img, .team-hero .logo-fallback { width: 84px; height: 84px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
 .team-hero .league { font-family: var(--cond); font-weight: 700; letter-spacing: 3px; font-size: 13px; opacity: .8; }
-.team-hero h1 { font-family: var(--cond); font-size: clamp(32px, 6vw, 56px); line-height: 1; font-weight: 800; text-transform: uppercase; }
+.team-hero h1, .team-hero .team-name { font-family: var(--cond); font-size: clamp(32px, 6vw, 56px); line-height: 1; font-weight: 800; text-transform: uppercase; }
 .team-hero .standing { opacity: .9; margin-top: 4px; }
 .games { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 22px; }
 .game { background: rgba(0,0,0,0.3); border-radius: 8px; padding: 12px 14px; backdrop-filter: blur(4px); }

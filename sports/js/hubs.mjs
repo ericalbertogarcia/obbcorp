@@ -42,6 +42,9 @@ export function rumorsHubFAQ(news, teams) {
   ];
 }
 
+// "Updated" is the time of the newest story on the page, not when the page was rebuilt.
+const stamp = (iso) => (iso ? `<p class="hub-updated">Updated <time datetime="${esc(iso)}">${esc(fmt(iso))}</time> ET</p>` : '');
+
 export function rumorsHubHTML(news, teams, updatedAt) {
   const since = Date.now() - 14 * DAY, week = Date.now() - 7 * DAY;
   const all = (news || []).filter((n) => n.isRumor && Date.parse(n.published) > since);
@@ -57,7 +60,7 @@ export function rumorsHubHTML(news, teams, updatedAt) {
   const faq = rumorsHubFAQ(news, teams);
   const pts = points.filter(Boolean);
   return `<div class="hub">
-    <p class="hub-updated">Updated <time datetime="${esc(updatedAt || new Date().toISOString())}">${esc(fmt(updatedAt || new Date().toISOString()))}</time> ET</p>
+    ${stamp(newest[0]?.published)}
     <section class="panel hub-key"><h2>Key points</h2><ul>${pts.map((p) => `<li>${p}</li>`).join('')}</ul></section>
     ${GRADE_LEGEND}
     <nav class="hub-jump" aria-label="Jump to a team">${per.map(([t, l]) => `<a href="#${esc(t.key)}" style="--c1:${esc(t.colors[0])}"><span class="sw"></span>${esc(t.name)} <b>${l.length}</b></a>`).join('')}</nav>
@@ -96,7 +99,7 @@ export function newsHubHTML(news, teams, updatedAt, feedTeams = {}) {
   ].filter(Boolean);
   const faq = newsHubFAQ(news, teams);
   return `<div class="hub">
-    <p class="hub-updated">Updated <time datetime="${esc(updatedAt || new Date().toISOString())}">${esc(fmt(updatedAt || new Date().toISOString()))}</time> ET</p>
+    ${stamp(all.map((n) => n.published).filter((d) => Date.parse(d) <= Date.now()).sort().pop())}
     <section class="panel hub-key"><h2>Key points</h2><ul>${points.map((p) => `<li>${p}</li>`).join('')}</ul></section>
     <nav class="hub-jump" aria-label="Jump to a team">${per.map(([t]) => `<a href="#${esc(t.key)}" style="--c1:${esc(t.colors[0])}"><span class="sw"></span>${esc(t.name)}</a>`).join('')}</nav>
     ${per.map(([t, l]) => `<section class="panel hub-team" id="${esc(t.key)}" style="--c1:${esc(t.colors[0])}">

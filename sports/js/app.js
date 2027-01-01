@@ -260,6 +260,7 @@ async function loadFeed() {
   } catch {
     // No feed yet (first deploy) — the live browser fetches below fill in.
   }
+  state.feedLoaded = true;
 }
 
 async function loadLiveNews() {
@@ -1059,7 +1060,7 @@ function renderTeam(key, tab) {
   return `<div style="${teamVars(t)}">
     <section class="team-hero">
       <div class="team-hero-top">${logoHTML(t, info)}
-        <div><div class="league">${esc(t.league)}</div><h1>${esc(t.full)}</h1>
+        <div><div class="league">${esc(t.league)}</div><p class="team-name">${esc(t.full)}</p>
         <div class="standing">${esc([info.record, info.standing].filter(Boolean).join(' · '))}</div></div>
         ${favButton(key)}
       </div>
@@ -1151,6 +1152,9 @@ function render() {
   // The calculator keeps what people typed: it is drawn once, not on every live refresh.
   if (section === 'calculator') {
     if ($('#app').dataset.page !== 'calculator') { $('#app').innerHTML = betSwitch('calculator') + calculatorPageHTML(); $('#app').dataset.page = 'calculator'; initCalculator(); }
+  } else if (!state.feedLoaded && !$('#app').dataset.page && $('#app').firstElementChild) {
+    // First paint: keep the prerendered headlines until the feed arrives, so the page (and Googlebot's
+    // snapshot of it) never flashes an empty view.
   } else {
   $('#app').dataset.page = section || key || 'home';
   $('#app').innerHTML = section === 'college' ? renderCollege() : section === 'takes' ? renderTakes(article) : section === 'podcasts' ? watchSwitch('podcasts') + podcastsPageHTML(state.feed.podcasts, state.teams) : section === 'videos' ? watchSwitch('videos') + videosPageHTML(state.feed.videos, state.teams) : section === 'touchdowns' ? betSwitch('touchdowns') + touchdownsPageHTML(state.feed.touchdowns, state.teams) : section === 'rumorsHub' ? rumorsHubHTML(state.feed.news, state.teams, state.feed.generatedAt) : section === 'newsHub' ? newsHubHTML(state.feed.news, state.teams, state.feed.generatedAt, state.feed.teams) : TRUST[section] ? TRUST[section].body : section === 'projector' ? betSwitch('projector') + projectorPageHTML(state.feed.projector, state.teams, renderFutures()) : key ? renderTeam(key, tab) : renderHome();

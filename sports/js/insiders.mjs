@@ -9,9 +9,13 @@ export const RUMOR_WORDS = /\b(rumou?rs?|rumou?red|rumblings|chatter|buzz|whispe
 
 // One place decides what a headline or post is. A rumor is never also counted as a move,
 // so "Yankees interested in trading for X" stays out of the moves wire.
+// Headlines that are never trade or signing rumors, even when they say "buzz" or come from a rumor feed:
+// fantasy advice, picks and odds, game summaries and previews, open threads.
+export const NOT_RUMOR_WORDS = /\b(fantasy|DFS|waiver wire|start\/sit|must-add|best bets?|betting|player props?|parlays?|picks and predictions|prediction, odds|game summary|game preview|game recap|open thread|game thread|live blog|highlights|how to watch)\b/i;
+
 export function classify(text, { rumorSource = false } = {}) {
   const move = MOVE_WORDS.test(text);
-  const isRumor = RUMOR_WORDS.test(text) || (rumorSource && !move);
+  const isRumor = !NOT_RUMOR_WORDS.test(text) && (RUMOR_WORDS.test(text) || (rumorSource && !move));
   return { isRumor, isMove: move && !isRumor, isInjury: INJURY_WORDS.test(text) };
 }
 
