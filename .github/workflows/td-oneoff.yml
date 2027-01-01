@@ -1,0 +1,17 @@
+name: One-off TD odds (BAL at CIN)
+on:
+  push:
+    branches: [td-bal-cin]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sed 's/^async function teamData/export async function teamData/' scripts/update-sports.mjs > scripts/update-sports-export.mjs
+      - run: node scripts/td-oneoff.mjs
