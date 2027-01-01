@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { ESPN, espnRoster, espnNews, gameSummary, parseOdds } from '../sports/js/espn.mjs';
 import { college } from './college.mjs';
 import { gameInjuries } from './game-injuries.mjs';
+import { cleanNews } from './news-quality.mjs';
 import {
   classify, flattenReporters, buildXQueries, xSearchUrl, parseXSearch,
   bskyFeedUrl, parseBskyFeed, teamsForPost, mergePosts,
@@ -830,9 +831,13 @@ async function main() {
       ...classify(item.title, { rumorSource: !!item.rumorSource }),
     });
   }
-  const news = [...byKey.values()]
-    .sort((a, b) => Date.parse(b.published) - Date.parse(a.published))
-    .slice(0, MAX_NEWS);
+  // Re-classify every item (older items were stored under older rules), then drop unsupported team tags,
+  // near-duplicates and future-dated placeholders.
+  const rosters = Object.fromEntries(Object.entries(teamOut).map(([k, v]) => [k, v?.roster || []]));
+  const sorted = [...byKey.values()]
+    .map((n) => ({ ...n, ...classify(n.title, { rumorSource: !!n.rumorSource }) }))
+    .sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+  const news = cleanNews(sorted, teams, rosters).slice(0, MAX_NEWS);
 
   const insiderData = await insiders(teams, prev, teamArticles);
   const futuresData = await futures(teams, teamOut, prev);

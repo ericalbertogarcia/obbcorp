@@ -197,9 +197,12 @@ function teamLd(t, tab) {
   const url = SITE + teamPath(t);
   const crumbs = [{ name: 'New York Sports', item: `${SITE}/` }, { name: t.full, item: url }];
   if (tab !== 'news') crumbs.push({ name: teamMeta(t, tab).h1, item: SITE + teamPath(t, tab) });
+  const meta = teamMeta(t, tab);
+  // The page is about the team; it isn't the team. So the SportsTeam sits under `about`, without our URL.
   return [
-    { '@context': 'https://schema.org', '@type': 'SportsTeam', name: t.full, sport: SPORT[t.sport], url,
-      memberOf: { '@type': 'SportsOrganization', name: LEAGUE_ORG[t.league] || t.league } },
+    { '@context': 'https://schema.org', '@type': 'CollectionPage', name: meta.h1, url: SITE + teamPath(t, tab), description: meta.description,
+      isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE}/` },
+      about: { '@type': 'SportsTeam', name: t.full, sport: SPORT[t.sport], memberOf: { '@type': 'SportsOrganization', name: LEAGUE_ORG[t.league] || t.league } } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })) },
   ];
@@ -298,8 +301,8 @@ async function main() {
     calculator: () => calculatorPageHTML(),
     touchdowns: () => touchdownsPageHTML(feed.touchdowns, teams),
     podcasts: () => podcastsPageHTML(feed.podcasts, teams),
-    rumorsHub: () => rumorsHubHTML(feed.news, teams, feed.generatedAt),
-    newsHub: () => newsHubHTML(feed.news, teams, feed.generatedAt, feed.teams),
+    rumorsHub: () => rumorsHubHTML(feed.news, teams, freshLastmod.rumorsHub || null),
+    newsHub: () => newsHubHTML(feed.news, teams, freshLastmod.newsHub || null, feed.teams),
     about: () => TRUST.about.body,
     editorial: () => TRUST.editorial.body,
     contact: () => TRUST.contact.body,
@@ -307,13 +310,13 @@ async function main() {
   // Extra structured data for the hubs: the visible FAQ and the list of team sections.
   // (FAQ rich results ended in May 2026, so the FAQ stays visible but carries no FAQPage markup.)
   const faqLd = (faq) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
-  const hubLd = (s, tab) => ({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: s.h1, url: SITE + s.path, description: s.description, dateModified: feed.generatedAt,
+  const hubLd = (s, tab, modified) => ({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: s.h1, url: SITE + s.path, description: s.description, ...(modified ? { dateModified: modified } : {}),
     isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE}/` },
     mainEntity: { '@type': 'ItemList', itemListElement: teams.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: `${t.full} ${tab === 'rumors' ? 'rumors' : 'news'}`, url: SITE + teamPath(t, tab === 'rumors' ? 'rumors' : undefined) })) } });
   const app = (name, desc) => ({ '@context': 'https://schema.org', '@type': 'WebApplication', name, description: desc, applicationCategory: 'SportsApplication', operatingSystem: 'Any', url: SITE + (Object.values(SECTIONS).find((x) => x.h1 === name)?.path || '/'), offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, publisher: { '@id': `${SITE}/#org` } });
   const extraLd = {
-    rumorsHub: () => [hubLd(SECTIONS.rumorsHub, 'rumors')],
-    newsHub: () => [hubLd(SECTIONS.newsHub)],
+    rumorsHub: () => [hubLd(SECTIONS.rumorsHub, 'rumors', freshLastmod.rumorsHub)],
+    newsHub: () => [hubLd(SECTIONS.newsHub, undefined, freshLastmod.newsHub)],
     about: () => [{ '@context': 'https://schema.org', '@type': 'AboutPage', url: `${SITE}/about/`, name: SECTIONS.about.h1, mainEntity: { '@id': `${SITE}/#org` } }, HOME_LD[1], AUTHOR],
     editorial: () => [{ '@context': 'https://schema.org', '@type': 'WebPage', url: `${SITE}/editorial-policy/`, name: 'Editorial Policy', publisher: { '@id': `${SITE}/#org` } }],
     calculator: () => [app(SECTIONS.calculator.h1, SECTIONS.calculator.description)],
@@ -321,8 +324,12 @@ async function main() {
     touchdowns: () => [app(SECTIONS.touchdowns.h1, SECTIONS.touchdowns.description)],
   };
   // lastmod = when the page's main content last changed, never build time. Static pages carry none.
+  // The projector and TD odds are rebuilt every run, but their inputs only really change when a covered team
+  // finishes a game, so that's their date (a run-time stamp would change every 10 minutes and teach Google to
+  // ignore our dates).
+  const lastFinal = (leagues) => newest(teams.filter((t) => leagues.includes(t.league)).map((t) => feed.teams?.[t.key]?.lastGame).filter((g) => g?.state === 'post'), 'date');
   const freshLastmod = { rumorsHub: newest((feed.news || []).filter((n) => n.isRumor), 'published'), newsHub: newest(feed.news, 'published'),
-    projector: feed.projector?.updatedAt, touchdowns: feed.touchdowns?.updatedAt, videos: feed.videos?.items?.[0]?.published, podcasts: newest(feed.podcasts?.episodes || [], 'published') };
+    projector: lastFinal(['NFL', 'NBA', 'NHL']), touchdowns: lastFinal(['NFL']), videos: feed.videos?.items?.[0]?.published, podcasts: newest(feed.podcasts?.episodes || [], 'published') };
 
   for (const [k, s] of Object.entries(SECTIONS)) {
     const crumbs = `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › ${esc(s.h1)}</nav>`;
@@ -360,7 +367,7 @@ async function main() {
   for (const [from, to] of Object.entries(MOVED)) {
     await mkdir(path.join(OUT, from), { recursive: true });
     await writeFile(path.join(OUT, from, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved | ${SITE_NAME}</title>
-<link rel="canonical" href="${SITE + to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}">
+<link rel="canonical" href="${SITE + to}"><meta http-equiv="refresh" content="0; url=${to}">
 <script>location.replace(${JSON.stringify(to)} + location.search + location.hash)</script></head>
 <body><p>This page moved to <a href="${to}">${SITE + to}</a>.</p></body></html>\n`);
   }
@@ -404,7 +411,9 @@ async function main() {
   // College basketball: the tri-state hub and one page per team (37 D1 programs in NY, NJ and CT).
   const collegeTeams = JSON.parse(await readFile(path.join(SRC, 'data', 'college-teams.json'), 'utf8'));
   const collegeData = await readFile(path.join(SRC, 'data', 'college.json'), 'utf8').then(JSON.parse).catch(() => null);
-  const colDay = collegeData?.at || null;
+  // Each college page's date is its latest final or headline, not the time the data was fetched.
+  const colLastmod = (slug) => { const r = collegeData?.teams?.[slug]; return r ? [newest((r.games || []).filter((g) => g.state === 'post'), 'date'), newest(r.news || [], 'published')].sort().pop() || '' : ''; };
+  const colDay = collegeTeams.map((t) => colLastmod(t.slug)).sort().pop() || '';
   const colCrumbs = (t) => `<nav class="seo-crumbs" aria-label="Breadcrumb"><a href="/">New York Sports</a> › ${t ? `<a href="${COLLEGE_PATH}">College Basketball</a> › ${esc(t.short)}` : 'College Basketball'}</nav>`;
   await mkdir(path.join(OUT, COLLEGE_PATH), { recursive: true });
   await writeFile(path.join(OUT, COLLEGE_PATH, 'index.html'), fill(template, {
@@ -434,7 +443,7 @@ async function main() {
       links,
       version,
     }));
-    if (has) pages.push({ loc: url, lastmod: colDay });
+    if (has) pages.push({ loc: url, lastmod: colLastmod(t.slug) });
   }
 
   await writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
